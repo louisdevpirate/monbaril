@@ -7,39 +7,58 @@ const baseUrl = "https://www.monbaril.fr";
 
 export const revalidate = 3600; // régénère le sitemap toutes les heures
 
+/**
+ * Date de la dernière modification de fond de chaque page statique.
+ *
+ * Elle était fixée à « maintenant » à chaque régénération : un lastmod qui
+ * change toutes les heures sans que le texte bouge finit ignoré par Google,
+ * y compris quand il annonce une vraie mise à jour. Ces dates sont à relever
+ * à la main quand le contenu d'une page change réellement.
+ */
+const STATIC_PAGES: {
+  path: string;
+  modifiee: string;
+  changeFrequency: "daily" | "weekly" | "monthly" | "yearly";
+  priority: number;
+}[] = [
+  { path: "", modifiee: "2026-10-15", changeFrequency: "weekly", priority: 1.0 },
+  { path: "/categories", modifiee: "2026-08-31", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/pro", modifiee: "2026-09-09", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/about", modifiee: "2026-10-15", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/contact", modifiee: "2026-10-15", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/faq", modifiee: "2026-10-15", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/terms", modifiee: "2026-09-09", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/privacy", modifiee: "2026-09-09", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/mentions-legales", modifiee: "2026-09-09", changeFrequency: "yearly", priority: 0.3 },
+  // /login, /signup et /careers n'y figurent pas volontairement : un formulaire
+  // derrière lequel il n'y a rien à lire, ou une page de quelques lignes, finit
+  // en « explorée / détectée, actuellement non indexée » et dilue le budget
+  // d'exploration sans jamais rapporter une visite.
+];
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = createClient(supabaseConfig.url, supabaseConfig.anonKey);
 
-  const staticPages: MetadataRoute.Sitemap = [
-    { url: baseUrl, lastModified: new Date(), changeFrequency: "daily", priority: 1.0 },
-    { url: `${baseUrl}/categories`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${baseUrl}/pro`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.9 },
-    { url: `${baseUrl}/about`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.7 },
-    { url: `${baseUrl}/contact`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.6 },
-    { url: `${baseUrl}/faq`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.5 },
-    { url: `${baseUrl}/careers`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.4 },
-    { url: `${baseUrl}/terms`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.3 },
-    { url: `${baseUrl}/privacy`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.3 },
-    { url: `${baseUrl}/mentions-legales`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.3 },
-    // /login et /signup n'y figurent pas volontairement : un formulaire derrière
-    // lequel il n'y a rien à lire finit en « explorée, actuellement non indexée »
-    // et dilue le budget d'exploration sans jamais rapporter une visite.
-  ];
+  const staticPages: MetadataRoute.Sitemap = STATIC_PAGES.map((page) => ({
+    url: `${baseUrl}${page.path}`,
+    lastModified: new Date(`${page.modifiee}T08:00:00+02:00`),
+    changeFrequency: page.changeFrequency,
+    priority: page.priority,
+  }));
 
-  // La date réelle de l'article, pas celle du build : un lastmod qui change à
-  // chaque déploiement sans que le texte bouge finit ignoré par Google.
+  // La date réelle de l'article, pas celle du build.
   const blogPages: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}/blog`,
       lastModified: ARTICLES[0] ? new Date(derniereModification(ARTICLES[0])) : new Date(),
       changeFrequency: "weekly",
-      priority: 0.7,
+      priority: 0.8,
     },
     ...ARTICLES.map((article) => ({
       url: `${baseUrl}/blog/${article.slug}`,
       lastModified: new Date(derniereModification(article)),
       changeFrequency: "monthly" as const,
-      priority: 0.6,
+      priority: 0.7,
     })),
   ];
 
