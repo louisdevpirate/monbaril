@@ -72,10 +72,13 @@ interface ProductVariant {
 export default function ProductPageClient({
   initialProduct,
   configurable = false,
+  children,
 }: {
   initialProduct: Product;
   /** Collection monochrome : la couleur RAL et la finition se choisissent ici. */
   configurable?: boolean;
+  /** Contenu éditorial rendu côté serveur, inséré avant le bloc professionnels. */
+  children?: React.ReactNode;
 }) {
   const { addToCart } = useCart();
   const [added, setAdded] = useState(false);
@@ -829,7 +832,7 @@ export default function ProductPageClient({
           </h3>
           <ul className="list-disc list-inside text-gray-600 space-y-2">
             <li>Fût métallique 200&nbsp;L d&apos;origine industrielle, décapé et traité antirouille</li>
-            <li>Thermolaquage&nbsp;: peinture poudre électrostatique cuite au four — finition mat, brillant ou grainy</li>
+            <li>Thermolaquage&nbsp;: peinture poudre électrostatique cuite au four — finition mat, brillant ou grainée</li>
             <li>213 teintes RAL au choix, en finition brillante, mate ou grainée</li>
             <li>Fabriqué à la commande dans notre atelier en France</li>
           </ul>
@@ -857,6 +860,8 @@ export default function ProductPageClient({
           </div>
         )}
       </div>
+
+      {children}
 
       <ProTeaser />
 

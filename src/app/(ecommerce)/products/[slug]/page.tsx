@@ -1,6 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cache } from "react";
+import ProductSeoContent, { productFaq } from "@/components/products/ProductSeoContent";
+import { texteBrut } from "@/lib/blog/texte";
 import { supabaseConfig } from "@/lib/supabase/config";
 import ProductPageClient from "./ProductPageClient";
 
@@ -17,7 +20,8 @@ function isConfigurableCategory(categoryid: string | null | undefined) {
   return !!categoryid && /monochrome/i.test(categoryid);
 }
 
-async function getProduct(slug: string) {
+// `cache` mutualise la lecture entre generateMetadata et la page.
+const getProduct = cache(async (slug: string) => {
   const supabase = createClient(supabaseConfig.url, supabaseConfig.anonKey);
   const { data } = await supabase
     .from("products")
@@ -26,6 +30,16 @@ async function getProduct(slug: string) {
     .eq("is_active", true)
     .single();
   return data;
+});
+
+/**
+ * Titre de résultat de recherche : le nom saisi en admin (« Baril Monochrome »)
+ * dit ce que c'est pour la marque, pas pour quelqu'un qui cherche un « fût 200 L
+ * thermolaqué ». On complète pour la collection monochrome, et on laisse le
+ * titre tel quel pour les autres produits.
+ */
+function seoTitle(title: string, configurable: boolean) {
+  return configurable ? `${title} : fût 200 L thermolaqué, RAL au choix` : title;
 }
 
 export async function generateMetadata({
@@ -41,7 +55,8 @@ export async function generateMetadata({
   }
 
   const priceEur = (product.price / 100).toFixed(2);
-  const title = product.title;
+  const configurable = isConfigurableCategory(product.categoryid);
+  const title = seoTitle(product.title, configurable);
   const description =
     product.description ||
     `${product.title} — baril MonBaril upcyclé, ${priceEur} €.`;
@@ -53,10 +68,13 @@ export async function generateMetadata({
       canonical: `/products/${product.slug}`,
     },
     openGraph: {
+      type: "website",
+      locale: "fr_FR",
+      siteName: "MonBaril™",
       title,
       description,
       url: `${SITE_URL}/products/${product.slug}`,
-      images: [{ url: product.image, width: 1200, height: 1200, alt: title }],
+      images: [{ url: product.image, width: 1200, height: 1200, alt: product.title }],
     },
     twitter: {
       card: "summary_large_image",
@@ -97,35 +115,74 @@ export default async function ProductPage({
     );
   }
 
+  const configurable = isConfigurableCategory(product.categoryid);
+  const url = `${SITE_URL}/products/${product.slug}`;
+  const image = product.image.startsWith("http") ? product.image : `${SITE_URL}${product.image}`;
+  const faq = productFaq(configurable);
+
   const productJsonLd = {
     "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.title,
-    description: product.description,
-    image: product.image.startsWith("http") ? product.image : `${SITE_URL}${product.image}`,
-    sku: product.id,
-    brand: {
-      "@type": "Brand",
-      name: "MonBaril",
-    },
-    // Tous les barils partent du même fût : cotes identiques à celles publiées
-    // sur la page pro et dans le guide des dimensions, confirmées par l'atelier.
-    material: "Acier (tôle de 1 mm), thermolaqué",
-    width: { "@type": "QuantitativeValue", value: 590, unitCode: "MMT" },
-    depth: { "@type": "QuantitativeValue", value: 590, unitCode: "MMT" },
-    height: { "@type": "QuantitativeValue", value: 910, unitCode: "MMT" },
-    weight: { "@type": "QuantitativeValue", value: 20, unitCode: "KGM" },
-    offers: {
-      "@type": "Offer",
-      url: `${SITE_URL}/products/${product.slug}`,
-      priceCurrency: "EUR",
-      price: (product.price / 100).toFixed(2),
-      availability: "https://schema.org/InStock",
-      itemCondition: "https://schema.org/NewCondition",
-    },
-    // Pas d'aggregateRating tant qu'il ne reflète pas de vrais avis :
-    // Google Merchant/Search peut désindexer ou pénaliser un rich result
-    // dont la note ne peut pas être vérifiée sur un avis tiers.
+    "@graph": [
+      {
+        "@type": "Product",
+        "@id": `${url}#product`,
+        name: product.title,
+        description: product.description,
+        url,
+        image,
+        sku: product.id,
+        category: "Mobilier et décoration > Fûts métalliques thermolaqués",
+        brand: {
+          "@type": "Brand",
+          name: "MonBaril",
+        },
+        manufacturer: { "@id": `${SITE_URL}/#organization` },
+        // Tous les barils partent du même fût : cotes identiques à celles publiées
+        // sur la page pro et dans le guide des dimensions, confirmées par l'atelier.
+        material: "Acier (tôle de 1 mm), thermolaqué",
+        width: { "@type": "QuantitativeValue", value: 590, unitCode: "MMT" },
+        depth: { "@type": "QuantitativeValue", value: 590, unitCode: "MMT" },
+        height: { "@type": "QuantitativeValue", value: 910, unitCode: "MMT" },
+        weight: { "@type": "QuantitativeValue", value: 20, unitCode: "KGM" },
+        offers: {
+          "@type": "Offer",
+          url,
+          priceCurrency: "EUR",
+          price: (product.price / 100).toFixed(2),
+          availability: "https://schema.org/InStock",
+          itemCondition: "https://schema.org/NewCondition",
+          seller: { "@id": `${SITE_URL}/#organization` },
+          // Mêmes 14 jours que la FAQ et les CGV : le balisage doit dire ce que
+          // la page dit, pas une politique plus généreuse.
+          hasMerchantReturnPolicy: {
+            "@type": "MerchantReturnPolicy",
+            applicableCountry: "FR",
+            returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+            merchantReturnDays: 14,
+          },
+        },
+        // Pas d'aggregateRating tant qu'il ne reflète pas de vrais avis :
+        // Google Merchant/Search peut désindexer ou pénaliser un rich result
+        // dont la note ne peut pas être vérifiée sur un avis tiers.
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Accueil", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Collections", item: `${SITE_URL}/categories` },
+          { "@type": "ListItem", position: 3, name: product.title, item: url },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        mainEntity: faq.map((q) => ({
+          "@type": "Question",
+          name: q.question,
+          acceptedAnswer: { "@type": "Answer", text: texteBrut(q.reponse) },
+        })),
+      },
+    ],
   };
 
   return (
@@ -134,10 +191,9 @@ export default async function ProductPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
       />
-      <ProductPageClient
-        initialProduct={product}
-        configurable={isConfigurableCategory(product.categoryid)}
-      />
+      <ProductPageClient initialProduct={product} configurable={configurable}>
+        <ProductSeoContent configurable={configurable} />
+      </ProductPageClient>
     </>
   );
 }
