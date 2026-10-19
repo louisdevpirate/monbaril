@@ -78,13 +78,14 @@ Ce qui est à éviter : achat de liens, réseaux de blogs, commentaires ou annua
 |---|---|---|
 | **Marques de France** (`marques-de-france.fr`) | Annuaire de marques made in France, 1 100+ marques. Critères : origine française, production au moins partielle en France, siège en France | La gratuité n'est pas confirmée : lire les conditions avant de déposer le dossier |
 | **Google Business Profile, Bing Places, Apple Business Connect** | Citations locales de confiance, gratuites | Même nom, même adresse, même téléphone partout |
-| **consoGlobe** — article « Baril recyclé, déco raffinée » (`consoglobe.com/baril-recycle-deco-raffinee-3769-cg`) | Page qui traite déjà du sujet : proposer notre guide comme ressource complémentaire | Message court, sans ton commercial |
 | **Presse locale** (Le Bien Public, La Gazette France, France 3 Bourgogne) | Une entreprise de Longvic qui donne une seconde vie aux fûts est un sujet local ; La Gazette suit déjà les entreprises de Longvic | Un angle, un contact, des photos de l'atelier |
 | **Trophées du Commerce / concours CCI Côte-d'Or** | Génère une page et souvent un lien depuis un site institutionnel | Vérifier l'éligibilité de la vente en ligne |
 | **Fournisseur de poudre** | Une page « références » ou « réalisations » peut renvoyer vers un client | Seulement si la marque de poudre est bien celle utilisée |
 | **Vos propres profils** (Instagram, Pinterest) | Déjà dans le `sameAs` ; y mettre le lien du site et publier les guides | Les liens y sont en `nofollow` : ils servent la notoriété, pas le classement |
 
-Les envois (e-mails, formulaires) engagent ton nom : je prépare les messages, tu valides chaque envoi.
+Les messages prêts à envoyer sont dans [SEO_OUTREACH.md](SEO_OUTREACH.md) : chaque envoi engage ton nom, tu les relis et tu les envoies.
+
+Piste écartée : l'article consoGlobe sur le sujet date de 2009 et traite de fûts en carton ; il ne vaut pas un message.
 
 ## 6. Carte des mots-clés
 
