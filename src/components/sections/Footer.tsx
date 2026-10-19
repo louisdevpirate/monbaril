@@ -4,6 +4,7 @@ import Link from "next/link";
 import { openConsentBanner } from "@/components/analytics/AnalyticsProvider";
 import { InstagramIcon, PinterestIcon } from "@/components/icons/icons";
 import { SOCIAL_LINKS } from "@/lib/social";
+import { GUIDES_PIED_DE_PAGE } from "@/lib/blog/guides";
 
 const SOCIAL_ICONS = {
   Instagram: InstagramIcon,
@@ -14,10 +15,10 @@ export default function Footer() {
   return (
     <footer className="w-full bg-white border-t border-gray-200">
       <div className="max-w-[95%] mx-auto px-6 lg:px-10 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-10">
 
           {/* Marque */}
-          <div className="md:col-span-2">
+          <div className="md:col-span-3 lg:col-span-2">
             <Link href="/" className="text-3xl font-semibold text-gray-900">
               MonBaril<span className="text-orange-500">™</span>
             </Link>
@@ -43,6 +44,29 @@ export default function Footer() {
                 );
               })}
             </div>
+          </div>
+
+          {/* Guides : lien sur chaque page du site vers les articles les plus
+              utiles — c'est le chemin le plus court pour qu'un robot qui explore
+              l'accueil ou une fiche produit découvre et revisite le blog. */}
+          <div>
+            <h3 className="text-xs font-semibold tracking-widest uppercase text-gray-900 mb-5 font-space-grotesk">
+              Guides
+            </h3>
+            <ul className="space-y-3 text-sm text-gray-500 font-space-grotesk">
+              {GUIDES_PIED_DE_PAGE.map((guide) => (
+                <li key={guide.slug}>
+                  <Link href={`/blog/${guide.slug}`} className="hover:text-gray-900 transition-colors">
+                    {guide.libelle}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link href="/blog" className="hover:text-gray-900 transition-colors underline underline-offset-4">
+                  Tous les guides
+                </Link>
+              </li>
+            </ul>
           </div>
 
           {/* Boutique */}

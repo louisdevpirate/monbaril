@@ -40,6 +40,12 @@ export interface Article {
   misAJourLe?: string;
   image: { src: string; alt: string };
   motsCles: string[];
+  /**
+   * L'essentiel en deux à quatre phrases courtes, affiché avant le corps. C'est
+   * le passage qu'un lecteur pressé — ou un assistant qui doit résumer la page —
+   * relève en premier : chaque point doit tenir seul, chiffres compris.
+   */
+  enBref?: string[];
   corps: Bloc[];
   /**
    * Affichées en fin d'article ET balisées en FAQPage : Google n'accepte le

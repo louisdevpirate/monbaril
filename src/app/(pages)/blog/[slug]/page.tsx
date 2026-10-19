@@ -86,6 +86,9 @@ export default async function ArticlePage({ params }: Props) {
         inLanguage: "fr-FR",
         articleSection: article.rubrique,
         keywords: article.motsCles.join(", "),
+        ...(article.enBref && article.enBref.length > 0
+          ? { abstract: article.enBref.map(texteBrut).join(" ") }
+          : {}),
         wordCount: nombreDeMots(article),
         mainEntityOfPage: url,
         isPartOf: { "@id": `${SITE_URL}/blog#blog` },
@@ -248,6 +251,33 @@ export default async function ArticlePage({ params }: Props) {
                 ))}
               </ol>
             </details>
+
+            {article.enBref && article.enBref.length > 0 && (
+              <aside
+                aria-labelledby="en-bref"
+                className="mb-12 rounded-2xl bg-[#f5f0ea] px-6 py-6 md:px-8 md:py-7"
+              >
+                <h2
+                  id="en-bref"
+                  className="text-xs tracking-[0.2em] uppercase font-space-grotesk font-semibold text-gray-900"
+                >
+                  En bref
+                </h2>
+                <ul className="mt-4 space-y-3">
+                  {article.enBref.map((point, i) => (
+                    <li
+                      key={i}
+                      className="flex gap-3 text-base leading-relaxed text-gray-700 font-space-grotesk"
+                    >
+                      <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-orange-500" />
+                      <span>
+                        <Inline texte={point} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+            )}
 
             <ArticleBody blocs={article.corps} />
 

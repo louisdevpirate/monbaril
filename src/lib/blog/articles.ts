@@ -5,6 +5,11 @@ import futMetallique from "./articles/fut-metallique-200-litres-dimensions-poids
 import couleurRal from "./articles/choisir-couleur-ral";
 import decoIndustrielle from "./articles/deco-industrielle-idees-baril-metallique";
 import barilProfessionnels from "./articles/baril-personnalise-professionnels";
+import barilMangeDebout from "./articles/baril-mange-debout-maison-restaurant";
+import prixBarilDeco from "./articles/prix-baril-deco-fut-metallique-200-litres";
+import peindreFut from "./articles/peindre-fut-metallique-200-litres";
+import barilExterieur from "./articles/baril-metal-exterieur-terrasse-jardin";
+import vocabulaireBaril from "./articles/baril-fut-tonneau-bidon-difference";
 
 /**
  * Du plus récent au plus ancien.
@@ -15,6 +20,13 @@ import barilProfessionnels from "./articles/baril-personnalise-professionnels";
  * calculé au rendu.
  */
 export const ARTICLES: Article[] = [
+  // Les articles d'une même journée gardent l'ordre de cette liste : le tri est
+  // stable, le premier de la journée est donc « à la une ».
+  barilMangeDebout,
+  prixBarilDeco,
+  peindreFut,
+  barilExterieur,
+  vocabulaireBaril,
   thermolaquage,
   futMetallique,
   couleurRal,
@@ -26,8 +38,22 @@ export function getArticle(slug: string) {
   return ARTICLES.find((article) => article.slug === slug);
 }
 
+/**
+ * « À lire aussi » : d'abord les articles de la même rubrique, puis les plus
+ * récents. Trois liens identiques sous chaque article n'apprennent rien à un
+ * moteur ; des liens qui suivent le sujet disent quels textes se complètent.
+ */
 export function articlesLies(slug: string, nombre = 3) {
-  return ARTICLES.filter((article) => article.slug !== slug).slice(0, nombre);
+  const courant = getArticle(slug);
+  return ARTICLES.filter((article) => article.slug !== slug)
+    .map((article, rang) => ({
+      article,
+      priorite: courant && article.rubrique === courant.rubrique ? 0 : 1,
+      rang,
+    }))
+    .sort((a, b) => a.priorite - b.priorite || a.rang - b.rang)
+    .slice(0, nombre)
+    .map(({ article }) => article);
 }
 
 /** Numéro de parution, dans l'ordre chronologique : le premier article est le n° 1. */
