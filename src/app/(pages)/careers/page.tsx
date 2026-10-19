@@ -3,9 +3,12 @@ import Link from "next/link";
 import Footer from "@/components/sections/Footer";
 
 export const metadata: Metadata = {
-  title: "Carrières — MonBaril™",
+  title: "Carrières",
   description: "Rejoindre l'atelier MonBaril. Nous construisons quelque chose de rare.",
   alternates: { canonical: "/careers" },
+  // Une page de quelques lignes, sans candidature ouverte ni requête associée :
+  // elle finit en « détectée, non indexée » et dilue le budget d'exploration.
+  robots: { index: false, follow: true },
 };
 
 export default function CareersPage() {

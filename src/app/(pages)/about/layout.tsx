@@ -1,15 +1,16 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'À propos de MonBaril™ - Notre histoire et nos valeurs',
-  description: 'Découvrez l\'histoire de MonBaril™, nos valeurs de qualité et durabilité, et notre engagement envers l\'excellence dans le stockage.',
-  keywords: 'MonBaril, histoire, valeurs, qualité, durabilité, stockage, équipe',
+  title: "L'atelier : fûts 200 L décapés et thermolaqués à Longvic",
+  description:
+    "L'atelier MonBaril, à Longvic près de Dijon : des fûts industriels 200 L décapés, traités et thermolaqués à la main, un baril à la fois.",
   alternates: { canonical: '/about' },
   openGraph: {
-    title: 'À propos de MonBaril™ - Notre histoire et nos valeurs',
-    description: 'Découvrez l\'histoire de MonBaril™, nos valeurs de qualité et durabilité.',
+    title: "L'atelier MonBaril™ : fûts 200 L thermolaqués à Longvic",
+    description:
+      "Des fûts industriels 200 L décapés, traités et thermolaqués à la main, un baril à la fois.",
     images: ['/images/header.webp'],
-    url: 'https://monbaril.fr/about',
+    url: 'https://www.monbaril.fr/about',
     type: 'website',
   },
 };

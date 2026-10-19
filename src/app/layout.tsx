@@ -27,12 +27,15 @@ const WEBMCP_ORIGIN_TRIAL_TOKEN =
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  // Le titre dit ce qu'on vend avec les mots que les gens tapent : « baril
+  // déco », « fût métallique 200 L », « thermolaqué ». La promesse de marque
+  // (« barils d'exception ») vit dans la page, pas dans la balise <title>.
   title: {
-    default: "MonBaril™ — Barils d'exception, design upcyclé",
+    default: "MonBaril™ — Baril déco : fût métallique 200 L thermolaqué",
     template: "%s | MonBaril™",
   },
   description:
-    "MonBaril™ transforme des fûts métalliques 200L en pièces de design uniques. Racing, vintage, sur mesure : décapés et thermolaqués en France.",
+    "Baril déco en fût métallique 200 L, décapé et thermolaqué au four dans la teinte RAL de votre choix. Fabriqué à la commande à Longvic, près de Dijon.",
   keywords: [
     "baril design",
     "baril décoration",
@@ -56,24 +59,24 @@ export const metadata: Metadata = {
     locale: "fr_FR",
     url: SITE_URL,
     siteName: "MonBaril™",
-    title: "MonBaril™ — Barils d'exception, design upcyclé",
+    title: "MonBaril™ — Baril déco : fût métallique 200 L thermolaqué",
     description:
-      "Des fûts métalliques 200L métamorphosés en pièces de caractère. Bruts, vivants, uniques. Fabriqués en France.",
+      "Des fûts métalliques 200 L métamorphosés en pièces de caractère, thermolaqués dans la teinte RAL de votre choix. Fabriqués en France.",
     images: [
       {
-        url: "/images/hero-salon.png",
-        width: 3466,
-        height: 2437,
+        url: "/images/og-default.jpg",
+        width: 1200,
+        height: 630,
         alt: "MonBaril — Baril thermolaqué orange dans un salon vintage",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "MonBaril™ — Barils d'exception, design upcyclé",
+    title: "MonBaril™ — Baril déco : fût métallique 200 L thermolaqué",
     description:
-      "Des barils industriels métamorphosés en pièces de caractère. Bruts, vivants, uniques.",
-    images: ["/images/hero-salon.png"],
+      "Des fûts industriels métamorphosés en pièces de caractère, thermolaqués dans la teinte RAL de votre choix.",
+    images: ["/images/og-default.jpg"],
   },
   robots: {
     index: true,
@@ -205,7 +208,7 @@ const jsonLd = {
       parentOrganization: { "@id": `${SITE_URL}/#organization` },
       url: SITE_URL,
       address: POSTAL_ADDRESS,
-      image: `${SITE_URL}/images/hero-salon.png`,
+      image: `${SITE_URL}/images/og-default.jpg`,
       description:
         "Atelier de décapage et de thermolaquage de fûts 200 L à Longvic (21), en périphérie de Dijon. Fabrication à la commande, retrait sur rendez-vous.",
       email: CONTACT_EMAIL,

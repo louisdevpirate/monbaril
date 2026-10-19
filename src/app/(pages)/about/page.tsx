@@ -56,7 +56,7 @@ export default function AboutPage() {
                   une peinture poudre appliquée par procédé électrostatique et
                   cuite au four, pour une finition durable et résistante.
                   Couleur RAL au choix, finition mat, brillant ou
-                  grainy&nbsp;: chaque pièce est fabriquée à la commande,
+                  grainé&nbsp;: chaque pièce est fabriquée à la commande,
                   jamais stockée.
                 </p>
                 <p className="text-lg">
