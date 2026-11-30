@@ -150,6 +150,28 @@ const SCENES = [
     ],
     couleur: (p) => teinte(p.c), angle: -4, elevation: 9, marge: 0.84,
   },
+
+  // ── Propositions prospects : couleurs seules, aucun logo, jamais publiées ──
+  {
+    id: "honda-moto-dijon", groupe: "prospects", dossier: "docs/commercial/demos", l: 1600, h: 1000, fond: "#e9e6e1",
+    barils: rangees([2, 3]).map((p, i) => ({ ...p, c: ["3020", "9005", "3020", "9010", "3020"][i] })), couleur: (p) => teinte(p.c), angle: -16, elevation: 16, marge: 0.8,
+  },
+  {
+    id: "climb-up-dijon", groupe: "prospects", dossier: "docs/commercial/demos", l: 1600, h: 1000, fond: "#ece7e0",
+    barils: rangees([2, 3]).map((p, i) => ({ ...p, c: ["9005", "9005", "2004", "9005", "9005"][i] })), couleur: (p) => teinte(p.c), angle: -16, elevation: 16, marge: 0.8,
+  },
+  {
+    id: "mob-dijon", groupe: "prospects", dossier: "docs/commercial/demos", l: 1600, h: 1000, fond: "#efe9e0",
+    barils: rangees([2, 3]).map((p, i) => ({ ...p, c: ["7044", "9001", "8017", "9001", "7044"][i] })), couleur: (p) => teinte(p.c), angle: -16, elevation: 16, marge: 0.8,
+  },
+  {
+    id: "90-bpm-brewing", groupe: "prospects", dossier: "docs/commercial/demos", l: 1600, h: 1000, fond: "#f2ede4",
+    barils: rangees([2, 3]).map((p, i) => ({ ...p, c: ["1021", "5015", "3020", "6018", "9005"][i] })), couleur: (p) => teinte(p.c), angle: -16, elevation: 16, marge: 0.8,
+  },
+  {
+    id: "cowork-in-dijon", groupe: "prospects", dossier: "docs/commercial/demos", l: 1600, h: 1000, fond: "#eeeae2",
+    barils: rangees([2, 3]).map((p, i) => ({ ...p, c: ["6005", "7035", "1015", "7035", "6005"][i] })), couleur: (p) => teinte(p.c), angle: -16, elevation: 16, marge: 0.8,
+  },
 ].map((s) => ({
   ...s,
   barils: s.barils.map((b) => ({ ...b, hex: s.couleur(b) })),
@@ -466,7 +488,7 @@ try {
   await page.goto(`http://127.0.0.1:${serveur.address().port}/`);
   await page.waitForFunction(() => window.pret, null, { timeout: 60000 });
   const N = Number(process.env.ECHANTILLONS ?? 144);
-  for (const sc of SCENES.filter((s) => !filtre || s.groupe === filtre || s.id === filtre)) {
+  for (const sc of SCENES.filter((s) => (!filtre && s.groupe !== "prospects") || s.groupe === filtre || s.id === filtre)) {
     const t0 = Date.now();
     const data = await page.evaluate(([s, n]) => window.rendre(s, n), [sc, N]);
     const png = Buffer.from(data.split(",")[1], "base64");
@@ -475,6 +497,11 @@ try {
     const opaque = !!sc.decorPlateau;
     let img = sharp(png);
     if (opaque) img = img.removeAlpha();
+    if (sc.fond) {
+      // Image d'envoi : fond uni et mention obligatoire incrustée.
+      const mention = `<svg xmlns="http://www.w3.org/2000/svg" width="${sc.l}" height="64"><rect width="100%" height="100%" fill="#161412"/><text x="32" y="40" font-family="Helvetica" font-size="22" fill="#f5f0ea">Proposition visuelle non sollicitée, non contractuelle, sans partenariat — rendu 3D MonBaril</text></svg>`;
+      img = sharp(await img.flatten({ background: sc.fond }).png().toBuffer()).composite([{ input: Buffer.from(mention), left: 0, top: sc.h - 64 }]);
+    }
     const info = await img.webp({ quality: 84, alphaQuality: 100, effort: 6 }).toFile(sortie);
     console.log(`${sc.id} ${info.width}×${info.height} ${(info.size / 1024).toFixed(0)} Ko ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   }
