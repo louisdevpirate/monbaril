@@ -1,6 +1,6 @@
 # Recette automatique
 
-30/11/2026 20:42:40 — **67/67** scénarios réussis.
+30/11/2026 20:44:09 — **67/67** scénarios réussis.
 
 Site compilé (`next build`), PostgreSQL réel jetable, Stripe et Supabase simulés, e-mails interceptés. Aucun appel à la production.
 

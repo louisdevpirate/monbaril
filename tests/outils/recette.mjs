@@ -50,7 +50,7 @@ const creerCfg = (c, fichiers = [], apercu) => api("/api/configurations", { conf
 const commander = (lignes, o = {}) => api("/api/commandes", {
   cleIdempotence: o.cle ?? randomUUID(), lignes,
   client: { nom: "Camille Essai", email: o.email ?? "camille@exemple.test", telephone: "06 00 00 00 00" },
-  remise: { mode: "retrait", codePostal: "21000", commune: "Dijon", ...(o.remise ?? {}) },
+  remise: { mode: "retrait", codePostal: "21000", commune: "Dijon", adresse: "1 rue de l'Essai", ...(o.remise ?? {}) },
   consentements: { cgv: true, configuration: true, personnalise: true, ...(o.consentements ?? {}) },
   ...(o.extra ?? {}),
 }, { headers: o.headers });

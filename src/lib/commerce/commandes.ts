@@ -252,7 +252,8 @@ export const demandeSchema = z.object({
     mode: z.enum(["retrait", "livraison"]),
     codePostal: z.string().trim().regex(/^\d{5}$/, "Code postal invalide"),
     commune: propre(80).refine((s) => s.length >= 2, "Commune requise"),
-    adresse: propre(200).optional().nullable(),
+    /** Adresse du client : figure sur la facture, et sert à la livraison. */
+    adresse: propre(200).refine((s) => s.length >= 4, "Adresse requise"),
   }),
   consentements: z.object({
     cgv: z.literal(true, { message: "Acceptez les conditions de vente." }),
@@ -275,9 +276,6 @@ export async function creerCommande(brut: unknown): Promise<{ commande: Commande
 
   const elig = verifierEligibilite(d.remise.mode, d.remise.codePostal, d.remise.commune);
   if (!elig.eligible) throw new ErreurMetier(422, elig.motif, { code: "hors_zone" });
-  if (d.remise.mode === "livraison" && !d.remise.adresse) {
-    throw new ErreurMetier(422, "Indiquez l'adresse de livraison.", { code: "adresse" });
-  }
 
   const empreinte = sha256(JSON.stringify({ l: d.lignes, c: d.client, r: d.remise }));
   const commande = await transaction(async (tx) => {
@@ -320,7 +318,7 @@ export async function creerCommande(brut: unknown): Promise<{ commande: Commande
        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) returning *`,
       [
         numero, d.cleIdempotence, empreinte, d.client.email, d.client.nom, d.client.telephone, d.remise.mode,
-        d.remise.codePostal, d.remise.commune, d.remise.adresse ?? null, totalArticles, elig.frais,
+        d.remise.codePostal, d.remise.commune, d.remise.adresse, totalArticles, elig.frais,
         totalArticles + elig.frais, JSON.stringify({ ...d.consentements, le: new Date().toISOString() }),
       ]
     );

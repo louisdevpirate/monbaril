@@ -59,7 +59,7 @@ export default function CommandePage() {
     const corps = {
       lignes: cart.map((i) => ({ configurationId: i.configurationId, quantite: i.quantity })),
       client: { nom: f.nom, email: f.email, telephone: f.telephone },
-      remise: { mode, codePostal: f.codePostal, commune: f.commune, adresse: f.adresse || null },
+      remise: { mode, codePostal: f.codePostal, commune: f.commune, adresse: f.adresse },
     };
     // Même commande, même clé : un double clic ou un retour arrière ne crée pas
     // deux commandes. Une commande modifiée en reçoit une nouvelle.
@@ -103,6 +103,7 @@ export default function CommandePage() {
             <div className="grid sm:grid-cols-[180px_1fr] gap-5">
               <Champ label="Code postal" name="codePostal" inputMode="numeric" autoComplete="postal-code" maxLength={5} required value={f.codePostal} onChange={maj} />
               <Champ label="Commune" name="commune" autoComplete="address-level2" list="communes" required value={f.commune} onChange={maj} />
+              <div className="sm:col-span-2"><Champ label="Adresse" name="adresse" autoComplete="street-address" required value={f.adresse} onChange={maj} aide={mode === "retrait" ? "Pour votre facture." : undefined} /></div>
               <datalist id="communes">{communes.map((x) => <option key={x.nom} value={x.nom} />)}</datalist>
             </div>
             {REMISE.livraison.actif && (
@@ -112,7 +113,6 @@ export default function CommandePage() {
                 ))}
               </div>
             )}
-            {mode === "livraison" && <Champ label="Adresse" name="adresse" autoComplete="street-address" required value={f.adresse} onChange={maj} />}
             {elig?.eligible && mode === "retrait" && (
               <Alerte ton="info"><strong className="font-semibold">Retrait gratuit.</strong> {REMISE.retrait.lieu}. {REMISE.retrait.consigne}</Alerte>
             )}

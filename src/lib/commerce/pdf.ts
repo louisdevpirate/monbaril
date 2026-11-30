@@ -37,6 +37,7 @@ const pied = (d: jsPDF, texte: string) => {
 
 function paires(d: jsPDF, y: number, l: [string, string][]) {
   for (const [k, v] of l) {
+    d.setFont("helvetica", "normal").setFontSize(10);
     const lignes = d.splitTextToSize(s(v || "-"), L - 48) as string[];
     d.setFont("helvetica", "normal").setFontSize(9).setTextColor(110).text(s(k), M, y);
     d.setFontSize(10).setTextColor(22, 20, 18).text(lignes, M + 48, y);
@@ -56,7 +57,7 @@ type LigneDossier = Ligne & { donnees: Configuration; avertissements: { message:
 
 /** Dossier de fabrication : se lit seul, sans retranscription (§37). */
 export async function dossierPdf(c: Commande, lignes: LigneDossier[], version: string): Promise<Buffer> {
-  const d = new jsPDF({ unit: "mm", format: "a4" });
+  const d = new jsPDF({ unit: "mm", format: "a4", compress: true });
   entete(d, "Dossier de fabrication", `${c.numero} - version ${version}`);
   let y = paires(d, 38, [
     ["Commande", c.numero],
@@ -116,7 +117,7 @@ export async function dossierPdf(c: Commande, lignes: LigneDossier[], version: s
       if (ral) d.setFillColor(ral.hex).rect(x0, y0, z.largeur * ech, H * ech, "F");
       const pos = await sharp(f.contenu).resize(900, 900, { fit: "inside", withoutEnlargement: true }).ensureAlpha()
         .rotate(vis.rotation, { background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
-      d.addImage(`data:image/png;base64,${pos.toString("base64")}`, "PNG", cx - (e.largeur * ech) / 2, cy - (e.hauteur * ech) / 2, e.largeur * ech, e.hauteur * ech);
+      d.addImage(`data:image/png;base64,${pos.toString("base64")}`, "PNG", cx - (e.largeur * ech) / 2, cy - (e.hauteur * ech) / 2, e.largeur * ech, e.hauteur * ech, undefined, "FAST");
       d.setDrawColor(60).setLineWidth(0.3).setLineDashPattern([2, 1.5], 0).rect(x0, y0, z.largeur * ech, H * ech).setLineDashPattern([], 0);
       d.setDrawColor(249, 115, 22).line(x0 + (z.largeur * ech) / 2, y0 - 3, x0 + (z.largeur * ech) / 2, y0 + H * ech + 3);
       d.setFontSize(7.5).setTextColor(120).text(s(`Développé vu de l'extérieur - échelle 1:${(1 / ech).toFixed(1)} - trait orange : axe de face`), M, y0 + H * ech + 9);
@@ -150,11 +151,11 @@ export async function dossierPdf(c: Commande, lignes: LigneDossier[], version: s
 }
 
 export async function facturePdf(c: Commande, lignes: Ligne[]): Promise<Buffer> {
-  const d = new jsPDF({ unit: "mm", format: "a4" });
+  const d = new jsPDF({ unit: "mm", format: "a4", compress: true });
   entete(d, "Facture", c.facture_numero ?? "");
   let y = paires(d, 38, [
     ["Vendeur", "MonBaril - Louis Dole, entreprise individuelle - SIRET 953 361 540 00016 - 330 rue de la Via Agrippa, 21600 Longvic - contact@monbaril.fr"],
-    ["Client", [c.entreprise, c.nom, c.adresse, `${c.code_postal} ${c.commune}`, c.email].filter(Boolean).join(" - ")],
+    ["Client", [c.entreprise, c.nom, [c.adresse, `${c.code_postal} ${c.commune}`].filter(Boolean).join(", "), c.email].filter(Boolean).join(" - ")],
     ["Commande", c.numero],
     ["Date", new Date(c.paye_le ?? c.cree_le).toLocaleDateString("fr-FR")],
   ]);
@@ -183,7 +184,7 @@ export async function facturePdf(c: Commande, lignes: Ligne[]): Promise<Buffer> 
 }
 
 export async function propositionPdf(v: Devis): Promise<Buffer> {
-  const d = new jsPDF({ unit: "mm", format: "a4" });
+  const d = new jsPDF({ unit: "mm", format: "a4", compress: true });
   entete(d, "Proposition", v.numero);
   let y = paires(d, 40, [
     ["Pour", `${v.entreprise} - ${v.nom}`],
