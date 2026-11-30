@@ -79,7 +79,7 @@ export default async function Ventes({ searchParams }: { searchParams: Promise<{
     <li className="py-5 border-b border-gray-200 grid lg:grid-cols-[180px_1fr_220px] gap-4 text-sm">
       <div><p className="font-semibold">{d.numero}</p><p className="text-gray-500">{date(d.cree_le)}</p></div>
       <div className="min-w-0"><p className="font-semibold">{d.entreprise} — {d.quantite} barils</p><p>{d.nom} — {d.email} {d.telephone}</p><p className="text-gray-600">{Object.hasOwn(SECTEURS, d.secteur) ? SECTEURS[d.secteur] : d.secteur}{d.commune && ` · ${d.commune}`}{d.ral && ` · ${d.ral}`}{d.echeance && ` · ${d.echeance}`}</p>{d.message && <p className="mt-1 whitespace-pre-line">{d.message}</p>}{d.manquants.length > 0 && <p className="text-amber-800 mt-1">Manque : {d.manquants.join(" ; ")}</p>}<p className="mt-1"><a className="underline" href={`/api/pro/${d.id}/proposition?j=${jeton("devis", d.id)}`} target="_blank" rel="noreferrer">Proposition PDF</a></p></div>
-      <ActionDevis id={d.id} etat={d.etat} />
+      <ActionDevis id={d.id} etat={d.etat} commune={d.commune} convertible={d.quantite < 50 && !d.commande_id && !["refuse", "opposition", "clos"].includes(d.etat)} />
     </li>
   );
 

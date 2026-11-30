@@ -50,6 +50,7 @@ export default function CartPage() {
                     <p className="font-semibold text-gray-900 whitespace-nowrap">{formatEuros(Math.round(i.price * 100) * i.quantity)}</p>
                   </div>
                   {i.options && <p className="text-sm text-gray-500 mt-1">{i.options}</p>}
+                  <p className="text-[11px] text-gray-400 mt-1 break-all select-all">Réf. {i.configurationId}</p>
                   <div className="mt-auto pt-4 flex items-center justify-between">
                     <div className="inline-flex items-center border border-gray-200 rounded-lg">
                       <button aria-label="Retirer un baril" disabled={i.quantity <= 1} onClick={() => decrementQuantity(i.id)} className="w-11 h-11 disabled:opacity-30">−</button>

@@ -13,7 +13,6 @@ import {
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { ZONE_IDS, type FinitionId, type ZoneId } from "@/lib/offre/produit";
 import {
   azimutProche,
@@ -28,6 +27,7 @@ import {
   type VueId,
 } from "./geometrie";
 import { estClaire } from "./couleurs";
+import { MeshoptDecoder } from "./meshopt.js";
 import {
   chargerTexture,
   creerEnvironnement,
@@ -75,7 +75,7 @@ const FINITIONS3 = ["brillant", "mat", "graine"] as const;
 /** Le modèle est quantifié en entiers : on le ramène en mètres une fois pour toutes. */
 async function chargerBaril(): Promise<THREE.BufferGeometry> {
   const chargeur = new GLTFLoader();
-  chargeur.setMeshoptDecoder(MeshoptDecoder);
+  chargeur.setMeshoptDecoder(MeshoptDecoder as unknown as Parameters<GLTFLoader["setMeshoptDecoder"]>[0]);
   const gltf = await chargeur.loadAsync(MODELE);
   let maille: THREE.Mesh | null = null;
   gltf.scene.updateMatrixWorld(true);

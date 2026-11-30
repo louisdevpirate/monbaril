@@ -39,7 +39,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const c = await lireCommande(id);
   if (!c) notFound();
   const [lignes, evts, factures] = await Promise.all([lireLignes(id), lireEvenements(id), lireFactures(id)]);
-  const retractable = !!c.paye_le && !c.retractation_le && c.etat !== "annulee" && lignes.some((l) => l.offre !== "custom") && (!c.remise_le || Date.now() - c.remise_le.getTime() <= 15 * 864e5);
+  const retractable = c.type === "boutique" && !!c.paye_le && !c.retractation_le && c.etat !== "annulee" && lignes.some((l) => l.offre !== "custom") && (!c.remise_le || Date.now() - c.remise_le.getTime() <= 15 * 864e5);
   const question = [...evts].reverse().find((e) => e.etat_vers === "informations_manquantes" && typeof e.details.message === "string");
   const bat = [...evts].reverse().find((e) => e.type === "bat_envoye");
   const atteints = new Set(evts.map((e) => e.etat_vers).filter(Boolean));

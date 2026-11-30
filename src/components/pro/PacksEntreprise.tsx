@@ -170,7 +170,7 @@ export default function PacksEntreprise({
                   </div>
                 )}
               </dl>
-              <BoutonPack onClick={() => onChoisir(q)}>Commander ce pack</BoutonPack>
+              <BoutonPack onClick={() => onChoisir(q)}>Recevoir ma proposition</BoutonPack>
             </div>
           </li>
         );

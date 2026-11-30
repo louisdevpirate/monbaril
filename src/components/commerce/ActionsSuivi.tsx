@@ -31,7 +31,8 @@ export function Paiement({ id, j }: { id: string; j: string }) {
   const a = useAction();
   return (
     <div className="space-y-4">
-      <CTAButton disabled={a.envoi} onClick={() => a.lancer(async () => window.location.assign((await appeler<{ url: string }>(`/api/commandes/${id}/paiement?j=${j}`, {})).url))}>Reprendre le paiement</CTAButton>
+      <CTAButton disabled={a.envoi} onClick={() => a.lancer(async () => window.location.assign((await appeler<{ url: string }>(`/api/commandes/${id}/paiement?j=${j}`, {})).url))}>Régler ma commande</CTAButton>
+      <p className="text-xs text-gray-600">En réglant, vous acceptez les <a className="underline" href="/terms" target="_blank">conditions de vente</a>.</p>
       {a.erreur && <Alerte>{a.erreur}</Alerte>}
     </div>
   );

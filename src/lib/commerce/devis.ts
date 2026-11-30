@@ -59,6 +59,7 @@ export interface Devis {
   manquants: string[];
   etat: string;
   relances: number;
+  commande_id: string | null;
   cree_le: Date;
 }
 
@@ -106,6 +107,7 @@ export async function creerDevis(brut: unknown) {
           ? "À partir de 50 barils, nous chiffrons chaque projet. Nous revenons vers vous avec une proposition adaptée."
           : "Voici une première proposition, calculée sur notre grille Entreprise. Elle reste indicative jusqu'à validation de la teinte, des visuels et des modalités de remise.",
         ...(manquants.length ? [`Pour aller plus loin, répondez à cet e-mail avec : ${manquants.join(" ; ")}.`] : []),
+        ...(chiffrage.type === "prix" ? ["Pour aller vite : composez un baril de votre lot dans le configurateur et indiquez-nous la référence affichée dans le panier. Nous vous enverrons la commande à régler."] : []),
         "Nous travaillons pour l'instant à Dijon et dans son agglomération.",
       ],
       liste: [["Société", d.company], ["Quantité", `${d.quantity} barils`], ...prix],

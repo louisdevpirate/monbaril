@@ -83,9 +83,23 @@ const Select = ({ valeur, options, envoi, onChange }: { valeur: string; options:
   <select aria-label="État" disabled={envoi} value={valeur} onChange={(e) => onChange(e.target.value)} className={c}>{options.map((o) => <option key={o} value={o}>{o.replace(/_/g, " ")}</option>)}</select>
 );
 
-export function ActionDevis({ id, etat }: { id: string; etat: string }) {
+export function ActionDevis({ id, etat, commune, convertible }: { id: string; etat: string; commune: string | null; convertible: boolean }) {
   const { envoi, agir } = useGestion();
-  return <Select valeur={etat} envoi={envoi} options={["a_traiter", "proposition_envoyee", "sur_devis", "accepte", "refuse", "opposition", "clos"]} onChange={(v) => agir({ type: "devis", id, etat: v })} />;
+  const [f, setF] = useState({ configurationId: "", codePostal: "", commune: commune ?? "", adresse: "" });
+  return (
+    <div className="space-y-2">
+      <Select valeur={etat} envoi={envoi} options={["a_traiter", "proposition_envoyee", "sur_devis", "accepte", "refuse", "opposition", "clos"]} onChange={(v) => agir({ type: "devis", id, etat: v })} />
+      {convertible && (
+        <details>
+          <summary className="cursor-pointer py-1 text-gray-600">Transformer en commande</summary>
+          <div className="space-y-2 pt-2">
+            {([["configurationId", "Référence de configuration (panier)"], ["adresse", "Adresse de facturation"], ["codePostal", "Code postal"], ["commune", "Commune"]] as const).map(([k, l]) => <input key={k} aria-label={l} placeholder={l} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value.trimStart() })} className={c} />)}
+            <button disabled={envoi || !f.configurationId || !f.adresse} className={b} onClick={() => agir({ type: "convertir", devisId: id, ...f, configurationId: f.configurationId.trim() })}>Créer et envoyer au client</button>
+          </div>
+        </details>
+      )}
+    </div>
+  );
 }
 
 export function ActionProspect({ id, statut, relances }: { id: string; statut: string; relances: number }) {

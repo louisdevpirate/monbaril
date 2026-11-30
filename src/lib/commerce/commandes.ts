@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type Stripe from "stripe";
 import { FINITION_INFO } from "@/lib/offre/produit";
-import { OFFRE_LABEL, QUANTITE_MAX_BOUTIQUE, chiffrerBoutique, formatEuros } from "@/lib/offre/tarif";
+import { OFFRE_LABEL, QUANTITE_MAX_BOUTIQUE, chiffrerBoutique, chiffrerEntreprise, formatEuros } from "@/lib/offre/tarif";
 import { REMISE, verifierEligibilite, type ModeRemise } from "@/lib/offre/territoire";
 import { configurationSchema, controler, libelleConfiguration, type Configuration } from "@/lib/offre/configuration";
 import { q, transaction, un, type Tx } from "./db";
@@ -417,6 +417,79 @@ async function revaliderConfiguration(tx: Tx, cfg: ConfigurationRow) {
   if (v.erreurs.length) throw new ErreurMetier(422, `${cfg.libelle} : ${v.erreurs[0].message}`, { code: "configuration", erreurs: v.erreurs });
 }
 
+/**
+ * Un devis accepté devient une commande payable en ligne, au prix de son
+ * palier. Même circuit ensuite : facture, dossier, suivi, SAV. Le bon à tirer
+ * est toujours exigé en Entreprise.
+ */
+export const conversionSchema = z.object({
+  devisId: z.string().uuid(),
+  configurationId: z.string().uuid(),
+  mode: z.enum(["retrait", "livraison"]).default("retrait"),
+  codePostal: z.string().regex(/^\d{5}$/, "Code postal invalide"),
+  commune: propre(80).refine((s) => s.length >= 2, "Commune requise"),
+  adresse: propre(200).refine((s) => s.length >= 4, "Adresse requise"),
+});
+
+export async function convertirDevis(d: z.infer<typeof conversionSchema>, par: string) {
+  const elig = verifierEligibilite(d.mode, d.codePostal, d.commune);
+  if (!elig.eligible) throw new ErreurMetier(422, elig.motif, { code: "hors_zone" });
+  return transaction(async (tx) => {
+    const v = (
+      await tx.query<{ id: string; numero: string; entreprise: string; nom: string; email: string; telephone: string | null; quantite: number; etat: string; commande_id: string | null }>(
+        `select * from commerce.devis where id=$1 for update`,
+        [d.devisId]
+      )
+    ).rows[0];
+    if (!v) throw new ErreurMetier(404, "Devis introuvable.");
+    if (v.commande_id) throw new ErreurMetier(409, "Ce devis a déjà donné une commande.");
+    if (["refuse", "opposition", "clos"].includes(v.etat)) throw new ErreurMetier(409, "Ce devis est clos.");
+    const chiffrage = chiffrerEntreprise(v.quantite);
+    if (chiffrage.type === "devis") throw new ErreurMetier(409, "À partir de 50 barils, le prix est fixé par le fondateur : facturez cette commande hors ligne.");
+    const cfg = (await tx.query<ConfigurationRow>(`select ${COLONNES_CONFIG} from commerce.configurations where id=$1`, [d.configurationId])).rows[0];
+    if (!cfg) throw new ErreurMetier(422, "Référence de configuration inconnue.");
+    if (cfg.offre === "signature") throw new ErreurMetier(422, "Un modèle Signature ne se vend pas en lot Entreprise sans accord du fondateur.");
+    await revaliderConfiguration(tx, cfg);
+    const unitaire = chiffrage.type === "prix" ? chiffrage.unitaire : chiffrerBoutique(cfg.offre, 1);
+    const articles = unitaire * v.quantite;
+    const c = (
+      await tx.query<Commande>(
+        `insert into commerce.commandes (numero, cle_idempotence, empreinte_demande, type, email, nom, telephone, entreprise, mode_remise,
+           code_postal, commune, adresse, total_articles, frais, total, consentements)
+         values ($1,$2,$3,'entreprise',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) returning *`,
+        [await numeroter(tx, "MB", "seq_commande"), v.id, sha256(v.id), v.email, v.nom, v.telephone, v.entreprise, d.mode, d.codePostal, d.commune, d.adresse,
+         articles, elig.frais, articles + elig.frais, JSON.stringify({ devis: v.numero, versionCgv: VERSION_CGV })]
+      )
+    ).rows[0];
+    await tx.query(
+      `insert into commerce.lignes (commande_id, configuration_id, offre, libelle, quantite, prix_unitaire) values ($1,$2,$3,$4,$5,$6)`,
+      [c.id, cfg.id, cfg.offre, cfg.libelle, v.quantite, unitaire]
+    );
+    await tx.query(
+      `update commerce.fichiers set utilise=true where id in (
+         select (x->>'fichierId')::uuid from commerce.configurations k, jsonb_array_elements(k.donnees->'visuels') x where k.id=$1)`,
+      [cfg.id]
+    );
+    await tx.query(`update commerce.devis set commande_id=$2, etat='accepte', maj_le=now() where id=$1`, [v.id, c.id]);
+    await consigner(tx, c.id, "creation", "gestion", { devis: v.numero, par, total: c.total }, null, "attente_paiement");
+    await mettreEnFile(tx, {
+      cle: `${c.id}:entreprise`,
+      destinataire: v.email,
+      sujet: `${c.numero} — votre commande Entreprise à régler`,
+      titre: "Votre commande est prête à être réglée",
+      paragraphes: [
+        saluer(v.nom),
+        `Suite à la proposition ${v.numero}, voici votre commande. Vérifiez-la, puis réglez-la en ligne depuis sa page.`,
+        `Régler vaut acceptation de nos conditions de vente (version du ${VERSION_CGV.split("-").reverse().join("/")}, ${baseUrl()}/terms). Un bon à tirer vous sera soumis avant toute fabrication.`,
+      ],
+      liste: [["Société", v.entreprise], ["Lot", `${v.quantite} × ${cfg.libelle}`], ["Prix unitaire", formatEuros(unitaire)], ["Total", `${formatEuros(c.total)} — TVA non applicable, art. 293 B du CGI`]],
+      lien: { libelle: "Voir et régler", url: lienSuivi(c.id) },
+      commandeId: c.id,
+    });
+    return c;
+  });
+}
+
 // ── Paiement ────────────────────────────────────────────────────────────────
 
 const DUREE_SESSION_MIN = 60;
@@ -601,8 +674,8 @@ async function apresPaiement(tx: Tx, c: Commande) {
       [c.id]
     )
   ).rows;
-  const retractable = lignes.some((l) => l.offre !== "custom");
-  const doute = lignes.some((l) => l.avertissements.length > 0);
+  const retractable = c.type === "boutique" && lignes.some((l) => l.offre !== "custom");
+  const doute = c.type === "entreprise" || lignes.some((l) => l.avertissements.length > 0);
   const detail: [string, string][] = lignes.map((l) => [
     `Baril ${OFFRE_LABEL[l.offre]} × ${l.quantite}`,
     `${l.libelle} — ${formatEuros(l.prix_unitaire * l.quantite)}`,
@@ -616,10 +689,12 @@ async function apresPaiement(tx: Tx, c: Commande) {
       saluer(c.nom),
       `Votre paiement de ${formatEuros(c.total)} est bien reçu.`,
       doute
-        ? "Un de vos visuels mérite une vérification : nous vous soumettrons un bon à tirer avant toute fabrication."
+        ? "Nous vous soumettrons un bon à tirer : rien ne sera fabriqué sans votre accord."
         : "Votre dossier est transmis à la fabrication. Vous pouvez encore ajuster la teinte ou la finition tant qu'elle n'a pas commencé.",
       `Votre facture est disponible sur la page de suivi. Conditions de vente acceptées : version du ${VERSION_CGV.split("-").reverse().join("/")}, ${baseUrl()}/terms — conservez cet e-mail.`,
-      retractable
+      c.type === "entreprise"
+        ? "Commande professionnelle : conditions de la proposition acceptée."
+        : retractable
         ? `Droit de rétractation : 14 jours après la remise de votre baril, sans motif, depuis la page de suivi ou par e-mail à contact@monbaril.fr avec ce texte : « Je vous notifie ma rétractation du contrat portant sur la commande ${c.numero}, commandée le [date], reçue le [date]. Nom, adresse, date. »${lignes.some((l) => l.offre === "custom") ? " Les barils Custom, confectionnés selon vos spécifications, n'y sont pas soumis (art. L.221-28 3° du Code de la consommation)." : ""}`
         : "Votre baril Custom est confectionné selon vos spécifications : il n'est pas soumis au droit de rétractation (art. L.221-28 3° du Code de la consommation). Vos garanties légales s'appliquent pleinement.",
     ],
@@ -736,7 +811,7 @@ export async function seRetracter(commandeId: string, motif: string) {
     if (c.retractation_le) return { deja: true };
     const possible = !!c.paye_le && c.etat !== "annulee" && (!c.remise_le || Date.now() - c.remise_le.getTime() <= 15 * 864e5);
     const concernees = (await tx.query<Ligne>(`select * from commerce.lignes where commande_id=$1 and offre <> 'custom'`, [c.id])).rows;
-    if (!possible || concernees.length === 0) {
+    if (c.type === "entreprise" || !possible || concernees.length === 0) {
       throw new ErreurMetier(409, "Cette commande n'ouvre pas, ou plus, droit à rétractation. Écrivez-nous si vous pensez qu'il s'agit d'une erreur.");
     }
     await tx.query(`update commerce.commandes set retractation_le=now(), maj_le=now() where id=$1`, [c.id]);

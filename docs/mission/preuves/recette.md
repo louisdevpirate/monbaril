@@ -1,6 +1,6 @@
 # Recette automatique
 
-30/11/2026 20:57:22 — **89/89** scénarios réussis.
+30/11/2026 21:01:57 — **90/90** scénarios réussis.
 
 Site compilé (`next build`), PostgreSQL réel jetable, Stripe et Supabase simulés, e-mails interceptés. Aucun appel à la production.
 
@@ -64,6 +64,7 @@ Site compilé (`next build`), PostgreSQL réel jetable, Stripe et Supabase simul
 | Sécurité | Journal non réécrivable | réussi |
 | Sécurité | En-têtes de sécurité | réussi |
 | Sécurité | Lien de suivi : même réponse qu'une commande existe ou non | réussi |
+| Entreprise | Devis de 10 barils transformé en commande, payé, bon à tirer exigé | réussi |
 | Contre-expertise | Rejeu SAV : aucun lien signé | réussi |
 | Contre-expertise | Commande payée jamais annulée, même abandonnée et session introuvable ailleurs | réussi |
 | Contre-expertise | Activité « __proto__ » refusée, gestion debout | réussi |

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { q, transaction } from "@/lib/commerce/db";
 import { ErreurMetier, lireJson, route } from "@/lib/commerce/http";
 import { exigerAdmin } from "@/lib/commerce/admin";
-import { consigner, envoyerBat, finaliserPaiement, transiter, verrouiller } from "@/lib/commerce/commandes";
+import { consigner, conversionSchema, convertirDevis, envoyerBat, finaliserPaiement, transiter, verrouiller } from "@/lib/commerce/commandes";
 import { ETATS } from "@/lib/commerce/etats";
 import { repondreTicket } from "@/lib/commerce/sav";
 import { bonjour, mettreEnFile, traiterEnvois } from "@/lib/commerce/emails";
@@ -17,6 +17,7 @@ const schema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("bat"), id, message: z.string().trim().max(1500).default("") }),
   z.object({ type: z.literal("rembourser"), id, montant: z.number().int().positive(), confirmation: z.string(), cle: z.string().uuid() }),
   z.object({ type: z.literal("couts"), id, couts: z.record(z.string().max(40), z.number().int().min(0).max(10_000_000)) }),
+  conversionSchema.extend({ type: z.literal("convertir") }),
   z.object({ type: z.literal("note"), id, note: z.string().max(2000) }),
   z.object({ type: z.literal("ticket"), id, message: z.string().max(4000).default(""), cloturer: z.boolean().default(false) }),
   z.object({ type: z.literal("devis"), id, etat: z.enum(["a_traiter", "proposition_envoyee", "sur_devis", "accepte", "refuse", "opposition", "clos"]) }),
@@ -88,6 +89,9 @@ export const POST = route(async (req: Request) => {
         await tx.query(`update commerce.commandes set couts_reels=$2 where id=$1`, [d.id, JSON.stringify(d.couts)]);
         await consigner(tx, d.id, "couts", "gestion", { par: u.id, ...d.couts });
       });
+      break;
+    case "convertir":
+      await convertirDevis(d, u.id);
       break;
     case "note":
       await q(`update commerce.commandes set note_interne=$2 where id=$1`, [d.id, d.note]);
