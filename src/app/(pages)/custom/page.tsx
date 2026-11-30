@@ -52,19 +52,19 @@ const ETAPES: [string, string][] = [
 
 const FAQ: [string, string][] = [
   [
-    "Quelle définition pour mes fichiers ?",
-    `À la taille posée, visez ${DPI_CONSEILLE} points par pouce ou davantage. En dessous de ${DPI_MIN}, le configurateur refuse le visuel ; entre les deux, nous vous envoyons un bon à tirer avant de lancer la fabrication.`,
+    "Quels fichiers puis-je importer ?",
+    `PNG, JPEG ou WebP, 4 Mo maximum par fichier. À la taille posée, visez ${DPI_CONSEILLE} points par pouce ou davantage. En dessous de ${DPI_MIN}, le configurateur refuse le visuel ; entre les deux, nous vous envoyons un bon à tirer avant de lancer la fabrication.`,
   ],
   [
-    "Pouvez-vous dessiner le visuel pour moi ?",
+    "Pouvez-vous dessiner le visuel pour moi ?",
     "Non, la création graphique n'est pas comprise dans l'offre Custom. Vous importez un fichier terminé.",
   ],
   [
-    "Puis-je utiliser n'importe quelle image ?",
+    "Puis-je utiliser n'importe quelle image ?",
     "Seulement celles dont vous détenez les droits : vos photos, vos dessins, votre logo. Nous refusons les marques, personnages et œuvres d'autrui sans autorisation.",
   ],
   [
-    "Puis-je me rétracter ?",
+    "Puis-je me rétracter ?",
     "Un baril Custom est confectionné selon vos spécifications : la loi exclut le droit de rétractation dans ce cas. Les garanties légales, elles, s'appliquent pleinement. Les détails sont dans nos conditions générales de vente.",
   ],
 ];

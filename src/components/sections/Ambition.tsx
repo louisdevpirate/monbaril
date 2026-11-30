@@ -26,10 +26,9 @@ export default function Ambition() {
 
             <p className="mt-6 text-gray-500 text-base leading-relaxed max-w-md font-space-grotesk">
               Chaque fût que nous récupérons a déjà servi. Plutôt que de partir
-              à la casse, il est décapé, traité contre la rouille et remis en
-              état dans notre atelier. Ce qui était un contenant industriel
-              devient une pièce de mobilier — sans rien renier de ce qu&apos;il
-              était.
+              à la casse, il est décapé, traité contre la rouille et thermolaqué.
+              Ce qui était un contenant industriel devient un objet de
+              décoration, sans rien renier de ce qu&apos;il était.
             </p>
 
             <div className="mt-8">
@@ -52,7 +51,7 @@ export default function Ambition() {
 
             <ParallaxImage
               src="/images/bio.jpg"
-              alt="Baril MonBaril thermolaqué vert en extérieur"
+              alt="Baril MonBaril thermolaqué vert"
               sizes="(max-width: 1024px) 100vw, 50vw"
               strength={55}
             />

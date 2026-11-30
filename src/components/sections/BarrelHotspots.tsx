@@ -36,8 +36,8 @@ const HOTSPOTS: Hotspot[] = [
     x: 55,
     y: 47.5,
     side: "right",
-    title: "Plateau supérieur",
-    text: "Surface plane et lisse : le baril se transforme en table d'appoint ou en bout de canapé.",
+    title: "Dessus cerclé",
+    text: "Un dessus plat, cerclé d'un fin rebord : la silhouette du fût, sans rien d'ajouté.",
   },
   {
     x: 44,
@@ -58,7 +58,7 @@ const HOTSPOTS: Hotspot[] = [
     y: 90,
     side: "right",
     title: "Fût 200 L récupéré",
-    text: "Acier industriel décapé et traité antirouille dans notre atelier en France.",
+    text: "Un fût d'acier d'origine industrielle, décapé et traité contre la rouille avant la couleur.",
   },
 ];
 

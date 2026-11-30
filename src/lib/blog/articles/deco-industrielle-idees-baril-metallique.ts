@@ -10,6 +10,7 @@ const article: Article = {
     "Table d'appoint, console d'entrée, bar d'appoint, sellette… Huit idées concrètes pour intégrer un baril métallique dans un intérieur, avec les bonnes teintes, les bonnes associations et les erreurs à éviter.",
   rubrique: "Décoration",
   publieLe: "2026-08-11",
+  misAJourLe: "2026-11-30",
   image: {
     src: "/images/products/baril-dots.jpg",
     alt: "Baril noir mat servant de table d'appoint dans un grand loft industriel aux colonnes blanches",
@@ -51,7 +52,7 @@ const article: Article = {
     {
       type: "p",
       texte:
-        "C'est l'usage le plus naturel. Un fût de 200 litres mesure un peu plus de 90 cm de haut pour moins de 60 cm de diamètre — nous avons détaillé [ses dimensions exactes](/blog/fut-metallique-200-litres-dimensions-poids). Posé près d'un fauteuil de lecture ou au pied d'une bibliothèque, il accueille une lampe, une pile de livres, un vase. Plus haut qu'une table basse, il structure un coin de la pièce au lieu de s'y perdre.",
+        "C'est l'usage le plus naturel. Un fût de 200 litres mesure un peu plus de 90 cm de haut pour moins de 60 cm de diamètre — nous avons détaillé [ses dimensions exactes](/blog/fut-metallique-200-litres-dimensions-poids). Près d'un fauteuil de lecture ou au pied d'une bibliothèque, on l'imagine avec une lampe ou un vase léger. Plus haut qu'une table basse, il structure un coin de la pièce au lieu de s'y perdre.",
     },
     { type: "h2", texte: "2. En console d'entrée" },
     {
@@ -75,13 +76,13 @@ const article: Article = {
     {
       type: "p",
       texte:
-        "Le métal et le végétal forment l'un des duos les plus réussis du style industriel. Un grand pot posé sur un baril élève une plante retombante — pothos, philodendron, fougère — à hauteur de regard. Glissez simplement une soucoupe sous le pot : l'eau stagnante n'est l'amie d'aucune finition.",
+        "Le métal et le végétal forment l'un des duos les plus réussis du style industriel. Une plante légère posée sur un baril élève un feuillage retombant — pothos, philodendron, fougère — à hauteur de regard. Glissez simplement une soucoupe sous le pot : l'eau stagnante n'est l'amie d'aucune finition.",
     },
     { type: "h2", texte: "6. Dans un bureau ou un coin musique" },
     {
       type: "p",
       texte:
-        "Support de platine vinyle, d'enceinte ou d'imprimante, le baril apporte à un bureau à domicile une note moins catalogue que les caissons habituels. Un noir mat ou un gris anthracite s'accordent avec le matériel audio et informatique, le plus souvent sombre.",
+        "Dans un coin musique, le baril apporte à un bureau à domicile une note moins catalogue que les caissons habituels. Un noir mat ou un gris anthracite s'accordent avec le matériel audio et informatique, le plus souvent sombre.",
     },
     { type: "h2", texte: "7. Dans un garage aménagé ou une salle de jeux" },
     {
@@ -93,7 +94,7 @@ const article: Article = {
     {
       type: "p",
       texte:
-        "Le thermolaquage est largement utilisé pour le mobilier extérieur, et un baril peut servir de table d'appoint sur une terrasse. Nous recommandons toutefois un emplacement abrité et d'éviter les conditions extrêmes, comme le gel intense ou l'air marin, pour préserver la finition — nous l'expliquons dans notre article sur [le thermolaquage](/blog/thermolaquage-definition-etapes-avantages). Pour un usage extérieur régulier, parlez-nous-en avant de commander.",
+        "Le thermolaquage est largement utilisé pour le mobilier extérieur. Nos barils sont toutefois vendus pour l'intérieur : nous ne garantissons pas leur tenue dehors, et un emplacement abrité reste le minimum — nous l'expliquons dans notre article sur [le thermolaquage](/blog/thermolaquage-definition-etapes-avantages). Pour un usage extérieur régulier, parlez-nous-en avant de commander.",
     },
     { type: "h2", texte: "Quelle teinte pour quel intérieur ?" },
     {
@@ -115,14 +116,14 @@ const article: Article = {
         "**Choisir une teinte sans regarder le sol.** Un parquet orangé et un baril orange s'annulent ; le même baril sur un béton gris éclate.",
         "**Coller le baril au mur.** Laissez-lui quelques centimètres d'air : c'est un volume, il doit se lire en entier.",
         "**Oublier le sol.** Des patins feutre sous le rebord inférieur protègent le parquet et facilitent les déplacements.",
-        "**Se contenter d'un coup de bombe.** Dans un intérieur, les éclats sur les cerclages se voient vite. Une finition cuite au four tient bien mieux à l'usage.",
+        "**Se contenter d'un coup de bombe.** Dans un intérieur, les éclats sur les cerclages se voient vite. Une finition cuite au four est plus épaisse et plus régulière.",
       ],
     },
     {
       type: "encadre",
       titre: "Composez le vôtre",
       texte:
-        "213 teintes RAL, trois finitions, et une fabrication à la commande dans notre atelier de Longvic en 7 à 10 jours ouvrés.",
+        "213 teintes RAL, trois finitions, et une fabrication à la commande en 7 à 10 jours ouvrés, à titre indicatif.",
       lien: { libelle: "Composer mon baril →", href: "/products/baril-monochrome" },
     },
   ],
@@ -130,7 +131,7 @@ const article: Article = {
     {
       question: "Quelle hauteur fait un baril utilisé comme table ?",
       reponse:
-        "Un fût de 200 litres debout mesure un peu plus de 90 cm — 910 mm pour les nôtres. C'est plus haut qu'une table basse et proche d'un plan de travail : il fonctionne comme table d'appoint haute, console ou bar d'appoint.",
+        "Un fût de 200 litres debout mesure un peu plus de 90 cm — 910 mm pour les nôtres. C'est plus haut qu'une table basse et proche d'un plan de travail : c'est l'échelle d'une console ou d'un bar d'appoint. Le nôtre est vendu comme objet de décoration, sans charge validée.",
     },
     {
       question: "Un baril métallique peut-il abîmer le parquet ?",

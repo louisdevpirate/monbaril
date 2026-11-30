@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:unit": "vitest run tests/unit",
+    "test:recette": "node tests/outils/recette.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",

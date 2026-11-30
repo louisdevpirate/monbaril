@@ -7,9 +7,10 @@ const article: Article = {
   description:
     "Fût neuf, reconditionné, baril décoré entre particuliers ou thermolaqué en atelier : ce que coûte chaque option, et ce qui explique l'écart de prix.",
   extrait:
-    "Le même cylindre d'acier se trouve à quelques dizaines d'euros brut, et à 400 € thermolaqué en atelier. Ce que contient chaque prix, ce qu'on ne voit pas, et comment comparer deux offres sans se tromper.",
+    "Le même cylindre d'acier se trouve à quelques dizaines d'euros brut, et à 329 € thermolaqué. Ce que contient chaque prix, ce qu'on ne voit pas, et comment comparer deux offres sans se tromper.",
   rubrique: "Achat",
   publieLe: "2026-10-15",
+  misAJourLe: "2026-11-30",
   image: {
     src: "/images/thermolaquage/rouge-design.png",
     alt: "Baril thermolaqué rouge brillant dans un salon, avec des livres et une tasse noire posés sur le dessus",
@@ -23,15 +24,15 @@ const article: Article = {
     "baril thermolaqué prix",
   ],
   enBref: [
-    "Un fût 200 L **neuf** se vend sur devis chez les fabricants d'emballage industriel ; un fût **reconditionné** brut, sans finition, s'affiche à **207,60 € HT** sur l'exemple relevé chez un revendeur industriel, hors transport. Le baril fini MonBaril est à 400 €.",
+    "Un fût 200 L **neuf** se vend sur devis chez les fabricants d'emballage industriel ; un fût **reconditionné** brut, sans finition, s'affiche à **207,60 € HT** sur l'exemple relevé chez un revendeur industriel, hors transport. Le baril fini MonBaril est à 329 €.",
     "Un baril décoré entre particuliers coûte souvent bien moins, mais son contenu d'origine, son décapage et sa peinture ne sont pas garantis.",
-    "Le **Baril Monochrome** est affiché à **400 €** (octobre 2026) : fût décapé, traité antirouille puis thermolaqué au four, dans la teinte RAL choisie, fabriqué à la commande.",
+    "Le **Baril Monochrome** est affiché à **329 €** (novembre 2026) : fût décapé, traité antirouille puis thermolaqué au four, dans la teinte RAL choisie, fabriqué à la commande.",
   ],
   corps: [
     {
       type: "p",
       texte:
-        "« Baril déco prix », « baril métal pas cher » : la question revient sans cesse, et la réponse tient en un écart de un à vingt. Le même cylindre d'acier peut s'acheter pour quelques dizaines d'euros brut, ou à 400 € fini en atelier. Ni l'un ni l'autre n'est « le bon prix » : ce sont deux objets différents. Voici ce que contient chaque prix.",
+        "« Baril déco prix », « baril métal pas cher » : la question revient sans cesse, et la réponse tient en un large écart. Le même cylindre d'acier peut s'acheter pour quelques dizaines d'euros brut, ou à 329 € fini. Ni l'un ni l'autre n'est « le bon prix » : ce sont deux objets différents. Voici ce que contient chaque prix.",
     },
     { type: "h2", texte: "Le fût brut : trois situations" },
     {
@@ -91,13 +92,13 @@ const article: Article = {
         "**Le traitement antirouille**, qui protège l'acier avant la poudre.",
         "**La poudre**, projetée par voie électrostatique dans la teinte RAL choisie.",
         "**La cuisson au four**, qui polymérise la poudre en une couche dure et régulière.",
-        "**Le contrôle**, puis l'emballage et la mise sur palette.",
+        "**Le contrôle** avant le retrait.",
       ],
     },
     {
       type: "p",
       texte:
-        "Les cinq étapes du procédé sont détaillées dans notre article sur [le thermolaquage](/blog/thermolaquage-definition-etapes-avantages). Ce qu'il faut retenir pour le prix : le four, la poudre et le temps de main-d'œuvre sont incompressibles, quelle que soit la teinte. Notre **Baril Monochrome** est affiché à **400 €** à la date de cet article ; chaque fût est fabriqué à la commande, dans l'atelier de Longvic.",
+        "Les cinq étapes du procédé sont détaillées dans notre article sur [le thermolaquage](/blog/thermolaquage-definition-etapes-avantages). Ce qu'il faut retenir pour le prix : le four, la poudre et le temps de main-d'œuvre sont incompressibles, quelle que soit la teinte. Notre **Baril Monochrome** est affiché à **329 €** à la date de cet article ; chaque fût est fabriqué à la commande. Avec vos propres visuels, le [Custom](/custom) est à 399 €.",
     },
     {
       type: "encadre",
@@ -110,7 +111,7 @@ const article: Article = {
     {
       type: "p",
       texte:
-        "Parce qu'une peinture à la bombe et une poudre cuite ne tiennent pas la même durée. Le comparatif complet est dans notre article sur le thermolaquage ; en résumé :",
+        "Parce qu'une peinture à la bombe et une poudre cuite ne sont pas le même procédé. Le comparatif complet est dans notre article sur le thermolaquage ; en résumé :",
     },
     {
       type: "tableau",
@@ -131,14 +132,14 @@ const article: Article = {
         "**Préparation.** « Poncé » et « décapé jusqu'à l'acier » ne sont pas la même chose.",
         "**Procédé de finition.** Peinture, laque ou thermolaquage : un vendeur honnête le dit.",
         "**Teinte.** Un code RAL est reproductible ; « bleu foncé » ne l'est pas.",
-        "**Livraison.** Un fût de 200 L voyage sur palette : le transport pèse dans le total.",
+        "**Livraison.** Un fût de 200 L est encombrant : le transport pèse dans le total.",
       ],
     },
     { type: "h2", texte: "Et la livraison ?" },
     {
       type: "p",
       texte:
-        "Elle n'est pas comprise dans le prix affiché. Le retrait à l'atelier de Longvic, sur rendez-vous, est gratuit. La livraison en France métropolitaine et à Monaco se fait sur palette ; le montant exact des frais s'affiche au paiement, avant toute validation de commande.",
+        "Chez MonBaril, elle n'est pas encore ouverte. La vente est locale, en Côte-d'Or : le baril se retire à Longvic, gratuitement et sur rendez-vous.",
     },
   ],
   faq: [
@@ -150,7 +151,7 @@ const article: Article = {
     {
       question: "Pourquoi un baril thermolaqué coûte-t-il plus cher qu'un baril peint ?",
       reponse:
-        "Parce qu'il passe par un décapage complet, un traitement antirouille, une poudre projetée par voie électrostatique et une cuisson au four. Ce procédé donne une couche plus épaisse et plus résistante qu'une peinture à la bombe, notamment sur les cerclages et les rebords.",
+        "Parce qu'il passe par un décapage complet, un traitement antirouille, une poudre projetée par voie électrostatique et une cuisson au four. Ce procédé donne une couche plus épaisse qu'une peinture à la bombe, notamment sur les cerclages et les rebords.",
     },
     {
       question: "La couleur change-t-elle le prix du Baril Monochrome ?",
@@ -160,12 +161,12 @@ const article: Article = {
     {
       question: "La livraison est-elle comprise dans le prix ?",
       reponse:
-        "Non. Le retrait à l'atelier de Longvic (21) est gratuit, sur rendez-vous. La livraison à domicile en France métropolitaine et à Monaco se fait sur palette, avec des frais affichés au paiement, avant toute validation.",
+        "Il n'y a pas de livraison à ce jour : le baril se retire à Longvic (21), gratuitement et sur rendez-vous, pour les clients de Côte-d'Or.",
     },
     {
       question: "Y a-t-il un tarif dégressif pour plusieurs barils ?",
       reponse:
-        "Oui, pour les professionnels : tarif dégressif dès cinq unités, avec la teinte RAL de la charte et le marquage du logo, sur devis sous 48 h. Le détail est sur la page des offres professionnelles.",
+        "Oui, pour les professionnels : tarif dégressif dès cinq unités, avec une teinte RAL et la pose des visuels. Le détail est sur la page des offres professionnelles.",
     },
   ],
 };

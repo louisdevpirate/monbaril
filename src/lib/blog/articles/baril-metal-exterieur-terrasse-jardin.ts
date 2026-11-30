@@ -7,9 +7,10 @@ const article: Article = {
   description:
     "Pluie, gel, soleil, embruns : ce que le thermolaquage encaisse en extérieur, ses limites, et comment poser et entretenir un baril métallique sur une terrasse.",
   extrait:
-    "Un baril peut-il rester sur une terrasse ? La réponse est oui, avec des conditions. Ce qui agresse un métal peint, ce que le thermolaquage apporte, ses limites réelles, et la façon de poser et d'entretenir un baril dehors.",
+    "Un baril peut-il rester sur une terrasse ? La réponse dépend de l'exposition. Ce qui agresse un métal peint, ce que le thermolaquage apporte, ses limites réelles, et la façon de poser et d'entretenir un baril dehors.",
   rubrique: "Usages",
   publieLe: "2026-10-15",
+  misAJourLe: "2026-11-30",
   image: {
     src: "/images/thermolaquage/chocolate-chic.png",
     alt: "Baril thermolaqué brun chocolat brillant dans un séjour devant de grandes baies donnant sur un jardin, avec un bol et un vase posés dessus",
@@ -23,7 +24,7 @@ const article: Article = {
     "rouille baril extérieur",
   ],
   enBref: [
-    "Le thermolaquage est un procédé **réputé pour sa résistance aux intempéries**, utilisé sur le mobilier extérieur et les menuiseries : un baril peut rester sur une terrasse couverte, une véranda ou un balcon abrité.",
+    "Le thermolaquage est un procédé **réputé pour sa résistance aux intempéries**, utilisé sur le mobilier extérieur et les menuiseries : un emplacement abrité est le cas le plus favorable. Cela ne vaut pas garantie : **nos barils sont vendus comme décoration d'intérieur**.",
     "Il ne l'est pas contre tout : un **éclat** met l'acier à nu et la rouille s'y installe ; le **gel intense** et les **embruns salins** sont à éviter en exposition prolongée.",
     "Pour un usage extérieur régulier, nous recommandons de nous écrire avant la commande, comme l'indique notre [FAQ](/faq).",
   ],
@@ -83,9 +84,9 @@ const article: Article = {
       type: "tableau",
       entetes: ["Emplacement", "Avis"],
       lignes: [
-        ["Terrasse couverte, véranda, abri", "Idéal : à l'abri de la pluie et du plein soleil"],
-        ["Balcon abrité, entrée sous auvent", "Bien adapté"],
-        ["Terrasse découverte, jardin", "Possible : prévoir un entretien régulier et une pose surélevée"],
+        ["Terrasse couverte, véranda, abri", "Le plus favorable : à l'abri de la pluie et du plein soleil"],
+        ["Balcon abrité, entrée sous auvent", "Plutôt favorable"],
+        ["Terrasse découverte, jardin", "Déconseillé sans nous consulter : entretien régulier et pose surélevée au minimum"],
         ["Bord de mer, exposition aux embruns", "À éviter en exposition prolongée"],
       ],
     },
@@ -110,7 +111,7 @@ const article: Article = {
     {
       type: "p",
       texte:
-        "Une pose à l'abri suffit dans la plupart des régions. En cas de gel intense, la prudence est de le rentrer ou de le couvrir : le froid seul n'abîme pas la finition, mais le gel combiné à de l'eau dans une fissure le fait.",
+        "À l'abri, les contraintes sont bien moindres. En cas de gel intense, la prudence est de le rentrer ou de le couvrir : le froid seul n'abîme pas la finition, mais le gel combiné à de l'eau dans une fissure le fait.",
     },
     {
       type: "encadre",
@@ -124,7 +125,7 @@ const article: Article = {
     {
       question: "Un baril thermolaqué peut-il rester dehors toute l'année ?",
       reponse:
-        "Le thermolaquage est réputé pour sa résistance aux intempéries, mais nous recommandons d'éviter une exposition prolongée à des conditions extrêmes (gel intense, embruns salins). Sous un auvent, une véranda ou une terrasse couverte, c'est le cas le plus favorable.",
+        "Le thermolaquage est réputé pour sa résistance aux intempéries, mais nous recommandons d'éviter une exposition prolongée à des conditions extrêmes (gel intense, embruns salins). Sous un auvent, une véranda ou une terrasse couverte, c'est le cas le plus favorable. Nous ne garantissons pas la tenue de nos barils en extérieur permanent.",
     },
     {
       question: "Un baril thermolaqué peut-il rouiller ?",

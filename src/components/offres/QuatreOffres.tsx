@@ -14,13 +14,13 @@ export default function QuatreOffres() {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5">
       {/* Monochrome */}
       <article className="group relative overflow-hidden rounded-2xl bg-[#f5f0ea] lg:col-span-7 lg:min-h-[38rem] flex flex-col lg:block">
-        <div className="relative z-10 p-7 md:p-10 lg:w-[52%] lg:h-full lg:absolute lg:inset-y-0 lg:left-0 flex flex-col">
-          <h2 className="text-6xl md:text-7xl leading-[0.85] text-gray-900">Monochrome</h2>
-          <p className="mt-5 text-gray-700 max-w-sm leading-relaxed">
+        <div className="relative z-10 p-7 md:p-10 lg:w-[58%] lg:h-full lg:absolute lg:inset-y-0 lg:left-0 flex flex-col">
+          <h2 className="text-5xl sm:text-6xl md:text-7xl leading-[0.85] text-gray-900">Monochrome</h2>
+          <p className="mt-5 text-gray-700 max-w-[17rem] leading-relaxed">
             Une forme, une couleur. Vous choisissez la teinte RAL et la
-            finition ; le fût fait le reste.
+            finition, le fût fait le reste.
           </p>
-          <p className="mt-6 font-bebas-neue text-5xl text-gray-900 leading-none">{formatEuros(PRIX_UNITAIRE.monochrome)}</p>
+          <p className="mt-6 font-bebas-neue text-4xl sm:text-5xl text-gray-900 leading-none whitespace-nowrap">{formatEuros(PRIX_UNITAIRE.monochrome)}</p>
           <div className="mt-8 lg:mt-auto flex flex-wrap items-center gap-x-6 gap-y-4">
             <LienPlein href="/configurateur?offre=monochrome">Choisir ma couleur</LienPlein>
             <LienFin href="/categories/monochromes">Voir la collection</LienFin>
@@ -33,7 +33,7 @@ export default function QuatreOffres() {
           height={1250}
           priority
           sizes="(max-width: 1024px) 80vw, 38vw"
-          className="relative mx-auto w-[78%] max-w-sm -mt-2 lg:m-0 lg:max-w-none lg:absolute lg:right-0 lg:bottom-0 lg:h-full lg:w-auto"
+          className="relative mx-auto w-[78%] max-w-sm -mt-2 lg:m-0 lg:max-w-none lg:absolute lg:-right-[14%] lg:bottom-0 lg:h-[66%] xl:h-[96%] lg:w-auto"
         />
       </article>
 
@@ -41,8 +41,8 @@ export default function QuatreOffres() {
       <article className="group relative overflow-hidden rounded-2xl bg-[#eceae6] lg:col-span-5 lg:min-h-[38rem] flex flex-col">
         <div className="relative z-10 p-7 md:p-10 pb-0 md:pb-0">
           <div className="flex items-start justify-between gap-6">
-            <h2 className="text-6xl md:text-7xl leading-[0.85] text-gray-900">Custom</h2>
-            <p className="font-bebas-neue text-5xl text-gray-900 leading-none">{formatEuros(PRIX_UNITAIRE.custom)}</p>
+            <h2 className="text-5xl sm:text-6xl md:text-7xl leading-[0.85] text-gray-900">Custom</h2>
+            <p className="font-bebas-neue text-4xl sm:text-5xl text-gray-900 leading-none whitespace-nowrap">{formatEuros(PRIX_UNITAIRE.custom)}</p>
           </div>
           <p className="mt-5 text-gray-700 max-w-sm leading-relaxed">
             Vos images sur trois bandes, votre teinte dessous. Vous voyez le
@@ -67,8 +67,8 @@ export default function QuatreOffres() {
       <article className="group relative overflow-hidden rounded-2xl bg-[#26262a] lg:col-span-5 lg:min-h-[34rem] flex flex-col">
         <div className="relative z-10 p-7 md:p-10 pb-0 md:pb-0">
           <div className="flex items-start justify-between gap-6">
-            <h2 className="text-6xl md:text-7xl leading-[0.85] text-white">Signature</h2>
-            <p className="font-bebas-neue text-5xl text-white leading-none">{formatEuros(PRIX_UNITAIRE.signature)}</p>
+            <h2 className="text-5xl sm:text-6xl md:text-7xl leading-[0.85] text-white">Signature</h2>
+            <p className="font-bebas-neue text-4xl sm:text-5xl text-white leading-none whitespace-nowrap">{formatEuros(PRIX_UNITAIRE.signature)}</p>
           </div>
           <p className="mt-5 text-white/75 max-w-sm leading-relaxed">
             Les créations de la maison. La première collection est en
@@ -93,7 +93,7 @@ export default function QuatreOffres() {
       {/* Entreprise */}
       <article className="group relative overflow-hidden rounded-2xl bp-blue bp-grid lg:col-span-7 lg:min-h-[34rem] flex flex-col lg:block">
         <div className="relative z-10 p-7 md:p-10 lg:w-[50%] lg:absolute lg:inset-y-0 lg:left-0 flex flex-col">
-          <h2 className="text-6xl md:text-7xl leading-[0.85] text-white">Entreprise</h2>
+          <h2 className="text-5xl sm:text-6xl md:text-7xl leading-[0.85] text-white">Entreprise</h2>
           <p className="mt-5 text-blue-100/80 max-w-sm leading-relaxed">
             Votre logo et votre teinte, en lot. Le prix baisse dès cinq pièces.
           </p>

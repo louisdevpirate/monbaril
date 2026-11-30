@@ -10,6 +10,7 @@ const article: Article = {
     "Poudre, charge électrostatique, four à 200 °C : le thermolaquage est la finition des jantes, des menuiseries et du mobilier urbain. Voici comment il fonctionne, ce qu'il apporte face à une peinture liquide — et ses vraies limites.",
   rubrique: "Savoir-faire",
   publieLe: "2026-06-09",
+  misAJourLe: "2026-11-30",
   image: {
     src: "/images/collections/closeup.jpg",
     alt: "Gros plan sur le cerclage d'un fût thermolaqué orange en finition brillante",
@@ -26,7 +27,7 @@ const article: Article = {
     {
       type: "p",
       texte:
-        "Le mot revient dès qu'on cherche une finition solide pour du métal : portail, jantes, garde-corps, mobilier de jardin. Pourtant, peu de gens savent ce qu'il recouvre vraiment. Le thermolaquage — on parle aussi de **peinture poudre** ou de **peinture époxy**, même si l'époxy n'est qu'une des familles de poudre — est un procédé industriel qui n'a presque rien à voir avec un pot de peinture et un pinceau. C'est celui que nous utilisons pour chaque baril qui sort de notre atelier de Longvic, et c'est pour cette raison que nous prenons le temps de l'expliquer en détail.",
+        "Le mot revient dès qu'on cherche une finition solide pour du métal : portail, jantes, garde-corps, mobilier de jardin. Pourtant, peu de gens savent ce qu'il recouvre vraiment. Le thermolaquage — on parle aussi de **peinture poudre** ou de **peinture époxy**, même si l'époxy n'est qu'une des familles de poudre — est un procédé industriel qui n'a presque rien à voir avec un pot de peinture et un pinceau. C'est celui que reçoit chaque MonBaril, et c'est pour cette raison que nous prenons le temps de l'expliquer en détail.",
     },
     { type: "h2", texte: "Le thermolaquage, en une phrase" },
     {
@@ -148,7 +149,7 @@ const article: Article = {
       type: "encadre",
       titre: "Chez MonBaril",
       texte:
-        "Chaque fût est décapé, traité contre la rouille puis thermolaqué au four dans notre atelier de Longvic, près de Dijon, dans la teinte RAL et la finition choisies à la commande. Comptez 7 à 10 jours ouvrés de fabrication.",
+        "Chaque fût est décapé, traité contre la rouille puis thermolaqué au four, dans la teinte RAL et la finition choisies à la commande. Comptez 7 à 10 jours ouvrés de fabrication, à titre indicatif.",
       lien: { libelle: "Composer mon baril →", href: "/products/baril-monochrome" },
     },
   ],

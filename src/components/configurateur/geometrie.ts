@@ -196,7 +196,7 @@ export interface Cadrage {
 const DEG = Math.PI / 180;
 
 export function cadrage(vue: VueId): Cadrage {
-  const entier = { polaire: 81 * DEG, cible: 0.445, largeur: 0.74, hauteur: 1.14 };
+  const entier = { polaire: 81 * DEG, cible: 0.4, largeur: 0.74, hauteur: 1.26 };
   switch (vue) {
     case "accueil":
       return { ...entier, azimut: 24 * DEG, polaire: 78 * DEG };
@@ -205,7 +205,7 @@ export function cadrage(vue: VueId): Cadrage {
     case "dos":
       return { ...entier, azimut: Math.PI };
     case "dessus":
-      return { azimut: 0, polaire: 34 * DEG, cible: 0.62, largeur: 0.86, hauteur: 1.06 };
+      return { azimut: 0, polaire: 34 * DEG, cible: 0.5, largeur: 0.86, hauteur: 1.3 };
     default:
       return {
         azimut: 0,

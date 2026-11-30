@@ -30,24 +30,24 @@ export function productFaq(configurable: boolean): ProductFaq[] {
           {
             question: "Mat, brillant ou grainé : quelle différence ?",
             reponse:
-              "À teinte égale, le brillant paraît plus profond et plus saturé, le mat plus doux et légèrement plus clair, le grainé plus nuancé parce que sa texture crée de minuscules ombres. Les trois résistent de la même façon : voir [le détail des finitions](/blog/thermolaquage-definition-etapes-avantages).",
+              "À teinte égale, le brillant paraît plus profond et plus saturé, le mat plus doux et légèrement plus clair, le grainé plus nuancé parce que sa texture crée de minuscules ombres. Voir [le détail des finitions](/blog/thermolaquage-definition-etapes-avantages).",
           },
         ]
       : []),
     {
-      question: "Sous quel délai et comment est-il livré ?",
+      question: "Sous quel délai, et comment le récupérer ?",
       reponse:
-        "Le baril est fabriqué à la commande : 7 à 10 jours ouvrés avant expédition ou retrait. Le retrait à l'atelier de Longvic (21) est gratuit, sur rendez-vous. La livraison en France métropolitaine et à Monaco demande 9 à 14 jours ouvrés, fabrication comprise ; le fût voyage sur palette.",
+        "Le baril est fabriqué à la commande : 7 à 10 jours ouvrés, à titre indicatif. Il se retire ensuite à Longvic (21), gratuitement et sur rendez-vous. La vente est ouverte en Côte-d'Or ; la livraison ne l'est pas encore.",
     },
     {
       question: "Peut-on le laisser en extérieur ?",
       reponse:
-        "Le thermolaquage résiste bien aux intempéries. Nous recommandons toutefois d'éviter une exposition prolongée à des conditions extrêmes (gel intense, embruns salins). Pour un usage extérieur régulier, contactez-nous avant commande.",
+        "Il est vendu comme objet de décoration d'intérieur : nous ne garantissons pas sa tenue en extérieur permanent. Si vous y pensez, contactez-nous avant de commander.",
     },
     {
-      question: "Puis-je en commander plusieurs, avec mon logo ?",
+      question: "Puis-je y mettre mon logo, ou en commander plusieurs ?",
       reponse:
-        "Oui, pour les professionnels : teinte RAL de votre charte, marquage du logo, devis sous 48 h et tarif dégressif dès 5 unités. Tout est détaillé sur la page [barils personnalisés pour professionnels](/pro).",
+        "À l'unité, avec vos visuels : c'est l'offre [Custom](/custom). À partir de 5 unités, le tarif devient dégressif : voir [les packs Entreprise](/pro).",
     },
   ];
 }
@@ -67,7 +67,7 @@ const GUIDES = [
   {
     href: "/blog/deco-industrielle-idees-baril-metallique",
     titre: "Déco industrielle : 8 idées avec un baril",
-    resume: "Table d'appoint, console, bar, sellette : où poser un fût chez soi.",
+    resume: "Où placer un fût chez soi, avec quelles teintes.",
   },
   {
     href: "/blog/fut-metallique-200-litres-dimensions-poids",
@@ -89,8 +89,8 @@ const FICHE = (configurable: boolean): [string, string][] => [
         ["Aspect", "Mat, brillant ou grainé"],
       ] as [string, string][])
     : []),
-  ["Fabrication", "À la commande, dans l'atelier de Longvic (21)"],
-  ["Délai de fabrication", "7 à 10 jours ouvrés"],
+  ["Fabrication", "À la commande, retrait à Longvic (21)"],
+  ["Délai de fabrication", "7 à 10 jours ouvrés, indicatif"],
 ];
 
 export default function ProductSeoContent({ configurable }: { configurable: boolean }) {

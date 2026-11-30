@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/supabaseClient";
+import { prixAffiche } from "@/lib/catalog/prix";
 import { useWebMCPTool } from "@/hooks/useWebMCPTool";
 
 /**
@@ -42,7 +43,7 @@ export default function SiteNavigationTools() {
           title: p.title,
           slug: p.slug,
           url: `/products/${p.slug}`,
-          price_eur: p.price / 100,
+          price_eur: prixAffiche(p) / 100,
           description: p.description,
         }))
       );
@@ -98,7 +99,7 @@ export default function SiteNavigationTools() {
           title: p.title,
           slug: p.slug,
           url: `/products/${p.slug}`,
-          price_eur: p.price / 100,
+          price_eur: prixAffiche(p) / 100,
         }))
       );
     },
@@ -107,7 +108,7 @@ export default function SiteNavigationTools() {
   useWebMCPTool<{ path: string }>({
     name: "navigate_to",
     description:
-      "Navigue vers une page du site MonBaril via un chemin relatif (ex: /categories, /products/baril-racing-gulf, /cart, /about, /contact, /faq).",
+      "Navigue vers une page du site MonBaril via un chemin relatif (ex: /categories, /products/baril-monochrome, /configurateur, /custom, /pro, /cart, /about, /contact, /faq).",
     inputSchema: {
       type: "object",
       properties: {

@@ -85,15 +85,15 @@ const SCENES = [
   // ── Offres ───────────────────────────────────────────────
   {
     id: "monochrome", groupe: "offres", dossier: "public/images/offres", l: 1000, h: 1250,
-    barils: [{ x: 0, z: 0 }], couleur: () => teinte("2003"), angle: 0, elevation: 10,
+    barils: [{ x: 0, z: 0 }], couleur: () => teinte("2003"), angle: 0, elevation: 10, marge: 0.84, fondu: 0.15,
   },
   {
     id: "signature", groupe: "offres", dossier: "public/images/offres", l: 1000, h: 1250,
-    barils: [{ x: 0, z: 0 }], couleur: () => teinte("9005"), finition: 0.28, angle: 0, elevation: 10, contre: true,
+    barils: [{ x: 0, z: 0 }], couleur: () => teinte("9005"), finition: 0.28, angle: 0, elevation: 10, contre: true, marge: 0.84, fondu: 0.15,
   },
   {
     id: "custom", groupe: "offres", dossier: "public/images/offres", l: 1000, h: 1250,
-    barils: [{ x: 0, z: 0, ry: 8, decor: "custom" }], couleur: () => teinte("9001"), angle: 0, elevation: 10,
+    barils: [{ x: 0, z: 0, ry: 8, decor: "custom" }], couleur: () => teinte("9001"), angle: 0, elevation: 10, marge: 0.84, fondu: 0.15,
   },
   {
     id: "entreprise", groupe: "offres", dossier: "public/images/offres", l: 1300, h: 1250,
@@ -383,7 +383,7 @@ window.rendre = async (sc, N) => {
     sol.material.onBeforeCompile = (s) => {
       s.vertexShader = s.vertexShader.replace("void main() {", "varying vec2 vSol; void main() { vSol = vec2(position.x, -position.y);");
       s.fragmentShader = s.fragmentShader.replace("void main() {", "varying vec2 vSol; void main() {")
-        .replace("#include <tonemapping_fragment>", "float dSol = length(max(abs(vSol) - vec2(" + bx.toFixed(2) + "," + bz.toFixed(2) + "), 0.0)); gl_FragColor.a *= pow(1.0 - smoothstep(0.0, 1.9, dSol), 1.4);" + String.fromCharCode(10) + "#include <tonemapping_fragment>");
+        .replace("#include <tonemapping_fragment>", "float dSol = length(max(abs(vSol) - vec2(" + bx.toFixed(2) + "," + bz.toFixed(2) + "), 0.0)); gl_FragColor.a *= pow(1.0 - smoothstep(0.0, 1.7, dSol), 1.8);" + String.fromCharCode(10) + "#include <tonemapping_fragment>");
     };
     sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; scene.add(sol);
   }
@@ -435,7 +435,7 @@ window.rendre = async (sc, N) => {
     const f = al > 0 ? 255 / al : 0;
     for (let k = 0; k < 3; k++) im.data[t + k] = Math.min(255, (acc[s + k] / N) * f);
     // Le plateau s'éteint avant le bord du cadre (les barils n'y entrent jamais).
-    const bord = Math.min(x / l, 1 - x / l, (1 - y / h)) / 0.065;
+    const bord = Math.min(Math.min(x / l, 1 - x / l) / (sc.fondu ?? 0.065), (1 - y / h) / 0.07);
     im.data[t + 3] = opaque ? 255 : al * (bord >= 1 ? 1 : bord * bord * (3 - 2 * bord));
   }
   cx.putImageData(im, 0, 0);

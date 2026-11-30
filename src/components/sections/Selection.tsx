@@ -8,7 +8,7 @@ export default function Selection() {
         <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold font-bebas-neue uppercase tracking-tight text-gray-900 leading-tight max-w-3xl">
           Chaque baril est sélectionné, décapé et
           <span className="text-orange-500"> thermolaqué </span>
-          dans notre atelier.
+          au four.
         </h2>
 
         {/* Mobile : masonry CSS columns (vraies hauteurs naturelles) */}

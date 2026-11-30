@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
+import { prixAffiche } from "@/lib/catalog/prix";
 import { supabaseConfig } from "@/lib/supabase/config";
 
 /**
@@ -51,6 +52,7 @@ export const getProductsOfCategory = cache(async (categoryId: string) => {
   // `categoryId` double `categoryid` : les cartes produit attendent la forme camelCase.
   return (data ?? []).map((product) => ({
     ...product,
+    price: prixAffiche(product),
     categoryId: product.categoryid,
   })) as CatalogProduct[];
 });

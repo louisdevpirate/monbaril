@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
+import MesCommandes from "@/components/commerce/MesCommandes";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/orders" },
-};
+export const metadata: Metadata = { title: "Mes commandes", alternates: { canonical: "/orders" }, robots: { index: false, follow: false } };
 
-export default function OrdersLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return children;
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <MesCommandes />
+      {children}
+    </>
+  );
 }

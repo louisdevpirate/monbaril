@@ -12,9 +12,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/categories" },
 };
 
+const FINITIONS = FINITIONS_TEXTE.charAt(0).toUpperCase() + FINITIONS_TEXTE.slice(1);
+
 const COMPARATIF: [string, string, string, string, string][] = [
   ["Teinte RAL", "Au choix", "Selon la création", "Au choix", "Une par lot"],
-  ["Finition", FINITIONS_TEXTE, "Selon la création", FINITIONS_TEXTE, "Une par lot"],
+  ["Finition", FINITIONS, "Selon la création", FINITIONS, "Une par lot"],
   ["Visuels", "Aucun", "Dessinés par MonBaril", "Les vôtres, trois bandes", "Les vôtres, trois bandes"],
   ["Aperçu avant commande", "En 3D", "À venir", "En 3D", "Bon à tirer"],
   ["Quantité", "1 à 4", "À venir", "1 à 4", "5 et plus"],

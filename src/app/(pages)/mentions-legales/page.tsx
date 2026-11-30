@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Footer from "@/components/sections/Footer";
 
 export const metadata: Metadata = {
+  title: "Mentions légales",
   alternates: { canonical: "/mentions-legales" },
 };
 
@@ -18,7 +19,7 @@ export default function MentionsLegalesPage() {
             MonBaril™ — Barils industriels transformés en objets d&apos;art
           </p>
           <p className="text-sm text-gray-500 mt-2">
-            Dernière mise à jour : {new Date().toLocaleDateString("fr-FR")}
+            Dernière mise à jour : 30 novembre 2026
           </p>
         </div>
 
@@ -95,9 +96,9 @@ export default function MentionsLegalesPage() {
             </h2>
             <p className="text-gray-700 leading-relaxed">
               MonBaril™ conçoit et vend des fûts métalliques industriels de
-              200 litres, décapés, traités et thermolaqués à la commande, à
-              destination des particuliers et professionnels souhaitant
-              acquérir une pièce de décoration ou de mobilier unique.
+              200 litres, décapés, traités et thermolaqués à la commande, unis ou
+              habillés de visuels, comme objets de décoration, à destination
+              des particuliers et des professionnels de Côte-d&apos;Or.
             </p>
           </section>
 
@@ -130,10 +131,7 @@ export default function MentionsLegalesPage() {
               client (contact@monbaril.fr).
             </p>
             <p className="text-gray-700 leading-relaxed">
-              <strong>Médiateur désigné :</strong> [À COMPLÉTER — MonBaril™
-              n&apos;a pas encore adhéré à un médiateur de la consommation ;
-              cette information sera ajoutée dès l&apos;adhésion effective,
-              obligatoire avant toute mise en avant].
+              <strong>Médiateur désigné :</strong> [médiateur à compléter].
             </p>
           </section>
 

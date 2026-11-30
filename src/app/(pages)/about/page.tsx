@@ -23,7 +23,7 @@ export default function AboutPage() {
               </h1>
               <p className="text-xl lg:text-2xl text-gray-600 max-w-4xl mx-auto leading-relaxed">
                 MonBaril transforme des fûts industriels 200&nbsp;L en pièces
-                de design. À la main, en France, un baril à la fois.
+                de décoration. Près de Dijon, un baril à la fois.
               </p>
             </motion.div>
           </div>
@@ -47,15 +47,14 @@ export default function AboutPage() {
                 <p className="text-lg">
                   <span className="font-bold font-space-grotesk">MonBaril</span><span className="text-orange-500">™</span> est né en 2024 d&apos;un constat simple&nbsp;:
                   des milliers de fûts métalliques finissent à la casse alors
-                  que leur acier peut vivre encore cinquante ans. Nous avons
+                  que leur acier peut encore servir. Nous avons
                   décidé de leur donner une seconde vie — pas en les cachant,
                   en les célébrant.
                 </p>
                 <p className="text-lg">
                   Chaque baril est sélectionné, décapé puis thermolaqué&nbsp;:
                   une peinture poudre appliquée par procédé électrostatique et
-                  cuite au four, pour une finition durable et résistante.
-                  Couleur RAL au choix, finition mat, brillant ou
+                  cuite au four. Couleur RAL au choix, finition mat, brillant ou
                   grainé&nbsp;: chaque pièce est fabriquée à la commande,
                   jamais stockée.
                 </p>
@@ -110,12 +109,12 @@ export default function AboutPage() {
             {[
               {
                 title: "La matière d'abord",
-                description: "Des fûts sélectionnés un par un, décapés et traités antirouille avant toute mise en peinture.",
+                description: "Des fûts sélectionnés un par un, décapés et traités antirouille avant le thermolaquage.",
                 icon: StarIcon
               },
               {
                 title: "Finition thermolaquée",
-                description: "Peinture poudre appliquée par procédé électrostatique et cuite au four : résistante aux chocs, aux rayures et aux UV.",
+                description: "Peinture poudre appliquée par procédé électrostatique et cuite au four, dans la teinte RAL choisie.",
                 icon: HammerIcon
               },
               {
@@ -130,7 +129,7 @@ export default function AboutPage() {
               },
               {
                 title: "Accompagnement",
-                description: "Un interlocuteur direct, de la commande à la livraison. L'atelier répond sous 24 h.",
+                description: "Un interlocuteur direct, de la commande au retrait.",
                 icon: HandshakeIcon
               },
               {
@@ -167,13 +166,13 @@ export default function AboutPage() {
 
       {/* Statistiques */}
       <section className="py-20 bg-orange-500">
-        <div className="max-w-[95%]">
+        <div className="max-w-[95%] mx-auto">
           <div className="grid md:grid-cols-4 gap-8 text-center text-white">
             {[
               { number: "200 L", label: "D'acier upcyclé par pièce" },
-              { number: "98 %", label: "Clients satisfaits" },
-              { number: "100 %", label: "Fabriqué en France" },
-              { number: "24 h", label: "Réponse atelier" }
+              { number: "213", label: "Teintes au nuancier RAL Classic" },
+              { number: "3", label: "Bandes à personnaliser" },
+              { number: "1", label: "Adresse de retrait, à Longvic" }
             ].map((stat, index) => (
               <motion.div
                 key={index}
@@ -229,16 +228,13 @@ export default function AboutPage() {
               <div className="space-y-6 text-gray-700 leading-relaxed">
                 <p className="text-lg">
                   Un baril MonBaril™, c&apos;est environ 20&nbsp;kg d&apos;acier
-                  qui ne partent pas à la fonte. Le réemploi consomme une
-                  fraction de l&apos;énergie nécessaire à la production
-                  d&apos;acier neuf — et conserve ce que la matière a de plus
+                  qui ne partent pas à la fonte. Le réemploi évite de produire
+                  de l&apos;acier neuf et conserve ce que la matière a de plus
                   précieux&nbsp;: son vécu.
                 </p>
                 <p className="text-lg">
-                  Nous travaillons avec des peintures durables, fabriquons à la
-                  commande pour ne rien produire d&apos;inutile, et concevons
-                  chaque pièce pour qu&apos;elle traverse les décennies, pas
-                  les tendances.
+                  Nous fabriquons à la commande, pour ne rien produire
+                  d&apos;inutile.
                 </p>
                 <div className="bg-green-50 p-6 rounded-xl border-l-4 border-green-500">
                   <p className="text-lg font-medium text-gray-900">

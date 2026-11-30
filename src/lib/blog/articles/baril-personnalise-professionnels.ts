@@ -7,9 +7,10 @@ const article: Article = {
   description:
     "Concession, bar, restaurant, showroom, salon : usages, choix de la teinte, logo, quantités et délais pour un baril personnalisé aux couleurs de votre marque.",
   extrait:
-    "Un baril à la teinte de votre marque et marqué à votre logo, dans un hall de concession, un bar ou sur un stand. Usages, couleur, logo, quantités, délais : ce qu'il faut savoir avant de lancer un projet.",
+    "Un baril à la teinte de votre marque et habillé de votre logo, dans un hall de concession, un bar ou sur un stand. Usages, couleur, logo, quantités, délais : ce qu'il faut savoir avant de lancer un projet.",
   rubrique: "Professionnels",
   publieLe: "2026-09-01",
+  misAJourLe: "2026-11-30",
   image: {
     src: "/images/pro/concession.png",
     alt: "Baril noir mat installé dans le hall d'exposition d'une concession automobile",
@@ -26,15 +27,15 @@ const article: Article = {
     {
       type: "p",
       texte:
-        "Dans un lieu qui reçoit du public, le mobilier parle autant que l'enseigne. Un comptoir, une table haute ou un présentoir aux couleurs de la marque se remarquent, se photographient et restent en mémoire. Le baril métallique a pour lui une silhouette immédiatement reconnaissable, une vraie robustesse et une surface assez grande pour porter une couleur et un logo. Voici comment l'utiliser, secteur par secteur, et comment se déroule un projet du premier échange à la livraison.",
+        "Dans un lieu qui reçoit du public, le mobilier parle autant que l'enseigne. Un objet aux couleurs de la marque se remarque, se photographie et reste en mémoire. Le baril métallique a pour lui une silhouette immédiatement reconnaissable et une surface assez grande pour porter une couleur et un logo. Voici comment l'utiliser, secteur par secteur, et comment se déroule un projet du premier échange au retrait.",
     },
     { type: "h2", texte: "Pourquoi un baril plutôt qu'un mobilier standard" },
     {
       type: "liste",
       items: [
         "**Il se voit.** Un cylindre de près d'un mètre de haut dans une teinte franche attire l'œil à distance, là où un meuble de catalogue se fond dans le décor.",
-        "**Il porte la marque.** Couleur de la charte, logo marqué sur le corps : c'est un support d'image qui sert aussi de meuble.",
-        "**Il encaisse.** Une tôle d'acier de 1 mm et une finition cuite au four supportent le passage, les chocs du quotidien et le nettoyage fréquent qu'impose un lieu recevant du public.",
+        "**Il porte la marque.** Couleur de la charte, logo marqué sur le corps : c'est un support d'image en volume.",
+        "**Il a de la matière.** Une tôle d'acier de 1 mm et une finition cuite au four, là où la plupart des supports de marque sont en carton ou en plastique.",
         "**Il raconte quelque chose.** Un fût réemployé plutôt qu'un objet neuf en plastique : l'argument parle aux clients comme aux équipes.",
       ],
     },
@@ -42,7 +43,7 @@ const article: Article = {
     {
       type: "p",
       texte:
-        "C'est l'usage le plus évident, tant le fût appartient à l'univers mécanique. Dans un hall d'exposition, un baril à la teinte de la marque sert de table d'accueil pour le café, de support pour la documentation, ou de repère visuel en bout de ligne de véhicules.",
+        "C'est l'usage le plus évident, tant le fût appartient à l'univers mécanique. Dans un hall d'exposition, un baril à la teinte de la marque sert de repère visuel, à l'accueil ou en bout de ligne de véhicules.",
     },
     {
       type: "p",
@@ -53,29 +54,29 @@ const article: Article = {
     {
       type: "p",
       texte:
-        "Le baril a sa place dans les établissements qui assument un décor de caractère : bar à bières, burger, brasserie, rooftop, lounge d'hôtel. Il sert de table d'appoint dans un salon, de support près du comptoir, de meuble d'accueil à l'entrée ou de repère dans une salle tout en longueur.",
+        "Le baril a sa place dans les établissements qui assument un décor de caractère : bar à bières, burger, brasserie, rooftop, lounge d'hôtel. Il marque l'entrée, habille les abords du comptoir ou donne un repère dans une salle tout en longueur.",
     },
     {
       type: "p",
       texte:
-        "Deux points comptent particulièrement en restauration. **L'entretien**, d'abord : une finition thermolaquée se nettoie à l'éponge humide, sans produit abrasif, ce qui s'intègre à la routine de fermeture. **La hauteur**, ensuite : à 910 mm, le fût arrive à peu près à hauteur de comptoir, alors qu'un mange-debout se situe plutôt autour de 1,05 à 1,10 m. Tenez-en compte selon l'usage visé.",
+        "Deux points comptent particulièrement en restauration. **L'entretien**, d'abord : une finition thermolaquée se nettoie au chiffon humide, sans produit abrasif. **La hauteur**, ensuite : à 910 mm, le fût arrive à peu près à hauteur de comptoir, alors qu'un mange-debout se situe plutôt autour de 1,05 à 1,10 m. MonBaril le vend comme objet de décoration : l'emploi comme mobilier n'a pas fait l'objet d'essais.",
     },
     {
       type: "p",
       texte:
-        "En terrasse, privilégiez un emplacement abrité : comme pour tout mobilier, les conditions extrêmes, gel intense ou air marin, sollicitent davantage la finition.",
+        "En terrasse, la tenue dans le temps n'est pas garantie : parlez-nous de l'emplacement avant de commander.",
     },
     { type: "h2", texte: "Boutiques, showrooms et corners" },
     {
       type: "p",
       texte:
-        "En retail, le baril devient présentoir : quelques produits posés sur le dessus, une vitrine qui gagne en relief, un corner qui se distingue dans un espace partagé. Pour un réseau de magasins, son principal intérêt est la **cohérence** : commandés ensemble, les barils sortent de la même poudre et de la même cuisson, sans écart de teinte d'une pièce à l'autre ni d'une boutique à l'autre.",
+        "En retail, le baril donne du relief à une vitrine et distingue un corner dans un espace partagé. Pour un réseau de magasins, son principal intérêt est la **cohérence** : commandés ensemble, les barils reçoivent la même référence RAL et la même finition.",
     },
     { type: "h2", texte: "Salons, événementiel et PLV" },
     {
       type: "p",
       texte:
-        "Sur un stand, une PLV en carton vit le temps d'un week-end. Un baril thermolaqué se range, se transporte et se réinstalle salon après salon. Deux ou trois fûts aux couleurs de la marque suffisent à signaler un stand de loin et à créer un point de rendez-vous pour les visiteurs. Prévoyez simplement la logistique : une vingtaine de kilos par pièce, près d'un mètre de haut, un transport sur palette ou en utilitaire.",
+        "Sur un stand, une PLV en carton vit le temps d'un week-end. Un baril thermolaqué se range, se transporte et se réinstalle salon après salon. Deux ou trois fûts aux couleurs de la marque suffisent à signaler un stand de loin et à créer un point de rendez-vous pour les visiteurs. Prévoyez simplement la logistique : une vingtaine de kilos par pièce, près d'un mètre de haut, un transport en utilitaire.",
     },
     { type: "h2", texte: "Choisir la teinte : la charte d'abord" },
     {
@@ -86,7 +87,7 @@ const article: Article = {
     {
       type: "liste",
       items: [
-        "**Votre charte donne une référence RAL** : elle est reproduite à l'identique. C'est la situation idéale.",
+        "**Votre charte donne une référence RAL** : c'est cette référence qui est commandée. C'est la situation idéale.",
         "**Votre charte est exprimée en Pantone, HEX ou CMJN** : ces systèmes ne correspondent pas un pour un au RAL. L'équivalent RAL le plus proche est recherché et vous est soumis avant fabrication.",
         "**Vous n'avez pas de charte stricte** : partez du lieu. Un sol en béton, un mur de brique ou des boiseries sombres n'appellent pas la même teinte.",
       ],
@@ -108,19 +109,19 @@ const article: Article = {
         "**Placez-le entre deux cerclages**, sur la partie lisse du corps, à hauteur du regard.",
         "**Envoyez un fichier vectoriel** (SVG, AI, EPS ou PDF). Un PNG haute définition sur fond transparent peut aussi convenir.",
         "**Soignez le contraste** : logo clair sur teinte sombre, ou l'inverse. La version monochrome d'un logo est souvent la plus lisible.",
-        "**Validez un rendu avant fabrication** : la teinte et le placement du logo doivent être approuvés avant tout passage au four.",
+        "**Validez un rendu avant fabrication** : la teinte et le placement du logo doivent être approuvés avant toute fabrication.",
       ],
     },
     { type: "h2", texte: "Quantités, délais et anticipation" },
     {
       type: "p",
       texte:
-        "Il n'y a pas de minimum de commande : une pièce unique permet de tester le rendu dans le lieu avant d'engager une série. Sur notre [offre professionnels](/pro), le tarif devient dégressif à partir de cinq unités, avec une facture au nom de la société et la TVA récupérable.",
+        "Il n'y a pas de minimum de commande : une pièce unique, au tarif [Custom](/custom), permet de juger le rendu dans le lieu avant d'engager une série. Sur notre [offre Entreprise](/pro), le tarif devient dégressif à partir de cinq unités, avec une facture au nom de la société. L'entreprise est en franchise de TVA (art. 293 B du CGI) : aucune TVA n'est facturée ni récupérable.",
     },
     {
       type: "p",
       texte:
-        "Côté délais, comptez 7 à 10 jours ouvrés de fabrication pour une petite série, davantage au-delà de 25 unités. Pour un salon ou une ouverture à date fixe, lancez la demande plusieurs semaines à l'avance : entre la validation du rendu, la fabrication et la livraison sur palette, l'anticipation évite de travailler dans l'urgence.",
+        "Côté délais, comptez 7 à 10 jours ouvrés de fabrication pour une petite série, à titre indicatif, davantage au-delà. Pour un salon ou une ouverture à date fixe, lancez la demande plusieurs semaines à l'avance : entre la validation du rendu, la fabrication et le retrait, l'anticipation évite de travailler dans l'urgence.",
     },
     { type: "h2", texte: "Comment se déroule un projet" },
     {
@@ -128,10 +129,10 @@ const article: Article = {
       ordonnee: true,
       items: [
         "**La demande** : quantité, secteur, teinte si vous la connaissez, logo ou non. Aucun cahier des charges formaté n'est nécessaire.",
-        "**Le devis sous 48 h** : prix unitaire selon le volume, délai de fabrication ferme, frais de livraison chiffrés.",
-        "**La validation** : vous recevez le rendu de la teinte et du placement du logo. Rien ne part au four sans votre accord.",
-        "**La fabrication** : décapage, traitement antirouille, thermolaquage, marquage.",
-        "**La livraison** : sur palette en France métropolitaine et à Monaco, ou retrait gratuit à l'atelier de Longvic, près de Dijon, sur rendez-vous.",
+        "**La proposition**, envoyée par e-mail : prix unitaire selon le volume, total, et ce qui reste à préciser.",
+        "**La validation** : vous recevez le rendu de la teinte et du placement du logo. Rien n'est fabriqué sans votre accord.",
+        "**La fabrication** : décapage, traitement antirouille, thermolaquage, pose des visuels.",
+        "**Le retrait** : gratuit, à Longvic, près de Dijon, sur rendez-vous. L'offre s'adresse pour l'instant aux entreprises de Côte-d'Or ; la livraison n'est pas ouverte.",
       ],
     },
     {
@@ -143,7 +144,7 @@ const article: Article = {
       type: "encadre",
       titre: "Un projet pour votre établissement ?",
       texte:
-        "Teinte RAL de votre charte, logo marqué, tarif dégressif dès 5 unités et devis sous 48 h. Facture au nom de la société, TVA récupérable.",
+        "Teinte RAL de votre charte, vos visuels posés, tarif dégressif dès 5 unités, à partir de 299 € l'unité.",
       lien: { libelle: "Demander un devis →", href: "/pro#devis" },
     },
   ],
@@ -156,7 +157,7 @@ const article: Article = {
     {
       question: "Peut-on reproduire exactement la couleur de notre marque ?",
       reponse:
-        "Si votre charte indique une référence RAL, oui, à l'identique. Si elle est exprimée en Pantone, HEX ou CMJN, l'équivalent RAL le plus proche vous est soumis avant fabrication.",
+        "Si votre charte indique une référence RAL, c'est elle qui est commandée. Si elle est exprimée en Pantone, HEX ou CMJN, l'équivalent RAL le plus proche vous est soumis avant fabrication.",
     },
     {
       question: "Quel format de logo faut-il fournir ?",
@@ -166,7 +167,7 @@ const article: Article = {
     {
       question: "Un baril peut-il servir de mange-debout ?",
       reponse:
-        "Le fût mesure 910 mm de haut, soit à peu près la hauteur d'un comptoir. Un mange-debout se situe plutôt entre 1,05 et 1,10 m : tenez-en compte selon l'usage prévu dans votre établissement.",
+        "Le fût mesure 910 mm de haut ; un mange-debout se situe plutôt entre 1,05 et 1,10 m. MonBaril le vend comme objet de décoration et n'a pas validé cet emploi dans un établissement recevant du public.",
     },
   ],
 };

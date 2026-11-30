@@ -10,6 +10,7 @@ const article: Article = {
     "Diamètre, hauteur, poids à vide, types de fûts, précautions de sécurité : tout ce qu'il faut savoir sur le fût métallique de 200 litres, l'un des contenants industriels les plus répandus — et la matière première de chaque MonBaril.",
   rubrique: "Matière",
   publieLe: "2026-06-30",
+  misAJourLe: "2026-11-30",
   image: {
     src: "/images/pic.png",
     alt: "Fût métallique 200 litres thermolaqué orange posé dans un salon, à côté d'une étagère murale",
@@ -86,7 +87,7 @@ const article: Article = {
     {
       type: "p",
       texte:
-        "C'est ce troisième chemin qui nous intéresse. Refondre l'acier pour en produire du neuf demande bien plus d'énergie que de décaper un fût et de le remettre en état. Réemployer plutôt que recycler : c'est le cœur de notre démarche, que nous racontons sur la page [L'atelier](/about).",
+        "C'est ce troisième chemin qui nous intéresse. Refondre l'acier pour en produire du neuf demande bien plus d'énergie que de décaper un fût et de le remettre en état. Réemployer plutôt que recycler : c'est le cœur de notre démarche, que nous racontons sur la page [À propos](/about).",
     },
     { type: "h2", texte: "Acheter un fût 200 litres : les points à vérifier" },
     {
@@ -101,7 +102,7 @@ const article: Article = {
         "**Connaître le contenu d'origine.** C'est la question la plus importante. Un fût alimentaire n'a rien à voir avec un fût d'hydrocarbures ou de produits chimiques. Demandez-le systématiquement au vendeur.",
         "**Ne jamais découper ni meuler un fût ayant contenu un produit inflammable** sans qu'il ait été dégazé et nettoyé par un professionnel. Des vapeurs résiduelles peuvent suffire à provoquer une explosion au contact d'une étincelle : c'est un risque d'accident bien documenté.",
         "**Inspecter la tôle.** Une rouille de surface se décape ; une corrosion perforante ou un corps déformé, beaucoup moins. Vérifiez aussi l'état des sertis du fond et du couvercle.",
-        "**Prévoir le transport.** Vingt kilos, ce n'est pas si lourd, mais un objet de près d'un mètre de haut et de 60 cm de diamètre n'entre pas dans toutes les voitures. Un fût fini voyage généralement sur palette.",
+        "**Prévoir le transport.** Vingt kilos, ce n'est pas si lourd, mais un objet de près d'un mètre de haut et de 60 cm de diamètre n'entre pas dans toutes les voitures. Prévoyez un utilitaire.",
         "**Anticiper la finition.** Un fût repeint à la bombe garde les faiblesses d'une peinture mince. Pour un objet destiné à durer, un décapage complet suivi d'un thermolaquage change radicalement le résultat.",
       ],
     },
@@ -109,7 +110,7 @@ const article: Article = {
     {
       type: "p",
       texte:
-        "Décapé et thermolaqué, le fût devient un meuble à part entière : table d'appoint haute, console d'entrée, sellette pour une grande plante, pièce de présentation dans un commerce ou un showroom. Sa forme simple et son volume en font une pièce qui structure un coin de pièce plutôt qu'un simple accessoire.",
+        "Décapé et thermolaqué, le fût devient un objet de décoration : une présence dans une entrée, un salon, un commerce ou un showroom. Sa forme simple et son volume en font une pièce qui structure un coin de pièce plutôt qu'un simple accessoire.",
     },
     {
       type: "p",
@@ -120,7 +121,7 @@ const article: Article = {
       type: "encadre",
       titre: "Nos fûts, en chiffres",
       texte:
-        "590 mm de diamètre, 910 mm de hauteur, une tôle d'acier de 1 mm, environ 20 kg. Chaque fût est sélectionné, décapé, traité contre la rouille puis thermolaqué dans notre atelier de Longvic, dans la teinte RAL de votre choix.",
+        "590 mm de diamètre, 910 mm de hauteur, une tôle d'acier de 1 mm, environ 20 kg. Chaque fût est sélectionné, décapé, traité contre la rouille puis thermolaqué au four, dans la teinte RAL de votre choix.",
       lien: { libelle: "Voir le Baril Monochrome →", href: "/products/baril-monochrome" },
     },
   ],
@@ -143,7 +144,7 @@ const article: Article = {
     {
       question: "Peut-on utiliser un baril comme table ?",
       reponse:
-        "Oui. Avec un peu plus de 90 cm de haut et un dessus plat, un fût debout fait une table d'appoint haute, une console ou un bar d'appoint. Une fois thermolaqué, il se nettoie d'un simple chiffon humide.",
+        "Avec un peu plus de 90 cm de haut et un dessus plat, un fût debout a l'échelle d'une console. Sa tôle fine n'est pas prévue pour une charge ponctuelle : MonBaril le vend comme objet de décoration, sans usage de mobilier validé.",
     },
   ],
 };

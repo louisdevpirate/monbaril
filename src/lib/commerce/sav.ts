@@ -8,29 +8,14 @@ import { numeroTicket, type Commande } from "./commandes";
 import { emailGestion, mettreEnFile } from "./emails";
 import { baseUrl, lienSuivi, lienTicket } from "./jetons";
 import { ETAT_LABEL, modifiable } from "./etats";
+import { CATEGORIES, type Categorie } from "./categories";
 
 /**
  * SAV déterministe. Chaque catégorie a une résolution : soit une réponse tirée
  * de faits vérifiés, soit une action sur la commande, soit une escalade. Aucune
  * réponse n'est inventée, aucun engagement financier n'est pris.
  */
-export const CATEGORIES = {
-  produit: "Question sur un produit",
-  dimensions: "Dimensions, poids",
-  couleur: "Couleur ou finition",
-  personnalisation: "Personnalisation",
-  modification: "Modifier ma commande",
-  fichier: "Problème de fichier graphique",
-  suivi: "Où en est ma commande ?",
-  paiement: "Problème de paiement",
-  retard: "Retard",
-  defaut: "Défaut sur le produit",
-  erreur: "Erreur de personnalisation",
-  reclamation: "Réclamation",
-  annulation: "Annulation ou remboursement",
-  autre: "Autre demande",
-} as const;
-export type Categorie = keyof typeof CATEGORIES;
+export { CATEGORIES, type Categorie };
 
 export interface Ticket {
   id: string;

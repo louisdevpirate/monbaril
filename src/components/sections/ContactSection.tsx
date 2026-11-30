@@ -49,13 +49,13 @@ export default function ContactSection({
               le vôtre
             </h2>
             <p className="mt-4 text-white/80 text-base font-space-grotesk max-w-md">
-              213 teintes RAL, trois finitions, thermolaqué à la commande dans
-              notre atelier.
+              Une teinte RAL, une finition, et vos visuels si vous le souhaitez.
+              Le baril tourne à l&apos;écran avant d&apos;être commandé.
             </p>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-x-6 gap-y-4 mt-8">
               <Link
-                href="/products/baril-monochrome"
+                href="/configurateur"
                 className="bg-gray-900 text-white px-8 py-4 rounded-lg font-semibold text-sm font-space-grotesk hover:bg-black transition-colors text-center"
               >
                 Composer mon baril →

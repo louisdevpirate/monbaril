@@ -2,6 +2,8 @@ import { createClient } from "@supabase/supabase-js";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { ARTICLES, derniereModification } from "@/lib/blog/articles";
 import type { Article, Bloc } from "@/lib/blog/types";
+import { prixAffiche } from "@/lib/catalog/prix";
+import { PALIERS_ENTREPRISE, PRIX_UNITAIRE, formatEuros } from "@/lib/offre/tarif";
 import { editorialFor } from "@/lib/catalog/editorial";
 
 /**
@@ -83,12 +85,18 @@ async function produitsEnVente(): Promise<ProduitCatalogue[]> {
   }
 }
 
-const prixEnEuros = (centimes: number) =>
-  `${(centimes / 100).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} €`;
-
 export async function construireLlmsTxt(): Promise<string> {
   const produits = await produitsEnVente();
   const monochromes = editorialFor("monochromes");
+  const offres = [
+    `- Monochrome : ${formatEuros(PRIX_UNITAIRE.monochrome)}, une teinte et une finition`,
+    `- Custom : ${formatEuros(PRIX_UNITAIRE.custom)}, teinte, finition et jusqu'à trois visuels importés par le client`,
+    `- Signature : ${formatEuros(PRIX_UNITAIRE.signature)}, première collection en préparation, pas encore en vente`,
+    ...PALIERS_ENTREPRISE.map(
+      (p) =>
+        `- Entreprise, ${p.max ? `${p.min} à ${p.max} unités` : `${p.min} unités et plus`} : ${p.unitaire === null ? "sur devis" : `${formatEuros(p.unitaire)} l'unité`}`
+    ),
+  ].join("\n");
   const derniere = ARTICLES[0] ? derniereModification(ARTICLES[0]) : undefined;
 
   const catalogue =
@@ -96,39 +104,48 @@ export async function construireLlmsTxt(): Promise<string> {
       ? produits
           .map(
             (produit) =>
-              `- [${produit.title}](${SITE_URL}/products/${produit.slug}) — ${prixEnEuros(produit.price)}`
+              `- [${produit.title}](${SITE_URL}/products/${produit.slug}) — ${formatEuros(prixAffiche(produit))}`
           )
           .join("\n")
       : `- [Baril Monochrome](${SITE_URL}/products/baril-monochrome)`;
 
   return `# MonBaril™
 
-> MonBaril™ est une marque française qui transforme des fûts métalliques industriels 200 L en pièces de design uniques. Chaque baril est décapé, traité contre la rouille puis thermolaqué (peinture poudre électrostatique cuite au four), alliant esthétique brute, durabilité et caractère.
+> MonBaril™ transforme des fûts métalliques industriels 200 L en objets de décoration. Chaque baril est décapé, traité contre la rouille puis thermolaqué au four (peinture poudre électrostatique) dans une teinte RAL au choix, uni ou habillé des visuels du client. Vente locale : Dijon et Côte-d'Or.
 
 ## À propos
 
 - **Nom commercial** : MonBaril™ (monbaril.fr)
 - **Site** : ${SITE_URL}
-- **Atelier et siège** : 330 rue de la Via Agrippa, 21600 Longvic (Côte-d'Or), près de Dijon
-- **Activité** : vente en ligne de barils décoratifs thermolaqués, fabriqués à la commande à partir de fûts métalliques 200 L
+- **Siège et lieu de retrait** : 330 rue de la Via Agrippa, 21600 Longvic (Côte-d'Or), près de Dijon
+- **Activité** : vente en ligne de barils décoratifs thermolaqués, fabriqués à la commande à partir de fûts métalliques 200 L, aux habitants et entreprises de Côte-d'Or
 - **Public** : particuliers et professionnels (restaurants, bars, concessions, boutiques, bureaux)
-- **À ne pas confondre** avec d'autres enseignes françaises au nom proche : MonBaril™ décape, traite et thermolaque chaque fût au four dans son propre atelier ; il ne s'agit ni de peinture appliquée à froid ni d'autocollants.
+- **À ne pas confondre** avec d'autres enseignes françaises au nom proche : l'entreprise se reconnaît à son SIRET (953 361 540 00016) et à son adresse de Longvic ; ses fûts sont thermolaqués au four.
+
+## Offres et prix
+
+${offres}
+
+Prix nets, TVA non applicable (art. 293 B du CGI).
 
 ## Catalogue
 
 ${catalogue}
 
-Caractéristiques communes : fût d'acier de 200 L, 590 mm de diamètre, 910 mm de hauteur, tôle de 1 mm, environ 20 kg ; 213 teintes du nuancier RAL Classic ; finitions mat, brillant ou grainé ; fabrication à la commande en 7 à 10 jours ouvrés.
+Caractéristiques communes : fût d'acier de 200 L, 590 mm de diamètre, 910 mm de hauteur, tôle de 1 mm, environ 20 kg ; teinte au choix dans le nuancier RAL Classic ; finitions mat, brillant ou grainé ; fabrication à la commande, 7 à 10 jours ouvrés à titre indicatif.
 
-D'autres collections sont en préparation. Ce fichier ne liste que ce qui est réellement en vente : si une collection n'y figure pas, elle n'existe pas encore.
+Ce fichier ne liste que ce qui est réellement en vente : si une collection n'y figure pas, elle n'existe pas encore.
 
 ## Pages principales
 
 - [Accueil](${SITE_URL}) : présentation de la marque, produit, avis clients
 - [Collections](${SITE_URL}/categories) : catalogue par univers${monochromes ? `\n- [Les Monochromes](${SITE_URL}/categories/monochromes) : ${monochromes.descriptionSeo}` : ""}
-- [Professionnels](${SITE_URL}/pro) : barils personnalisés pour entreprises — teinte RAL de la charte, marquage du logo, tarif dégressif dès 5 unités, devis sous 48 h
-- [L'atelier](${SITE_URL}/about) : histoire, valeurs, démarche d'upcycling
-- [FAQ](${SITE_URL}/faq) : délais, livraison, retrait, finitions, entretien
+- [Professionnels](${SITE_URL}/pro) : barils personnalisés pour entreprises de Côte-d'Or, en packs dégressifs dès 5 unités
+- [Configurateur 3D](${SITE_URL}/configurateur) : teinte, finition, import de visuels
+- [Custom](${SITE_URL}/custom) : ce que comprend la personnalisation en ligne
+- [Signature](${SITE_URL}/signature) : créations de la marque, collection en préparation
+- [À propos](${SITE_URL}/about) : histoire, valeurs, démarche d'upcycling
+- [FAQ](${SITE_URL}/faq) : prix, délais, retrait, finitions, entretien
 - [Contact](${SITE_URL}/contact) : formulaire de contact, demandes sur mesure
 - [Blog](${SITE_URL}/blog) : guides de l'atelier
 - [Mentions légales](${SITE_URL}/mentions-legales) — [CGV](${SITE_URL}/terms) — [Confidentialité](${SITE_URL}/privacy)
@@ -143,8 +160,7 @@ ${ARTICLES.map((article) => `- [${article.titre}](${SITE_URL}/blog/${article.slu
 - Sitemap XML : ${SITE_URL}/sitemap.xml
 - robots.txt : ${SITE_URL}/robots.txt
 - Paiements sécurisés via Stripe
-- Livraison France métropolitaine et Monaco sur palette, fabrication à la commande
-- Retrait à l'atelier possible sur rendez-vous${derniere ? `\n- Dernière mise à jour du blog : ${derniere}` : ""}
+- Retrait gratuit à Longvic, sur rendez-vous ; livraison non ouverte à ce jour${derniere ? `\n- Dernière mise à jour du blog : ${derniere}` : ""}
 
 ## Politique d'usage
 
@@ -155,7 +171,7 @@ Le contenu de monbaril.fr (textes, images de produits, photographies d'ambiance)
 export async function construireLlmsFull(): Promise<string> {
   const entete = `# MonBaril™ — texte complet des guides
 
-> Version intégrale, en Markdown, des guides publiés sur ${SITE_URL}/blog. Index : ${SITE_URL}/llms.txt. Chaque guide est écrit par l'atelier MonBaril, à Longvic (21), et daté.`;
+> Version intégrale, en Markdown, des guides publiés sur ${SITE_URL}/blog. Index : ${SITE_URL}/llms.txt. Chaque guide est écrit par MonBaril, à Longvic (21), et daté.`;
 
   return [entete, ...ARTICLES.map(articleEnMarkdown)].join("\n\n---\n\n") + "\n";
 }

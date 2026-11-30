@@ -20,7 +20,7 @@ export default function HeaderBis() {
         {/* Accroche — cascade d'entrée : chaque élément se pose à 90ms d'écart */}
         <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-1">
           <p className="text-orange-500 text-[10px] lg:text-xs tracking-[0.25em] lg:tracking-[0.3em] font-space-grotesk font-medium anim-enter">
-            +&nbsp;&nbsp;FÛTS D&apos;ACIER, À DIJON
+            +&nbsp;&nbsp;FÛTS D&apos;ACIER, PRÈS DE DIJON
           </p>
 
           {/* Les retours à la ligne ne servent que le desktop, où ils dessinent

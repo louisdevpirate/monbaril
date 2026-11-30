@@ -51,3 +51,8 @@ next-env.d.ts
 # exports vidéo bruts déposés à la racine du dossier : lourds et inutilisés.
 # Les vidéos de collection, elles, restent versionnées (public/videos/collections/).
 /public/videos/*.mp4
+
+# tests
+/.next-test/
+/test-results/
+/playwright-report/

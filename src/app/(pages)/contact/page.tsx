@@ -18,27 +18,27 @@ const faqData: FAQItem[] = [
   {
     id: 1,
     question: "Comment passer une commande ?",
-    answer: "C'est très simple ! Parcourez nos produits, ajoutez-les à votre panier, puis procédez au checkout. Vous recevrez une confirmation par email."
+    answer: "Composez votre baril dans le configurateur, ajoutez-le au panier et réglez par carte. La commande est ouverte aux habitants de Côte-d'Or, jusqu'à 4 barils. Au-delà, passez par la page Entreprise."
   },
   {
     id: 2,
-    question: "Quels sont les délais de livraison ?",
-    answer: "Deux possibilités. Le retrait à notre atelier de Longvic (21), en périphérie de Dijon, est gratuit, sur rendez-vous, dès la fabrication terminée — comptez 7 à 10 jours ouvrés. La livraison à domicile en France métropolitaine et à Monaco demande 9 à 14 jours ouvrés, fabrication comprise. Les frais exacts s'affichent au moment du paiement."
+    question: "Comment récupérer mon baril ?",
+    answer: "Au retrait, à Longvic (330 rue de la Via Agrippa), gratuitement et sur rendez-vous. Comptez 7 à 10 jours ouvrés de fabrication, à titre indicatif. La livraison n'est pas encore ouverte."
   },
   {
     id: 3,
     question: "Puis-je modifier ou annuler ma commande ?",
-    answer: "Vous pouvez modifier votre commande tant qu'elle n'a pas été expédiée. Contactez-nous rapidement pour toute modification."
+    answer: "Tant que la fabrication n'a pas démarré, faites votre demande depuis la page « Suivre ma commande »."
   },
   {
     id: 4,
     question: "Quelle est votre politique de retour ?",
-    answer: "Nous acceptons les retours sous 14 jours. Les produits doivent être dans leur état d'origine avec l'emballage intact."
+    answer: "14 jours après le retrait pour un Monochrome. Un Custom, confectionné selon vos spécifications, n'ouvre pas droit à rétractation. Les garanties légales s'appliquent dans tous les cas."
   },
   {
     id: 5,
     question: "Comment contacter le service client ?",
-    answer: "Vous pouvez nous contacter via ce formulaire ou par email à contact@monbaril.fr. Nous répondons personnellement à chaque message."
+    answer: "Par ce formulaire, par la page Aide ou à contact@monbaril.fr."
   }
 ];
 
@@ -111,7 +111,7 @@ export default function ContactPage() {
         email: { type: "string", description: "Adresse email" },
         subject: {
           type: "string",
-          enum: ["question", "commande", "livraison", "retour", "autre"],
+          enum: ["question", "commande", "retrait", "retour", "autre"],
         },
         message: { type: "string", description: "Contenu du message" },
       },
@@ -284,7 +284,7 @@ export default function ContactPage() {
                   <option value="">Sélectionnez un sujet</option>
                   <option value="question">Question générale</option>
                   <option value="commande">Problème de commande</option>
-                  <option value="livraison">Question livraison</option>
+                  <option value="retrait">Question retrait</option>
                   <option value="retour">Retour/Échange</option>
                   <option value="autre">Autre</option>
                 </select>

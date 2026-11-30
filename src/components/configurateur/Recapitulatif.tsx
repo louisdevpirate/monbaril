@@ -4,13 +4,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/hooks/useCart";
 import { FINITION_INFO, ZONES, ZONE_IDS } from "@/lib/offre/produit";
-import { MENTION_TVA, OFFRE_LABEL, chiffrerBoutique, formatEuros } from "@/lib/offre/tarif";
+import { MENTION_TVA, OFFRE_LABEL, QUANTITE_MAX_BOUTIQUE, chiffrerBoutique, formatEuros } from "@/lib/offre/tarif";
 import { ConfigurationRefusee, creerConfiguration } from "./api";
 import { FOCUS } from "./interface";
 import type { Configurateur } from "./useConfigurateur";
 import { dimensions, emplacement, qualite } from "./visuels";
-
-type Ajout = Parameters<ReturnType<typeof useCart>["addToCart"]>[0];
 
 /** Enregistre la configuration puis la met au panier. Partagé avec les outils WebMCP. */
 export function useAjoutPanier(c: Configurateur) {
@@ -18,7 +16,7 @@ export function useAjoutPanier(c: Configurateur) {
   return async (apercu: string | null) => {
     const cree = await creerConfiguration(c.configuration, c.etat.fichiers, apercu);
     // Le serveur fait foi sur le prix et le libellé.
-    const ligne = {
+    const ok = await addToCart({
       id: `cfg::${cree.id}`,
       configurationId: cree.id,
       offre: c.etat.offre,
@@ -27,9 +25,12 @@ export function useAjoutPanier(c: Configurateur) {
       image: cree.apercuUrl ?? apercu ?? "/images/og-default.jpg",
       price: cree.prixUnitaire / 100,
       quantity: c.etat.quantite,
-    };
-    const ok: unknown = await addToCart(ligne as unknown as Ajout);
-    if (ok === false) throw new Error("Le panier n'a pas pu être mis à jour. Réessayez dans un instant.");
+    });
+    if (!ok) {
+      throw new Error(
+        `Le panier n'a pas pu être mis à jour : ${QUANTITE_MAX_BOUTIQUE} barils maximum par commande. Au-delà, demandez l'offre Entreprise.`
+      );
+    }
     c.oublierBrouillon();
     return cree;
   };
@@ -91,8 +92,8 @@ export default function Recapitulatif({
       onClick={(e) => e.target === e.currentTarget && phase !== "envoi" && dialogue.current?.close()}
       className="m-auto w-[min(64rem,100vw)] max-w-none max-h-[100svh] lg:max-h-[92svh] h-[100svh] sm:h-auto overflow-hidden sm:rounded-2xl bg-white p-0 font-space-grotesk font-normal text-gray-900 backdrop:bg-black/55"
     >
-      <div className="grid lg:grid-cols-[1fr_1.05fr] max-h-[100svh] lg:max-h-[92svh] h-full overflow-y-auto">
-        <div className="bg-[#f5f0ea] flex items-center justify-center min-h-56 lg:min-h-[34rem]">
+      <div className="grid grid-rows-[auto_1fr] lg:grid-rows-1 lg:grid-cols-[1fr_1.05fr] max-h-[100svh] lg:max-h-[92svh] h-full overflow-y-auto">
+        <div className="bg-[#f5f0ea] flex items-center justify-center overflow-hidden min-h-56 lg:min-h-[34rem]">
           {apercu ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img

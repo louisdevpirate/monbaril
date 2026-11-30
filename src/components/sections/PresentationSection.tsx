@@ -18,7 +18,7 @@ const presentationData = [
   {
     icon: "🇫🇷",
     title: "Créé en France",
-    description: "Décapé et thermolaqué dans notre atelier, expédié partout en Europe avec soin.",
+    description: "Décapé et thermolaqué au four, à retirer à Longvic.",
   },
 ];
 

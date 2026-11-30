@@ -28,12 +28,12 @@ const STATIC_PAGES: {
   { path: "/aide", modifiee: "2026-11-30", changeFrequency: "monthly", priority: 0.4 },
   { path: "/categories", modifiee: "2026-11-30", changeFrequency: "weekly", priority: 0.9 },
   { path: "/pro", modifiee: "2026-11-30", changeFrequency: "monthly", priority: 0.9 },
-  { path: "/about", modifiee: "2026-10-15", changeFrequency: "monthly", priority: 0.7 },
-  { path: "/contact", modifiee: "2026-10-15", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/about", modifiee: "2026-11-30", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/contact", modifiee: "2026-11-30", changeFrequency: "monthly", priority: 0.6 },
   { path: "/faq", modifiee: "2026-11-30", changeFrequency: "monthly", priority: 0.6 },
   { path: "/terms", modifiee: "2026-11-30", changeFrequency: "yearly", priority: 0.3 },
-  { path: "/privacy", modifiee: "2026-09-09", changeFrequency: "yearly", priority: 0.3 },
-  { path: "/mentions-legales", modifiee: "2026-09-09", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/privacy", modifiee: "2026-11-30", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/mentions-legales", modifiee: "2026-11-30", changeFrequency: "yearly", priority: 0.3 },
   // /login, /signup et /careers n'y figurent pas volontairement : un formulaire
   // derrière lequel il n'y a rien à lire, ou une page de quelques lignes, finit
   // en « explorée / détectée, actuellement non indexée » et dilue le budget

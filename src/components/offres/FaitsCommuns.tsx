@@ -27,7 +27,7 @@ export const CONDITIONS_COMMUNES: [string, string][] = [
   ["Prix", `Prix net, celui que vous réglez. ${MENTION_TVA}.`],
   ["Fabrication", "À la commande : 7 à 10 jours ouvrés, à titre indicatif."],
   ["Retrait", `${REMISE.retrait.lieu}. Gratuit. ${REMISE.retrait.consigne}`],
-  ["Livraison", "Pas encore ouverte. Prévoyez un véhicule : le baril voyage debout ou couché, calé."],
+  ["Livraison", "Pas encore ouverte. Prévoyez un véhicule : le baril voyage debout ou couché, calé."],
   [
     "Entretien",
     "Un chiffon doux légèrement humide. Évitez les produits abrasifs, les solvants et les éponges grattantes.",

@@ -1,3 +1,5 @@
+import { PRIX_UNITAIRE, formatEuros } from "@/lib/offre/tarif";
+
 /**
  * Texte éditorial des pages collection.
  *
@@ -24,7 +26,7 @@ const EDITORIAL: Record<string, CollectionEditorial> = {
   monochromes: {
     titreSeo: "Les Monochromes : baril 200 L thermolaqué RAL",
     descriptionSeo:
-      "Le fût métallique 200 L décapé et thermolaqué au four dans la teinte RAL de votre choix : 213 teintes, mat, brillant ou grainé. Fabriqué à Longvic (21).",
+      `Le fût métallique 200 L thermolaqué au four dans la teinte RAL de votre choix, mat, brillant ou grainé. ${formatEuros(PRIX_UNITAIRE.monochrome)}, retrait gratuit à Longvic (21).`,
     titre: "Le fût 200 L, dans la teinte que vous choisissez",
     intro:
       "Un Monochrome, c'est le fût industriel dans sa forme la plus nue : un cylindre de 59 cm de diamètre et de 91 cm de haut, décapé jusqu'à l'acier puis recouvert d'une seule couleur uniforme. Pas de motif, pas de logo : la silhouette et la teinte font tout le travail.",
@@ -32,25 +34,25 @@ const EDITORIAL: Record<string, CollectionEditorial> = {
       {
         titre: "De la tôle brute à la pièce finie",
         paragraphes: [
-          "Chaque fût est décapé, traité contre la rouille puis **thermolaqué au four** dans notre atelier de Longvic, près de Dijon. La peinture poudre est projetée par voie électrostatique, puis cuite : elle forme une couche dure et régulière, bien plus résistante qu'une peinture appliquée à froid. Le détail des cinq étapes est dans notre article sur [le thermolaquage](/blog/thermolaquage-definition-etapes-avantages).",
+          "Chaque fût est décapé, traité contre la rouille puis **thermolaqué au four**. La peinture poudre est projetée par voie électrostatique, puis cuite : elle forme une couche continue et régulière. Le détail des cinq étapes est dans notre article sur [le thermolaquage](/blog/thermolaquage-definition-etapes-avantages).",
         ],
       },
       {
         titre: "Votre teinte, parmi 213 RAL",
         paragraphes: [
-          "Le nuancier RAL Classic est disponible en entier, en finition mate, brillante ou grainée. Sur la fiche produit, le configurateur affiche un aperçu de chaque teinte ; l'aperçu reste une approximation, c'est le code RAL qui sert à la fabrication. Pour hésiter moins longtemps, lisez notre guide pour [choisir une couleur RAL](/blog/choisir-couleur-ral).",
+          "Vous choisissez dans le nuancier RAL Classic, en finition mate, brillante ou grainée. Le [configurateur](/configurateur?offre=monochrome) montre chaque teinte en 3D ; l'aperçu reste une approximation, c'est le code RAL qui sert à la fabrication. Pour hésiter moins longtemps, lisez notre guide pour [choisir une couleur RAL](/blog/choisir-couleur-ral).",
         ],
       },
       {
         titre: "Ce qu'on en fait",
         paragraphes: [
-          "Table d'appoint haute, console d'entrée, bar de cuisine, sellette pour une grande plante : nous avons réuni [huit idées d'aménagement avec un fût métallique](/blog/deco-industrielle-idees-baril-metallique). Pour un bar, un restaurant ou un showroom, [la version personnalisée avec votre logo](/pro) est étudiée sur devis.",
+          "Une présence dans une entrée, un point de couleur dans un salon, un repère dans un bureau : nous avons réuni [huit idées de décoration avec un fût métallique](/blog/deco-industrielle-idees-baril-metallique). Pour y poser vos visuels, voyez [l'offre Custom](/custom) ; pour équiper une entreprise, [les packs](/pro).",
         ],
       },
       {
-        titre: "Fabrication et livraison",
+        titre: "Fabrication et retrait",
         paragraphes: [
-          "Chaque baril est fabriqué à la commande : comptez **7 à 10 jours ouvrés** avant expédition ou retrait. Le retrait à l'atelier de Longvic est gratuit, sur rendez-vous. La livraison en France métropolitaine et à Monaco demande 9 à 14 jours ouvrés, fabrication comprise : un fût de 200 L voyage sur palette. Les cotes exactes sont détaillées dans notre fiche sur [les dimensions et le poids d'un fût 200 litres](/blog/fut-metallique-200-litres-dimensions-poids).",
+          "Chaque baril est fabriqué à la commande : comptez **7 à 10 jours ouvrés**, à titre indicatif. Le retrait à Longvic est gratuit, sur rendez-vous. La vente est ouverte en Côte-d'Or ; la livraison ne l'est pas encore. Les cotes exactes sont détaillées dans notre fiche sur [les dimensions et le poids d'un fût 200 litres](/blog/fut-metallique-200-litres-dimensions-poids).",
         ],
       },
     ],
@@ -63,17 +65,17 @@ const EDITORIAL: Record<string, CollectionEditorial> = {
       {
         question: "Combien de couleurs sont disponibles ?",
         reponse:
-          "L'ensemble du nuancier RAL Classic, soit 213 teintes, en finition mate, brillante ou grainée. Le code RAL choisi est celui qui sert à la fabrication.",
+          "Le nuancier RAL Classic compte 213 teintes, proposées en finition mate, brillante ou grainée. Le code RAL choisi est celui qui sert à la fabrication.",
       },
       {
         question: "Un baril thermolaqué peut-il rester en extérieur ?",
         reponse:
-          "Le thermolaquage est réputé pour sa résistance aux intempéries. Nous recommandons toutefois d'éviter une exposition prolongée à des conditions extrêmes (gel intense, embruns salins). Pour un usage extérieur régulier, contactez-nous avant commande.",
+          "Le baril est vendu comme objet de décoration d'intérieur : nous ne garantissons pas sa tenue en extérieur permanent. Si vous y pensez, contactez-nous avant de commander.",
       },
       {
         question: "Quel est le délai pour recevoir mon baril ?",
         reponse:
-          "Comptez 7 à 10 jours ouvrés de fabrication. Le retrait à l'atelier de Longvic se fait ensuite sur rendez-vous ; la livraison à domicile en France métropolitaine et à Monaco demande 9 à 14 jours ouvrés au total.",
+          "Comptez 7 à 10 jours ouvrés de fabrication, à titre indicatif. Le retrait à Longvic se fait ensuite sur rendez-vous.",
       },
     ],
   },

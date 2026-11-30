@@ -14,18 +14,18 @@ import Reveal from "@/components/ui/Reveal";
 
 const AEROSOL = [
   "Appliquée au pistolet ou à la bombe, puis séchée à l'air",
-  "Film mince, sensible aux chocs et aux rayures",
-  "S'écaille sur les arêtes et les cerclages, là où le métal travaille",
-  "Se ternit ou se dissout au contact des produits ménagers",
+  "Film plus mince, plus sensible aux rayures",
+  "Tend à s'amincir sur les arêtes et les cerclages",
+  "Craint les solvants et certains produits ménagers",
   "Coulures et surépaisseurs difficiles à éviter",
 ];
 
 const THERMOLAQUAGE = [
   "Poudre déposée par charge électrostatique, puis cuite au four",
-  "Couche épaisse et continue, liée au métal sur toute la surface",
+  "Couche continue, plus épaisse qu'une peinture liquide",
   "Couvre les arêtes et les nervures aussi bien que les aplats",
-  "Se nettoie à l'éponge sans altérer la finition",
-  "Teinte uniforme, sans coulure ni reprise",
+  "S'entretient au chiffon doux légèrement humide",
+  "Aspect régulier, référencé par un code RAL",
   "Sans solvant",
 ];
 
@@ -117,16 +117,14 @@ export default function Thermolaquage() {
           <div className="mt-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
             <p className="text-gray-500 text-base leading-relaxed font-space-grotesk max-w-2xl">
               Jantes automobiles, mobilier urbain, menuiseries en aluminium : le
-              thermolaquage est le procédé retenu quand une finition doit tenir
-              des années sans faiblir.{" "}
+              thermolaquage est un procédé courant de l&apos;industrie du métal.{" "}
               <span className="text-gray-900 font-medium">
-                Même poudre, même passage au four, pour une pièce qui vivra chez
-                vous.
+                Même principe, pour une pièce qui vivra chez vous.
               </span>
             </p>
 
             <Link
-              href="/products/baril-monochrome"
+              href="/configurateur?offre=monochrome"
               className="shrink-0 inline-flex items-center justify-center bg-orange-500 hover:bg-orange-600 text-white font-semibold font-space-grotesk py-4 px-8 rounded-xl transition-colors"
             >
               Choisir ma finition →

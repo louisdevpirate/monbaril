@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Inline } from "@/components/blog/ArticleBody";
 import Footer from "@/components/sections/Footer";
+import { PRIX_UNITAIRE, QUANTITE_MIN_ENTREPRISE, formatEuros } from "@/lib/offre/tarif";
 import { texteBrut } from "@/lib/blog/texte";
 
 interface FAQItem {
@@ -16,7 +17,11 @@ const faqData: FAQItem[] = [
   {
     question: "Qu'est-ce qu'un baril MonBaril, concrètement ?",
     answer:
-      "Un fût métallique 200 L d'origine industrielle, décapé, traité antirouille puis thermolaqué (peinture poudre électrostatique cuite au four) dans notre atelier en France. Chaque pièce est fabriquée à la commande.",
+      "Un fût métallique 200 L d'origine industrielle, décapé, traité antirouille puis thermolaqué au four (peinture poudre électrostatique). C'est un objet de décoration, fabriqué à la commande.",
+  },
+  {
+    question: "Combien coûte un baril ?",
+    answer: `${formatEuros(PRIX_UNITAIRE.monochrome)} pour un [Monochrome](/categories/monochromes), ${formatEuros(PRIX_UNITAIRE.custom)} pour un [Custom](/custom) avec vos visuels. La collection [Signature](/signature), à ${formatEuros(PRIX_UNITAIRE.signature)}, est en préparation. Prix nets, TVA non applicable (art. 293 B du CGI). Le choix de la teinte ne change pas le prix.`,
   },
   {
     question: "Quelles sont les dimensions et le poids d'un baril ?",
@@ -26,17 +31,17 @@ const faqData: FAQItem[] = [
   {
     question: "Qu'est-ce que le thermolaquage ?",
     answer:
-      "C'est une peinture en poudre, projetée par voie électrostatique sur le métal nu puis cuite au four : elle forme une couche dure, régulière et résistante aux chocs comme aux intempéries. Les cinq étapes sont détaillées dans notre article sur [le thermolaquage](/blog/thermolaquage-definition-etapes-avantages).",
+      "C'est une peinture en poudre, projetée par voie électrostatique sur le métal nu puis cuite au four : elle forme une couche continue et régulière. Les étapes sont détaillées dans notre article sur [le thermolaquage](/blog/thermolaquage-definition-etapes-avantages).",
   },
   {
     question: "Combien de couleurs sont disponibles ?",
     answer:
-      "Le nuancier RAL Classic complet, soit 213 teintes, en finition mate, brillante ou grainée. Le code RAL choisi est celui qui sert à la fabrication. Pour choisir, lisez notre guide [comment choisir sa couleur RAL](/blog/choisir-couleur-ral).",
+      "Vous choisissez dans le nuancier RAL Classic, en finition mate, brillante ou grainée. Le code RAL fait foi à la fabrication ; l'écran n'en donne qu'une approximation. Pour choisir, lisez notre guide [comment choisir sa couleur RAL](/blog/choisir-couleur-ral).",
   },
   {
     question: "Les barils peuvent-ils être utilisés en extérieur ?",
     answer:
-      "Le thermolaquage est un procédé réputé pour sa résistance aux intempéries, largement utilisé sur du mobilier et des équipements extérieurs. Nous recommandons toutefois d'éviter une exposition prolongée à des conditions extrêmes (gel intense, embruns salins) pour préserver la finition dans le temps. Pour un usage extérieur régulier, contactez-nous avant commande.",
+      "Nous vendons le baril comme objet de décoration d'intérieur et ne garantissons pas sa tenue en extérieur permanent. Le thermolaquage est un procédé employé sur du mobilier d'extérieur, mais la tenue dépend de l'exposition (gel, embruns, plein soleil). Écrivez-nous avant de commander si vous y pensez.",
   },
   {
     question: "Comment entretenir un baril thermolaqué ?",
@@ -51,32 +56,32 @@ const faqData: FAQItem[] = [
   {
     question: "Quelles finitions existent (mat, brillant, grainé) ?",
     answer:
-      "Notre catalogue propose des barils en finition mat, brillant ou grainée selon les modèles. Chaque fiche produit précise la finition de la pièce proposée.",
+      "Trois : brillant, mat et grainé. Vous la choisissez dans le [configurateur](/configurateur), en même temps que la teinte.",
   },
   {
     question: "Proposez-vous des barils personnalisés pour les professionnels ?",
     answer:
-      "Oui : fûts 200 L thermolaqués à la teinte RAL de votre charte et marqués à votre logo, pour concessions, bars, restaurants, showrooms ou salons. Devis sous 48 h, tarif dégressif dès 5 unités, fabrication en France. Tout est sur la page [barils personnalisés pour professionnels](/pro).",
+      `Oui, en lot : une teinte RAL, vos visuels posés, et un prix dégressif dès ${QUANTITE_MIN_ENTREPRISE} unités. Les packs, les conditions et la demande de devis sont sur la page [Entreprise](/pro). L'offre s'adresse pour l'instant aux entreprises de Côte-d'Or.`,
   },
   {
-    question: "Puis-je personnaliser la couleur ou ajouter mon logo ?",
+    question: "Puis-je ajouter mon logo ou mes visuels ?",
     answer:
-      "La personnalisation (couleur, logo, sur-mesure) n'est pas encore en libre-service sur le site. Pour un projet sur mesure, écrivez-nous via notre [page contact](/contact) : nous étudions chaque demande individuellement.",
+      `Oui, en ligne. L'offre [Custom](/custom), à ${formatEuros(PRIX_UNITAIRE.custom)}, comprend la teinte RAL de votre choix et jusqu'à trois visuels que vous importez, un par bande, avec un aperçu en 3D. La création d'un logo ou d'une illustration n'est pas comprise.`,
   },
   {
     question: "Quel est le délai de fabrication ?",
     answer:
-      "Comptez 7 à 10 jours ouvrés de fabrication en atelier (décapage, traitement, thermolaquage) avant expédition, votre baril étant fabriqué à la commande et non stocké à l'avance.",
+      "Comptez 7 à 10 jours ouvrés de fabrication, à titre indicatif : votre baril est fabriqué à la commande. Vous êtes prévenu par e-mail quand il est prêt.",
   },
   {
-    question: "Quels sont les délais et frais de livraison ?",
+    question: "Livrez-vous, ou faut-il venir chercher le baril ?",
     answer:
-      "Deux possibilités. Le retrait à notre atelier de Longvic (21), en périphérie de Dijon, est gratuit, sur rendez-vous, dès la fabrication terminée — comptez 7 à 10 jours ouvrés. La livraison à domicile en France métropolitaine et à Monaco demande 9 à 14 jours ouvrés, fabrication comprise : un baril de 200 L voyage sur palette et non en messagerie standard. Le montant exact des frais s'affiche au moment du paiement, avant toute validation de commande.",
+      "La livraison n'est pas encore ouverte. Le baril se retire à Longvic (330 rue de la Via Agrippa, en périphérie de Dijon), gratuitement et sur rendez-vous, une fois la fabrication terminée. La vente est réservée aux habitants de Côte-d'Or pendant cette première phase.",
   },
   {
     question: "Puis-je me faire rembourser si le produit ne convient pas ?",
     answer:
-      "Vous disposez de 14 jours après réception pour exercer votre droit de rétractation, conformément à la réglementation en vigueur. Le produit doit être retourné non endommagé, dans son emballage d'origine. Le détail des conditions figure dans nos [conditions générales de vente](/terms).",
+      "Pour un Monochrome, vous disposez de 14 jours après le retrait pour vous rétracter. Un Custom est confectionné selon vos spécifications : la loi exclut ce droit. Dans tous les cas, les garanties légales s'appliquent. Le détail est dans nos [conditions générales de vente](/terms).",
   },
   {
     question: "Le paiement est-il sécurisé ?",
@@ -84,14 +89,14 @@ const faqData: FAQItem[] = [
       "Oui, tous les paiements sont traités par Stripe, l'un des prestataires de paiement les plus utilisés au monde. Vos coordonnées bancaires ne transitent jamais par nos serveurs.",
   },
   {
-    question: "MonBaril est-il vraiment fabriqué en France ?",
+    question: "Où est installé MonBaril ?",
     answer:
-      "Oui. Chaque baril est décapé, traité et thermolaqué dans notre atelier français — ce n'est pas un produit importé et reconditionné.",
+      "MonBaril est une entreprise de Longvic, en Côte-d'Or. Les fûts sont d'origine industrielle, préparés puis thermolaqués à la commande. Vous retirez le vôtre à Longvic.",
   },
   {
     question: "Comment contacter le service client ?",
     answer:
-      "Le plus simple est notre [formulaire de contact](/contact), ou directement par email à contact@monbaril.fr. Nous répondons personnellement à chaque message.",
+      "Par la page [Aide](/aide), par notre [formulaire de contact](/contact) ou à contact@monbaril.fr. Pour une commande en cours, la page [Suivre ma commande](/suivi) indique où elle en est.",
   },
 ];
 
@@ -129,7 +134,7 @@ export default function FAQPage() {
           <h1 className="text-4xl md:text-5xl font-bold uppercase tracking-tight text-gray-900 mb-4">
             Questions fréquentes
           </h1>
-          <p className="text-lg text-gray-500 font-space-grotesk">
+          <p className="text-lg text-gray-600 font-space-grotesk">
             Tout ce qu&apos;il faut savoir avant de commander votre baril
           </p>
         </div>

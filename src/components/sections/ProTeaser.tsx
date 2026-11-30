@@ -21,9 +21,8 @@ export default function ProTeaser() {
               Vous équipez un lieu&nbsp;?
             </h2>
             <p className="text-blue-100/70 max-w-xl">
-              Teinte RAL de votre charte, logo marqué, tarif dégressif dès
-              5&nbsp;unités. Concessions, bars, showrooms, salons&nbsp;: devis
-              sous 48&nbsp;h ouvrées.
+              Teinte RAL, vos visuels posés, prix dégressif dès 5&nbsp;unités.
+              Concessions, bars, commerces, événements en Côte-d&apos;Or.
             </p>
           </div>
 

@@ -79,7 +79,7 @@ const STEPS = [
   {
     n: "1",
     title: "Vous choisissez la quantité",
-    text: "Le prix s'affiche tout de suite. Le formulaire prend deux minutes ; seuls cinq champs sont obligatoires.",
+    text: "Le prix s'affiche tout de suite. Le formulaire prend deux minutes ; cinq champs seulement sont obligatoires.",
   },
   {
     n: "2",
@@ -120,31 +120,31 @@ const CONDITIONS: [string, string][] = [
 
 const FAQ_PRO: [string, string][] = [
   [
-    "Y a-t-il un minimum de commande ?",
+    "Y a-t-il un minimum de commande ?",
     "Non. Le tarif Entreprise démarre à 5 unités ; en dessous, vous commandez au tarif boutique. Une pièce Custom permet de juger le rendu avant d'engager un lot.",
   ],
   [
-    "Sous quel format envoyer notre logo ?",
+    "Sous quel format envoyer notre logo ?",
     "Un fichier vectoriel (SVG, AI, EPS, PDF) donne le meilleur résultat. Un PNG haute définition sur fond transparent convient aussi. Envoyez-le en réponse à la proposition, une fois la demande enregistrée.",
   ],
   [
-    "Pouvez-vous reproduire notre couleur de marque ?",
+    "Pouvez-vous reproduire notre couleur de marque ?",
     "Si votre charte donne une référence RAL, c'est cette référence qui est commandée. Si elle est en Pantone, HEX ou CMJN, nous cherchons le RAL le plus proche et vous le soumettons avant fabrication.",
   ],
   [
-    "Comment sont posés les visuels ?",
+    "Comment sont posés les visuels ?",
     "Ils sont appliqués sur le fût thermolaqué, dans les trois bandes lisses situées entre les nervures. Chaque placement passe par un bon à tirer.",
   ],
   [
-    "Quels sont les délais ?",
+    "Quels sont les délais ?",
     "Comptez 7 à 10 jours ouvrés de fabrication pour un petit lot, à titre indicatif ; davantage au-delà. Donnez-nous votre échéance : nous vous dirons si elle est tenable avant que vous ne commandiez.",
   ],
   [
-    "Livrez-vous ?",
+    "Livrez-vous ?",
     "Pas encore. Les lots se retirent à Longvic, sur rendez-vous. Nous ouvrirons la livraison locale quand son prix et ses créneaux seront fixés.",
   ],
   [
-    "Peut-on les installer dehors ou y poser quelque chose ?",
+    "Peut-on les installer dehors ou y poser quelque chose ?",
     "Le baril est vendu comme objet de décoration. Nous n'avons pas validé d'usage en extérieur permanent, ni de charge, ni d'emploi comme mobilier : décrivez votre projet et nous vous répondrons franchement.",
   ],
 ];

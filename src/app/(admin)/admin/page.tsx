@@ -188,6 +188,9 @@ export default function AdminDashboard() {
           <p className="text-gray-600">
             Gérez votre boutique MonBaril™
           </p>
+          <Link href="/admin/ventes" className="mt-4 inline-flex items-center h-12 px-6 rounded-lg bg-orange-500 text-white font-medium">
+            Ventes, SAV, devis, économie →
+          </Link>
         </div>
 
         {/* Statistiques */}

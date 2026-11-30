@@ -35,12 +35,15 @@ interface Reponse {
 }
 
 const SECTEURS: [string, string][] = [
-  ["concession", "Concession · Garage · Atelier"],
+  ["concession", "Concession auto · moto"],
+  ["garage", "Garage · Atelier"],
   ["restauration", "Bar · Restaurant · Hôtel"],
   ["retail", "Commerce · Showroom"],
   ["evenementiel", "Événementiel · Salon"],
+  ["sport", "Salle de sport"],
   ["bureau", "Bureau · Coworking"],
-  ["autre", "Salle de sport, agence, autre"],
+  ["agence", "Agence créative"],
+  ["autre", "Autre"],
 ];
 
 const USAGES = [

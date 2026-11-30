@@ -183,7 +183,7 @@ export default function CategoryPageClient({
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-orange-50">
       {/* Hero Section avec image d'en-tête */}
-      <section className="relative pt-32 pb-16 px-8">
+      <section className="relative pt-10 pb-4 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto">
           {/* Image d'en-tête */}
           <motion.div
@@ -199,7 +199,7 @@ export default function CategoryPageClient({
               className="object-cover"
               priority
             />
-            <div className="absolute inset-0 bg-black bg-opacity-30" />
+            <div className="absolute inset-0 bg-black/45" />
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="text-center text-white">
                 <motion.h1 
@@ -222,34 +222,11 @@ export default function CategoryPageClient({
             </div>
           </motion.div>
 
-          {/* Stats */}
-          <motion.div
-            initial={{ y: 40, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
-            className="grid grid-cols-2 gap-8 mb-16"
-          >
-            {[
-              { label: "Produits", value: `${products.length}+` },
-              { label: "Collections", value: "1" },
-            ].map((stat, index) => (
-              <motion.div 
-                key={index} 
-                initial={{ y: 40, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.25 + index * 0.05, ease: "easeOut" }}
-                className="text-center"
-              >
-                <div className="text-3xl font-bold text-orange-500 mb-2">{stat.value}</div>
-                <div className="text-gray-600 font-space-grotesk">{stat.label}</div>
-              </motion.div>
-            ))}
-          </motion.div>
         </div>
       </section>
 
-      {/* Filters & Controls */}
-      <section className="px-8 mb-12">
+      {/* Filtres : inutiles tant que la collection tient en une rangée. */}
+      {products.length > 3 && <section className="px-8 mb-12">
         <div className="max-w-7xl mx-auto">
           <motion.div
             initial={{ y: 40, opacity: 0 }}
@@ -367,7 +344,7 @@ export default function CategoryPageClient({
             )}
           </motion.div>
           </div>
-      </section>
+      </section>}
 
       {/* Products Grid */}
       <section className="px-8 mb-16">
@@ -459,7 +436,7 @@ export default function CategoryPageClient({
           >
             <h2 className="text-3xl font-bold mb-4">Besoin d'aide pour choisir ?</h2>
             <p className="text-orange-100 mb-8 max-w-2xl mx-auto">
-              Notre équipe d'experts est là pour vous accompagner dans votre choix
+              Une question sur une teinte ou une finition ? Écrivez-nous.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Footer from "@/components/sections/Footer";
 
 export const metadata: Metadata = {
+  title: "Politique de confidentialité",
+  description: "Les données que MonBaril traite pour vos commandes, fichiers, devis et demandes d'aide, pourquoi, combien de temps, et vos droits.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -18,7 +20,7 @@ export default function PrivacyPage() {
             MonBaril™ - Protection de vos données personnelles
           </p>
           <p className="text-sm text-gray-500 mt-2">
-            Dernière mise à jour : {new Date().toLocaleDateString('fr-FR')}
+            Dernière mise à jour : 30 novembre 2026
           </p>
         </div>
 
@@ -58,36 +60,57 @@ export default function PrivacyPage() {
               Nous collectons les données personnelles suivantes :
             </p>
             
-            <div className="grid md:grid-cols-2 gap-6 mb-6">
+            <div className="grid md:grid-cols-2 gap-6">
               <div className="bg-gray-50 p-6 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">Données d'identification</h3>
+                <h3 className="text-lg font-semibold text-gray-900 mb-3">Commande, avec ou sans compte</h3>
                 <ul className="list-disc list-inside text-gray-700 space-y-1">
-                  <li>Nom et prénom</li>
-                  <li>Adresse email</li>
-                  <li>Numéro de téléphone</li>
-                  <li>Adresse de livraison</li>
+                  <li>Nom, e-mail, téléphone</li>
+                  <li>Code postal, commune, adresse si elle est nécessaire</li>
+                  <li>Configuration du baril, montant, état et historique de la commande</li>
+                  <li>Référence du paiement ; vos données de carte sont saisies chez Stripe et ne nous parviennent pas</li>
                 </ul>
               </div>
-              
               <div className="bg-gray-50 p-6 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">Données de navigation</h3>
+                <h3 className="text-lg font-semibold text-gray-900 mb-3">Fichiers importés (Custom)</h3>
                 <ul className="list-disc list-inside text-gray-700 space-y-1">
-                  <li>Adresse IP</li>
-                  <li>Type de navigateur</li>
-                  <li>Pages visitées</li>
-                  <li>Durée de visite</li>
+                  <li>Vos images, réencodées à l'import : leurs métadonnées, dont la localisation, sont supprimées</li>
+                  <li>Votre déclaration de droits sur ces images</li>
+                  <li>Le bon à tirer et votre réponse, le cas échéant</li>
                 </ul>
               </div>
-            </div>
-
-            <div className="bg-gray-50 p-6 rounded-lg">
-              <h3 className="text-lg font-semibold text-gray-900 mb-3">Données de commande</h3>
-              <ul className="list-disc list-inside text-gray-700 space-y-1">
-                <li>Historique des commandes</li>
-                <li>Préférences produits</li>
-                <li>Informations de paiement (cryptées)</li>
-                <li>Données de livraison</li>
-              </ul>
+              <div className="bg-gray-50 p-6 rounded-lg">
+                <h3 className="text-lg font-semibold text-gray-900 mb-3">Devis Entreprise</h3>
+                <ul className="list-disc list-inside text-gray-700 space-y-1">
+                  <li>Société, contact, e-mail, téléphone</li>
+                  <li>Activité, quantité, usage, teinte, échéance, commune, contraintes</li>
+                </ul>
+              </div>
+              <div className="bg-gray-50 p-6 rounded-lg">
+                <h3 className="text-lg font-semibold text-gray-900 mb-3">Aide et contact</h3>
+                <ul className="list-disc list-inside text-gray-700 space-y-1">
+                  <li>E-mail, numéro de commande si vous l'indiquez</li>
+                  <li>Le contenu de vos messages et nos réponses</li>
+                </ul>
+              </div>
+              <div className="bg-gray-50 p-6 rounded-lg">
+                <h3 className="text-lg font-semibold text-gray-900 mb-3">Liste d'attente</h3>
+                <ul className="list-disc list-inside text-gray-700 space-y-1">
+                  <li>E-mail, code postal et commune, si vous demandez à être prévenu de l'ouverture chez vous</li>
+                </ul>
+              </div>
+              <div className="bg-gray-50 p-6 rounded-lg">
+                <h3 className="text-lg font-semibold text-gray-900 mb-3">Compte (facultatif)</h3>
+                <ul className="list-disc list-inside text-gray-700 space-y-1">
+                  <li>E-mail, nom d'utilisateur, favoris</li>
+                </ul>
+              </div>
+              <div className="bg-gray-50 p-6 rounded-lg">
+                <h3 className="text-lg font-semibold text-gray-900 mb-3">Navigation</h3>
+                <ul className="list-disc list-inside text-gray-700 space-y-1">
+                  <li>Adresse IP, sous forme d'empreinte pour limiter les abus</li>
+                  <li>Pages visitées et appareil, uniquement si vous acceptez la mesure d'audience</li>
+                </ul>
+              </div>
             </div>
           </section>
 
@@ -101,22 +124,22 @@ export default function PrivacyPage() {
             <div className="space-y-4">
               <div className="border-l-4 border-orange-500 pl-4">
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">Gestion des commandes</h3>
-                <p className="text-gray-700">Traitement, expédition et suivi de vos commandes</p>
+                <p className="text-gray-700">Contrôle de votre configuration, paiement, fabrication, remise et suivi</p>
               </div>
               
               <div className="border-l-4 border-orange-500 pl-4">
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">Service client</h3>
-                <p className="text-gray-700">Répondre à vos questions et résoudre vos problèmes</p>
+                <p className="text-gray-700">Répondre à vos demandes d'aide, traiter les réclamations et les garanties</p>
               </div>
               
               <div className="border-l-4 border-orange-500 pl-4">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Communication marketing</h3>
-                <p className="text-gray-700">Envoi de newsletters et offres promotionnelles (avec votre consentement)</p>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Devis et liste d'attente</h3>
+                <p className="text-gray-700">Établir et relancer une fois une proposition demandée ; vous prévenir de l'ouverture dans votre commune</p>
               </div>
               
               <div className="border-l-4 border-orange-500 pl-4">
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">Amélioration du site</h3>
-                <p className="text-gray-700">Analyse du comportement pour améliorer l'expérience utilisateur</p>
+                <p className="text-gray-700">Mesure d'audience, uniquement avec votre accord</p>
               </div>
             </div>
           </section>
@@ -129,9 +152,9 @@ export default function PrivacyPage() {
                 Le traitement de vos données repose sur les bases légales suivantes :
               </p>
               <ul className="list-disc list-inside text-gray-700 space-y-2">
-                <li><strong>Exécution du contrat :</strong> Pour traiter vos commandes</li>
-                <li><strong>Intérêt légitime :</strong> Pour améliorer nos services</li>
-                <li><strong>Consentement :</strong> Pour les communications marketing</li>
+                <li><strong>Exécution du contrat :</strong> Pour traiter vos commandes, vos devis et vos demandes liées</li>
+                <li><strong>Intérêt légitime :</strong> Pour la sécurité du site, la lutte contre les abus et la demande d'avis après remise</li>
+                <li><strong>Consentement :</strong> Pour la mesure d'audience et la liste d'attente</li>
                 <li><strong>Obligation légale :</strong> Pour la comptabilité et la facturation</li>
               </ul>
             </div>
@@ -148,11 +171,11 @@ export default function PrivacyPage() {
               <div className="bg-gray-50 p-6 rounded-lg">
                 <h3 className="text-lg font-semibold text-gray-900 mb-3">Prestataires de services</h3>
                 <ul className="list-disc list-inside text-gray-700 space-y-1">
-                  <li>Transporteurs (livraison)</li>
-                  <li>Stripe (paiement sécurisé)</li>
+                  <li>Le prestataire qui thermolaque ou imprime, pour les seules données utiles à la fabrication (teinte, visuels, référence)</li>
+                  <li>Stripe (paiement)</li>
                   <li>Vercel Inc. (hébergement du site)</li>
-                  <li>Supabase (base de données)</li>
-                  <li>Resend (emails de commande)</li>
+                  <li>Supabase (base de données et fichiers)</li>
+                  <li>Resend (envoi des e-mails)</li>
                   <li>Google Analytics (mesure d&apos;audience, uniquement si vous l&apos;acceptez)</li>
                 </ul>
               </div>
@@ -177,10 +200,13 @@ export default function PrivacyPage() {
                 Nous conservons vos données personnelles pendant les durées suivantes :
               </p>
               <ul className="list-disc list-inside text-gray-700 space-y-2">
-                <li><strong>Données de commande :</strong> 10 ans (obligation comptable)</li>
-                <li><strong>Données de contact :</strong> 3 ans après dernier contact</li>
+                <li><strong>Commandes et factures :</strong> 10 ans (obligation comptable)</li>
+                <li><strong>Fichiers importés non commandés :</strong> supprimés après 3 jours</li>
+                <li><strong>Configurations non commandées :</strong> supprimées après 60 jours</li>
+                <li><strong>Fichiers d&apos;une commande :</strong> le temps de la fabrication et des garanties légales</li>
+                <li><strong>Devis et demandes d&apos;aide :</strong> 3 ans après le dernier échange</li>
+                <li><strong>Liste d&apos;attente :</strong> jusqu&apos;à l&apos;ouverture annoncée ou votre demande de retrait</li>
                 <li><strong>Données de navigation :</strong> 13 mois maximum</li>
-                <li><strong>Newsletter :</strong> Jusqu'au désabonnement</li>
               </ul>
             </div>
           </section>
@@ -296,8 +322,8 @@ export default function PrivacyPage() {
                 <h3 className="text-lg font-semibold text-gray-900 mb-3">Mesures techniques</h3>
                 <ul className="list-disc list-inside text-gray-700 space-y-1">
                   <li>Chiffrement SSL/TLS</li>
-                  <li>Serveurs sécurisés</li>
-                  <li>Sauvegardes régulières</li>
+                  <li>Réencodage des images importées</li>
+                  <li>Liens de suivi signés</li>
                   <li>Contrôle d'accès</li>
                 </ul>
               </div>
@@ -305,10 +331,7 @@ export default function PrivacyPage() {
               <div className="bg-gray-50 p-6 rounded-lg">
                 <h3 className="text-lg font-semibold text-gray-900 mb-3">Mesures organisationnelles</h3>
                 <ul className="list-disc list-inside text-gray-700 space-y-1">
-                  <li>Formation du personnel</li>
-                  <li>Procédures de sécurité</li>
-                  <li>Audits réguliers</li>
-                  <li>Accès limité aux données</li>
+                  <li>Accès limité aux personnes qui traitent votre demande</li>
                 </ul>
               </div>
             </div>
@@ -325,6 +348,7 @@ export default function PrivacyPage() {
               <li>Vercel Inc. (hébergement du site)</li>
               <li>Google (mesure d&apos;audience, uniquement après votre consentement)</li>
               <li>Stripe (paiement)</li>
+              <li>Supabase et Resend (selon la région d&apos;hébergement choisie)</li>
             </ul>
             <p className="text-gray-700 leading-relaxed">
               Ces transferts sont encadrés par le cadre de protection des données

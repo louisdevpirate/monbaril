@@ -40,13 +40,14 @@ export function creerEnvironnement(gl: THREE.WebGLRenderer): THREE.WebGLRenderTa
   plateau.add(new THREE.Mesh(gMur, mMur));
   aJeter.push(gMur, mMur);
 
-  panneau(1.5, 6, [4.4, 1.6, 3.1], 7.5); //            boîte à lumière principale, droite
-  panneau(0.45, 6, [2.2, 1.6, 4.9], 1.6); //           son retour, plus doux
-  panneau(0.5, 6, [-4.8, 1.6, 2.2], 5, "#fff6ea"); //  bandeau gauche
-  panneau(0.9, 6, [-4.2, 1.6, -2.6], 3.2); //          liseré arrière gauche
-  panneau(0.7, 6, [4.6, 1.6, -2.4], 3.2); //           liseré arrière droit
+  panneau(1.5, 14, [4.9, 0.5, 2.1], 6.4); //           boîte à lumière principale, droite
+  panneau(0.45, 14, [3.5, 0.5, 4.2], 0.9); //          son retour, plus doux
+  panneau(0.5, 14, [-4.8, 0.5, 2.2], 5, "#fff6ea"); // bandeau gauche
+  panneau(0.9, 9, [-4.2, 1.6, -2.6], 2.6); //          liseré arrière gauche
+  panneau(0.7, 9, [4.6, 1.6, -2.4], 2.6); //           liseré arrière droit
+  panneau(7, 5, [0, 2.1, -5.2], 0.34, "#f5f0ea"); //    fond clair : sans lui le couvercle paraît creux
   panneau(5, 2.2, [0, 5.4, 1.2], 2.6); //              plafonnier
-  panneau(8, 8, [0, -2.4, 0], 0.22, "#f5f0ea"); //     rebond du sol
+  panneau(5, 5, [0, -2.4, 0], 0.22, "#f5f0ea"); //     rebond du sol
 
   const pmrem = new THREE.PMREMGenerator(gl);
   const cible = pmrem.fromScene(plateau, 0.012, 0.1, 30);
@@ -58,7 +59,7 @@ export function creerEnvironnement(gl: THREE.WebGLRenderer): THREE.WebGLRenderTa
 // ─── Diffus : une sonde qui suit la caméra ──────────────────────────────────
 
 /** Éclairement voulu : socle + direction (repère caméra, 1 = teinte exacte). */
-const DIFFUS = { socle: 0.5, face: 0.2, droite: 0.085, haut: 0.1 };
+const DIFFUS = { socle: 0.4, face: 0.065, droite: -0.075, haut: 0.1 };
 const Y0 = Math.PI / 0.886227;
 const Y1 = Math.PI / (2 * 0.511664);
 
@@ -112,9 +113,9 @@ export function textureGrain(taille = 512): THREE.DataTexture {
     return a.map((v) => v / max);
   };
   const bruit = () => Float32Array.from({ length: taille * taille }, () => alea() - 0.5);
-  const fin = flouter(bruit(), 2);
-  const gros = flouter(bruit(), 5);
-  const h = fin.map((v, i) => v * 0.45 + gros[i]);
+  const fin = flouter(bruit(), 1);
+  const gros = flouter(bruit(), 3);
+  const h = fin.map((v, i) => v * 0.5 + gros[i]);
 
   const donnees = new Uint8Array(taille * taille * 4);
   for (let y = 0; y < taille; y++)
@@ -161,7 +162,7 @@ function poserGrain(m: THREE.MeshPhysicalMaterial, grain: THREE.Texture, force: 
         {
           vec3 poids = pow(abs(normalize(vNormObjet)), vec3(4.0));
           poids /= poids.x + poids.y + poids.z;
-          vec3 p = vPosObjet * 6.5;
+          vec3 p = vPosObjet * 7.5;
           vec2 gx = texture2D(uGrain, p.zy).xy * 2.0 - 1.0;
           vec2 gy = texture2D(uGrain, p.xz).xy * 2.0 - 1.0;
           vec2 gz = texture2D(uGrain, p.xy).xy * 2.0 - 1.0;
@@ -193,7 +194,7 @@ export function creerMateriau(
   } else {
     m.roughness = 0.46;
     m.specularIntensity = 0.85;
-    poserGrain(m, grain, visuel ? 0.3 : 0.55);
+    poserGrain(m, grain, visuel ? 0.26 : 0.5);
   }
   if (visuel) {
     m.transparent = true;
@@ -225,8 +226,8 @@ export function textureOmbre(): THREE.CanvasTexture {
     x.fillRect(0, 0, T, T);
   };
   const o = T / 2;
-  tache(o, o, R * 0.9, R * 1.95, 0.34, 2.6); //                 pénombre large
-  tache(o, o, R * 0.97, R * 1.16, 0.5, 2); //                   contact net
+  tache(o, o, R * 0.9, R * 1.95, 0.22, 2.4); //                 pénombre large
+  tache(o, o, R * 0.97, R * 1.16, 0.4, 2); //                   contact net
   tache(o - R * 0.55, o - R * 0.1, R * 0.5, R * 2.4, 0.16, 2); // portée, opposée à la boîte
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;

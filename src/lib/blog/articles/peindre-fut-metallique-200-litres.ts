@@ -7,9 +7,10 @@ const article: Article = {
   description:
     "Dégraisser, décaper, appliquer un primaire antirouille puis la finition : la méthode pour repeindre un fût de 200 litres, ce qu'elle donne et ce qu'elle ne donne pas.",
   extrait:
-    "Sécurité, matériel, sept étapes du dégraissage à la finition, et ce que cette méthode ne rattrapera jamais : l'épaisseur du film, les cerclages et la tenue dans le temps. Un guide franc, écrit par un atelier qui fait l'autre choix.",
+    "Sécurité, matériel, sept étapes du dégraissage à la finition, et ce que cette méthode ne rattrapera jamais : l'épaisseur du film, les cerclages et la tenue dans le temps. Un guide franc, écrit par une marque qui fait l'autre choix.",
   rubrique: "Savoir-faire",
   publieLe: "2026-10-15",
+  misAJourLe: "2026-11-30",
   image: {
     src: "/images/thermolaquage/street-yellow.png",
     alt: "Baril thermolaqué jaune brillant au centre d'un salon de loft, posé sur un tapis à motif tigre, avec quelques livres posés dessus",

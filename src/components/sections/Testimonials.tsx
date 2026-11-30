@@ -8,7 +8,7 @@ import { StarSolidIcon } from "@/components/icons/icons";
 /**
  * Avis clients réels, reproduits mot pour mot — un avis réécrit cesse d'en
  * être un. N'ajouter ici que des avis effectivement reçus, dont l'accord de
- * publication a été conservé : un faux avis de consommateur est une pratique
+ * publication a été conservé (preuves à réunir : docs/mission/VERITE.md) : un faux avis de consommateur est une pratique
  * commerciale trompeuse (art. L.121-4 du Code de la consommation).
  *
  * La section ne rend rien quand le tableau est vide.
@@ -113,6 +113,11 @@ export default function Testimonials() {
           <h2 className="mt-4 text-4xl md:text-5xl lg:text-6xl font-bold font-bebas-neue uppercase tracking-tight text-gray-900 leading-[0.9]">
             Ce qu&apos;ils en disent
           </h2>
+          <p className="mt-4 text-sm text-gray-500">
+            Avis reçus avant l&apos;ouverture de la vente locale : ils évoquent des
+            livraisons que nous ne proposons plus aujourd&apos;hui. Chacun parle de
+            son propre usage.
+          </p>
         </Reveal>
 
         <Reveal delay={100}>

@@ -3,7 +3,7 @@ import Image from "next/image";
 const statsData = [
   { value: "200 L", label: "Fût métallique d'origine" },
   { value: "213", label: "Teintes RAL au choix" },
-  { value: "7-10 j", label: "Fabrication à la commande" },
+  { value: "7-10 j", label: "Ouvrés de fabrication, indicatif" },
 ];
 
 export default function ReviewsSection() {

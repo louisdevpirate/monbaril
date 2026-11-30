@@ -27,8 +27,10 @@ export default function Configurateur() {
 
   return (
     <>
+      {/* Scène et barre collantes : l'élément qui reçoit le focus ne doit pas se cacher dessous */}
+      <style>{`html{scroll-padding:5rem 0 7rem}@media(max-width:1023px){html{scroll-padding-top:calc(46svh + 5rem)}}`}</style>
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_30rem] bg-white">
-        <div className="sticky top-16 z-20 lg:z-0 h-[50svh] lg:h-[calc(100svh-4.0625rem)]">
+        <div className="sticky top-16 z-20 lg:z-0 h-[46svh] lg:h-[calc(100svh-4.0625rem)]">
           <Cadre ref={cadre} c={c} className="w-full h-full" />
         </div>
 

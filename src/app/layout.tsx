@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Bebas_Neue } from "next/font/google";
 import ClientProviders from "@/components/layout/ClientProviders";
+import { PALIERS_ENTREPRISE, PRIX_UNITAIRE, formatEuros } from "@/lib/offre/tarif";
 import { SOCIAL_PROFILE_URLS } from "@/lib/social";
 import "./globals.css";
 
@@ -21,10 +22,6 @@ const bebasNeue = Bebas_Neue({
 
 const SITE_URL = "https://www.monbaril.fr";
 
-// Chrome Origin Trial — WebMCP (expire le 17 nov. 2026)
-const WEBMCP_ORIGIN_TRIAL_TOKEN =
-  "AjGCJyKy0h59j8qyUM7WQybivHlWVWLQ5nybFwNr0fvIgbm4gSfSeDJ3+eapP8hPhSs2KAAhpL7fGQGmBZxDVwsAAABPeyJvcmlnaW4iOiJodHRwczovL3d3dy5tb25iYXJpbC5mcjo0NDMiLCJmZWF0dXJlIjoiV2ViTUNQIiwiZXhwaXJ5IjoxNzk0ODczNjAwfQ==";
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   // Le titre dit ce qu'on vend avec les mots que les gens tapent : « baril
@@ -35,7 +32,7 @@ export const metadata: Metadata = {
     template: "%s | MonBaril™",
   },
   description:
-    "Baril déco en fût métallique 200 L, décapé et thermolaqué au four dans la teinte RAL de votre choix. Fabriqué à la commande à Longvic, près de Dijon.",
+    "Baril déco en fût métallique 200 L, thermolaqué au four dans la teinte RAL de votre choix, personnalisable en ligne. Retrait gratuit à Longvic, près de Dijon.",
   keywords: [
     "baril design",
     "baril décoration",
@@ -44,16 +41,15 @@ export const metadata: Metadata = {
     "MonBaril",
     "déco vintage",
     "déco industrielle",
-    "mobilier baril",
-    "baril racing",
+    "baril personnalisé",
+    "baril Dijon",
     "baril sur mesure",
   ],
   authors: [{ name: "MonBaril" }],
   creator: "MonBaril",
   publisher: "MonBaril",
-  alternates: {
-    canonical: "/",
-  },
+  // Pas de canonical ici : toute page qui oublierait le sien hériterait de
+  // l'accueil et se désindexerait. Chaque page déclare sa propre adresse.
   openGraph: {
     type: "website",
     locale: "fr_FR",
@@ -61,7 +57,7 @@ export const metadata: Metadata = {
     siteName: "MonBaril™",
     title: "MonBaril™ — Baril déco : fût métallique 200 L thermolaqué",
     description:
-      "Des fûts métalliques 200 L métamorphosés en pièces de caractère, thermolaqués dans la teinte RAL de votre choix. Fabriqués en France.",
+      "Des fûts métalliques 200 L métamorphosés en pièces de caractère, thermolaqués dans la teinte RAL de votre choix. À Dijon et en Côte-d'Or.",
     images: [
       {
         url: "/images/og-default.jpg",
@@ -139,6 +135,9 @@ const POSTAL_ADDRESS = {
   addressCountry: "FR",
 };
 
+/** Du pack Entreprise au Custom, tel que fixé par la grille officielle. */
+const PRICE_RANGE = `${formatEuros(Math.min(...PALIERS_ENTREPRISE.flatMap((p) => p.unitaire ?? [])))} - ${formatEuros(PRIX_UNITAIRE.custom)}`;
+
 const CONTACT_EMAIL = "contact@monbaril.fr";
 const CONTACT_PHONE = "+33 7 70 59 36 04";
 
@@ -169,7 +168,7 @@ const jsonLd = {
       slogan: "Faites le plein de style",
       foundingDate: "2024",
       description:
-        "MonBaril™ transforme des fûts métalliques industriels en pièces de design uniques, décapées et thermolaquées en France.",
+        "MonBaril™ transforme des fûts métalliques industriels en objets de décoration : un vrai fût d'acier, thermolaqué dans une teinte RAL au choix et personnalisable.",
       /**
        * Champ prévu par schema.org exactement pour ce cas : plusieurs enseignes
        * françaises portent un nom proche et vendent, elles aussi, des fûts 200 L
@@ -178,17 +177,17 @@ const jsonLd = {
        * Trois éléments vérifiables sont posés ici, et un seul de plus qu'ailleurs
        * ne servirait à rien : le SIRET (recoupable auprès de l'INSEE), la commune
        * du siège (identique aux mentions légales et à la page confidentialité),
-       * et le procédé — thermolaquage au four, par opposition à l'impression
-       * d'autocollants sur laquelle travaillent les enseignes voisines. C'est ce
-       * dernier point qui distingue réellement l'entité, pas le nom.
+       * et le procédé : un thermolaquage au four, en teinte RAL. On ne dit pas
+       * où il est réalisé : ce point reste à confirmer (docs/mission/VERITE.md).
        */
       disambiguatingDescription:
-        "MonBaril™ (monbaril.fr) est l'entreprise immatriculée sous le SIRET 95336154000016, dont le siège et l'atelier sont au 330 rue de la Via Agrippa, 21600 Longvic, en Côte-d'Or. À ne pas confondre avec d'autres enseignes françaises au nom proche qui vendent également des fûts 200 L décorés : MonBaril™ décape, traite et thermolaque chaque fût au four dans son propre atelier, dans une teinte RAL au choix — il ne s'agit ni de peinture appliquée à froid, ni d'impression d'autocollants.",
+        "MonBaril™ (monbaril.fr) est l'entreprise immatriculée sous le SIRET 95336154000016, dont le siège et l'atelier sont au 330 rue de la Via Agrippa, 21600 Longvic, en Côte-d'Or. À ne pas confondre avec d'autres enseignes françaises au nom proche qui vendent également des fûts 200 L décorés : chaque fût MonBaril™ est thermolaqué au four, dans une teinte RAL au choix, puis habillé de visuels si le client le demande. La vente est ouverte en Côte-d'Or.",
       knowsAbout: [
         "Thermolaquage",
         "Peinture poudre électrostatique",
         "Upcycling de fûts métalliques 200 L",
-        "Mobilier et décoration de style industriel",
+        "Décoration de style industriel",
+        "Barils personnalisés",
         "Nuancier RAL",
       ],
       address: POSTAL_ADDRESS,
@@ -210,7 +209,7 @@ const jsonLd = {
       address: POSTAL_ADDRESS,
       image: `${SITE_URL}/images/og-default.jpg`,
       description:
-        "Atelier de décapage et de thermolaquage de fûts 200 L à Longvic (21), en périphérie de Dijon. Fabrication à la commande, retrait sur rendez-vous.",
+        "Barils décoratifs en fût d'acier 200 L, fabriqués à la commande. Retrait gratuit sur rendez-vous à Longvic (21), en périphérie de Dijon.",
       email: CONTACT_EMAIL,
       telephone: CONTACT_PHONE,
       // Aucune adresse postale, une zone de service à la place : c'est ainsi que
@@ -220,15 +219,15 @@ const jsonLd = {
       // Longvic est la commune du siège comme de l'atelier : une seule
       // adresse à faire converger, ce qui est la situation la plus lisible pour
       // un moteur. Dijon reste déclarée en zone servie parce que c'est le repère
-      // que les gens cherchent ; la France couvre l'expédition.
+      // que les gens cherchent. Pas de livraison nationale : le pays n'y est pas.
       areaServed: [
         { "@type": "City", name: "Longvic", postalCode: "21600", addressCountry: "FR" },
         { "@type": "City", name: "Dijon", postalCode: "21000", addressCountry: "FR" },
-        { "@type": "Country", name: "France" },
+        { "@type": "AdministrativeArea", name: "Côte-d'Or" },
       ],
       currenciesAccepted: "EUR",
       paymentAccepted: "Carte bancaire",
-      priceRange: "400 € - 500 €",
+      priceRange: PRICE_RANGE,
       sameAs: SOCIAL_PROFILE_URLS,
     },
   ],
@@ -238,7 +237,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fr" className={`${spaceGrotesk.variable} ${bebasNeue.variable}`}>
       <head>
-        <meta httpEquiv="origin-trial" content={WEBMCP_ORIGIN_TRIAL_TOKEN} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

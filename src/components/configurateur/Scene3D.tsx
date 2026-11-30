@@ -546,7 +546,7 @@ function Plateau({
         if (contour) contour.visible = false;
         for (const m of Object.values(materiaux)) m.color.copy(teinte.current.cible);
         const L = 520;
-        const H = 660;
+        const H = 800;
         const feuille = document.createElement("canvas");
         feuille.width = L * vues.length;
         feuille.height = H;
@@ -557,7 +557,8 @@ function Plateau({
         const aspect = size.width / size.height;
         const voulu = L / H;
         vues.forEach((v, i) => {
-          const c = cadrage(v);
+          // Vignette serrée : pas de barre de vues à contourner
+          const c = { ...cadrage(v), cible: 0.44, largeur: 0.66, hauteur: 1.02 };
           const d = distanceCadrage(c, FOV, Math.min(aspect, voulu));
           const s = Math.sin(c.polaire);
           cam.position.set(Math.sin(c.azimut) * s * d, c.cible + Math.cos(c.polaire) * d, Math.cos(c.azimut) * s * d);
@@ -571,6 +572,18 @@ function Plateau({
           const sw = Math.min(W0, H0 * voulu);
           const sh = Math.min(H0, W0 / voulu);
           x.drawImage(gl.domElement, (W0 - sw) / 2, (H0 - sh) / 2, sw, sh, i * L, 0, L, H);
+          // L'ombre se fond dans le papier : pas de coupe nette au bord
+          const fondre = (x0: number, y0: number, x1: number, y1: number, dx: number, dy: number, w: number, h: number) => {
+            const g = x.createLinearGradient(x0, y0, x1, y1);
+            g.addColorStop(0, FOND);
+            g.addColorStop(1, `${FOND}00`);
+            x.fillStyle = g;
+            x.fillRect(dx, dy, w, h);
+          };
+          const o = i * L;
+          fondre(o, 0, o + 64, 0, o, 0, 64, H);
+          fondre(o + L, 0, o + L - 64, 0, o + L - 64, 0, 64, H);
+          fondre(0, H, 0, H - 70, o, H - 70, L, 70);
         });
         cam.position.copy(avant.p);
         cam.quaternion.copy(avant.q);

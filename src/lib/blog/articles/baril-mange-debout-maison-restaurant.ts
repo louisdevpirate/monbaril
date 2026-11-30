@@ -5,11 +5,12 @@ const article: Article = {
   titre: "Le baril en mange-debout : hauteur, places et usages, à la maison comme en restaurant",
   titreSeo: "Baril mange-debout : hauteur, places et usages",
   description:
-    "À 91 cm, un fût thermolaqué sert de mange-debout compact : hauteur réelle, nombre de personnes, usages à la maison, au bar ou au restaurant, teinte et logo.",
+    "À 91 cm, un fût thermolaqué est plus bas qu'un mange-debout : hauteur réelle, nombre de personnes, usages à la maison, au bar ou au restaurant, teinte et logo.",
   extrait:
     "Un fût de 200 litres mesure 91 cm de haut et 59 cm de diamètre : la hauteur d'un plan de travail, l'empreinte d'un guéridon. Ce que cela donne en mange-debout, à la maison, dans un bar ou dans une salle de restaurant.",
   rubrique: "Usages",
   publieLe: "2026-10-15",
+  misAJourLe: "2026-11-30",
   image: {
     src: "/images/thermolaquage/black-loft.png",
     alt: "Baril thermolaqué noir mat dans un grand loft industriel en briques, avec une lampe et un livre posés sur le dessus",
@@ -24,8 +25,8 @@ const article: Article = {
   ],
   enBref: [
     "Le baril mesure **910 mm de haut pour 590 mm de diamètre** : la hauteur d'un plan de travail de cuisine (85 à 90 cm), un peu en dessous d'un mange-debout de restauration (105 à 120 cm).",
-    "Son dessus plat, bordé d'un petit rebord, reçoit directement un verre, un plat à partager, une lampe : c'est un point d'appui pour **deux personnes debout**, pas une table de repas.",
-    "En bar ou en restaurant, on les aligne : teinte RAL de la charte, surface lisse, empreinte au sol réduite. La [version pour professionnels](/pro) ajoute le logo, avec devis sous 48 h.",
+    "Son dessus plat, bordé d'un petit rebord, fait 59 cm de large, l'échelle d'un guéridon pour **deux personnes debout**. MonBaril le vend comme **objet de décoration** : ni charge ni usage de mobilier n'ont été validés.",
+    "En bar ou en restaurant, on en voit souvent alignés, dans une teinte RAL reprise de la charte. La [version pour professionnels](/pro) ajoute les visuels de l'établissement.",
   ],
   corps: [
     {
@@ -53,19 +54,19 @@ const article: Article = {
     {
       type: "p",
       texte:
-        "À 91 cm, le baril se situe au niveau d'un plan de travail de cuisine : on s'y accoude debout, on y pose un verre ou un plat à partager. C'est un **mange-debout compact et bas**, plus à l'aise à la maison et dans les salles où l'on ne veut pas d'un meuble qui domine la pièce que dans un bar à assises hautes. Il ne remplace pas une table de repas, qui se tient autour de 75 cm.",
+        "À 91 cm, le baril se situe au niveau d'un plan de travail de cuisine : c'est l'échelle d'un **mange-debout compact et bas**, plus à l'aise à la maison et dans les salles où l'on ne veut pas d'un meuble qui domine la pièce que dans un bar à assises hautes. Il ne remplace pas une table de repas, qui se tient autour de 75 cm.",
     },
     { type: "h2", texte: "Ce que le dessus offre" },
     {
       type: "p",
       texte:
-        "Le dessus d'un fût est plat, légèrement en retrait d'un petit rebord périphérique. Avec 59 cm de diamètre, c'est la surface d'un guéridon : assez pour deux verres, une assiette à partager, une lampe, quelques livres — comme le montrent les photos de notre catalogue.",
+        "Le dessus d'un fût est plat, légèrement en retrait d'un petit rebord périphérique. Avec 59 cm de diamètre, c'est la surface d'un guéridon : de quoi tenir deux verres et quelques livres, à titre d'ordre de grandeur. Nous n'avons pas mesuré de charge admissible.",
     },
     {
       type: "encadre",
       titre: "On s'accoude, on ne s'assoit pas",
       texte:
-        "Un fût est conçu pour être empilé plein, pas pour recevoir une charge ponctuelle sur son dessus en tôle fine. Un baril se pose, s'accoude et reçoit des objets ; il n'est pas fait pour qu'on s'y assoie ou qu'on monte dessus.",
+        "Un fût est conçu pour être empilé plein, pas pour recevoir une charge ponctuelle sur son dessus en tôle fine. Un baril décoratif n'est pas fait pour qu'on s'y appuie de tout son poids, qu'on s'y assoie ou qu'on monte dessus.",
     },
     { type: "h2", texte: "Combien de personnes autour d'un baril ?" },
     {
@@ -93,7 +94,7 @@ const article: Article = {
     {
       type: "liste",
       items: [
-        "**Une surface lisse et fermée.** Une surface thermolaquée est non poreuse et se nettoie d'un chiffon humide. Évitez simplement les produits abrasifs et l'acétone, qui ternissent la finition.",
+        "**Une surface lisse et fermée.** Une surface thermolaquée s'entretient au chiffon doux légèrement humide. Évitez simplement les produits abrasifs et l'acétone, qui ternissent la finition.",
         "**Une empreinte au sol réduite.** 59 cm de diamètre, c'est moins qu'une table standard : on gagne en circulation, ce qui compte dans une petite salle.",
         "**Une teinte à la charte.** C'est l'argument le plus sous-estimé : un baril se fabrique dans le RAL de votre identité visuelle, parmi les 213 teintes du nuancier.",
       ],
@@ -107,19 +108,19 @@ const article: Article = {
     {
       type: "p",
       texte:
-        "Un fût thermolaqué dans la couleur de la marque, avec le logo à hauteur de regard : c'est le principe de notre offre pour les professionnels. La teinte RAL de votre charte, le marquage du logo, un devis sous 48 h et un tarif dégressif dès cinq unités sont détaillés sur la page [barils personnalisés pour professionnels](/pro) ; notre guide [baril personnalisé pour entreprise](/blog/baril-personnalise-professionnels) explique comment se déroule un projet, du choix de la teinte à la livraison.",
+        "Un fût thermolaqué dans la couleur de la marque, avec le logo à hauteur de regard : c'est le principe de notre offre pour les professionnels. La teinte RAL de votre charte, la pose des visuels et un tarif dégressif dès cinq unités sont détaillés sur la page [barils personnalisés pour professionnels](/pro) ; notre guide [baril personnalisé pour entreprise](/blog/baril-personnalise-professionnels) explique comment se déroule un projet, du choix de la teinte au retrait.",
     },
     { type: "h2", texte: "Le poser et le déplacer" },
     {
       type: "p",
       texte:
-        "Un fût vide pèse environ 20 kg : stable, mais pas indéplaçable, et il se déplace à une personne. Posé sur un sol parfaitement plan, il ne bouge pas ; sur un parquet, pensez à des patins en feutre sous le rebord inférieur, fin et métallique, qui marque un bois tendre quand on fait glisser le fût. Les dimensions exactes et les ordres de grandeur du marché sont dans notre fiche sur [le fût de 200 litres](/blog/fut-metallique-200-litres-dimensions-poids).",
+        "Un fût vide pèse environ 20 kg : à installer sur un sol plan, hors des passages, et à vérifier avant tout usage en public. Sur un parquet, pensez à des patins en feutre sous le rebord inférieur, fin et métallique, qui marque un bois tendre quand on fait glisser le fût. Les dimensions exactes et les ordres de grandeur du marché sont dans notre fiche sur [le fût de 200 litres](/blog/fut-metallique-200-litres-dimensions-poids).",
     },
     {
       type: "encadre",
       titre: "Le baril, en chiffres",
       texte:
-        "910 mm de haut, 590 mm de diamètre, tôle d'acier de 1 mm, environ 20 kg. Fabriqué à la commande dans notre atelier de Longvic, dans la teinte RAL de votre choix.",
+        "910 mm de haut, 590 mm de diamètre, tôle d'acier de 1 mm, environ 20 kg. Fabriqué à la commande, dans la teinte RAL de votre choix, 329 €, à retirer à Longvic.",
       lien: { libelle: "Voir le Baril Monochrome →", href: "/products/baril-monochrome" },
     },
   ],
@@ -127,7 +128,7 @@ const article: Article = {
     {
       question: "Un baril peut-il servir de mange-debout ?",
       reponse:
-        "Oui, comme mange-debout compact : à 910 mm, il se situe au niveau d'un plan de travail de cuisine (85 à 90 cm), un peu en dessous d'un mange-debout de restauration (105 à 120 cm). On s'y accoude debout ; il n'est pas fait pour qu'on s'y assoie.",
+        "À 910 mm, il se situe au niveau d'un plan de travail de cuisine (85 à 90 cm), un peu en dessous d'un mange-debout de restauration (105 à 120 cm). MonBaril le vend comme objet de décoration : cet emploi relève de votre appréciation, nous n'avons pas validé de charge.",
     },
     {
       question: "Combien de personnes autour d'un baril ?",
@@ -142,7 +143,7 @@ const article: Article = {
     {
       question: "Peut-on personnaliser les barils avec un logo ?",
       reponse:
-        "Oui, pour les professionnels : teinte RAL de la charte et marquage du logo, avec un devis sous 48 h et un tarif dégressif dès cinq unités. Tout est détaillé sur la page des offres professionnelles.",
+        "Oui, pour les professionnels : teinte RAL de la charte et pose des visuels, avec un tarif dégressif dès cinq unités. À l'unité, l'offre Custom se compose en ligne. Tout est détaillé sur la page des offres professionnelles.",
     },
     {
       question: "Le baril se nettoie-t-il facilement ?",

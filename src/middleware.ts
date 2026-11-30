@@ -27,9 +27,9 @@ export function middleware(request: NextRequest) {
     // silencieusement bloquée par la CSP.
     `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.google-analytics.com${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "img-src 'self' data: https:",
+    "img-src 'self' data: blob: https:",
     "font-src 'self' https://fonts.gstatic.com",
-    "connect-src 'self' https:",
+    "connect-src 'self' blob: data: https:",
     "frame-src https://js.stripe.com",
     "object-src 'none'",
     "base-uri 'self'",

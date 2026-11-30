@@ -306,18 +306,18 @@ export default function Cadre({
       )}
 
       {/* Cartel : ce qu'on regarde, comme au pied d'une œuvre */}
-      <div className="pointer-events-none absolute left-4 top-4 lg:left-10 lg:top-8">
+      <div className="pointer-events-none absolute left-4 top-4 @3xl:left-10 @3xl:top-8">
         <p className="text-[11px] tracking-[0.18em] uppercase text-gray-600 font-medium">
           {c.ral.code} · {FINITION_INFO[c.etat.finition].label}
         </p>
-        <p className="font-bebas-neue uppercase text-2xl lg:text-5xl leading-none text-gray-900 mt-1">
+        <p className="font-bebas-neue uppercase text-2xl @3xl:text-5xl leading-[0.95] text-gray-900 mt-1 max-w-[6.5rem] @3xl:max-w-none">
           {c.ral.name}
         </p>
       </div>
 
       {etape === "prete" && (
         <>
-          <div className="absolute right-3 top-3 lg:right-8 lg:top-8 flex flex-col gap-2">
+          <div className="absolute right-3 top-3 @3xl:right-8 @3xl:top-8 flex flex-col gap-2">
             <button type="button" className={outil} aria-label="Agrandir" onClick={() => scene.current?.zoomer(0.82)}>
               <Trait d="M12 6v12M6 12h12" />
             </button>
@@ -332,7 +332,7 @@ export default function Cadre({
           <div className="absolute inset-x-0 bottom-2 lg:bottom-6 flex flex-col items-center gap-2">
             <p
               aria-hidden
-              className={`pointer-events-none text-xs text-gray-600 transition-opacity duration-300 ${
+              className={`pointer-events-none hidden @xl:block text-xs text-gray-600 transition-opacity duration-300 ${
                 manipule && !c.zoneActive ? "opacity-0" : ""
               }`}
             >

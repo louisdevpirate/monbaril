@@ -2,12 +2,11 @@
 
 import { useFavorites } from "@/hooks/useFavorites";
 import { useUser } from "@/context/UserContext";
-import { useCart } from "@/hooks/useCart";
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase/supabaseClient";
-import { toast } from "sonner";
+import { prixAffiche } from "@/lib/catalog/prix";
 import Footer from "@/components/sections/Footer";
 import Reveal from "@/components/ui/Reveal";
 import { useWebMCPTool } from "@/hooks/useWebMCPTool";
@@ -27,7 +26,6 @@ interface Product {
 export default function FavoritesPage() {
   const { user } = useUser();
   const { favorites, loading, toggleFavorite } = useFavorites();
-  const { addToCart } = useCart();
   const [products, setProducts] = useState<Product[]>([]);
   const [productsLoading, setProductsLoading] = useState(true);
 
@@ -44,7 +42,7 @@ export default function FavoritesPage() {
           return;
         }
 
-        setProducts(data || []);
+        setProducts((data || []).map((p) => ({ ...p, price: prixAffiche(p) })));
       } catch (error) {
         console.error('Erreur lors du chargement des produits:', error);
       } finally {
@@ -105,16 +103,6 @@ export default function FavoritesPage() {
         }))
       ),
   });
-
-  const handleAddToCart = (product: Product) => {
-    addToCart({
-      id: product.id,
-      name: product.title,
-      price: product.price / 100,
-      image: product.image,
-    });
-    toast.success("Ajouté au panier !");
-  };
 
   // ── Non connecté ──────────────────────────────────────────────────────
   if (!user) {
@@ -241,16 +229,16 @@ export default function FavoritesPage() {
                         </h3>
                       </Link>
                       <span className="font-bold text-gray-900 font-bebas-neue text-lg tracking-wide shrink-0">
-                        {(product.price / 100).toFixed(2)} €
+                        {(product.price / 100).toLocaleString("fr-FR")}&nbsp;€
                       </span>
                     </div>
 
-                    <button
-                      onClick={() => handleAddToCart(product)}
-                      className="mt-auto w-full bg-orange-500 text-white py-3 px-4 rounded-lg font-semibold text-sm font-space-grotesk hover:bg-orange-600 transition-colors"
+                    <Link
+                      href="/configurateur"
+                      className="mt-auto w-full bg-orange-500 text-white text-center py-3 px-4 rounded-lg font-semibold text-sm font-space-grotesk hover:bg-orange-600 transition-colors"
                     >
-                      + Ajouter au panier
-                    </button>
+                      Composer ce baril
+                    </Link>
                   </div>
                 </div>
               </Reveal>
