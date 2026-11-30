@@ -5,7 +5,7 @@ import { REMISE } from "@/lib/offre/territoire";
 import { q, transaction, un, type Tx } from "./db";
 import { ErreurMetier } from "./http";
 import { numeroTicket, type Commande } from "./commandes";
-import { emailGestion, mettreEnFile } from "./emails";
+import { bonjour, emailGestion, mettreEnFile } from "./emails";
 import { baseUrl, lienSuivi, lienTicket } from "./jetons";
 import { ETAT_LABEL, modifiable } from "./etats";
 import { CATEGORIES, type Categorie } from "./categories";
@@ -166,6 +166,9 @@ async function escalader(tx: Tx, t: Ticket, c: Commande | null, message: string)
   });
 }
 
+/** Aucun lien signé à l'écran : il ne part que vers l'adresse de la commande. */
+const sansLien = (t: string) => t.replace(/https?:\/\/\S+/g, "(lien envoyé par e-mail)");
+
 export async function ouvrirTicket(brut: unknown) {
   const a = schema.safeParse(brut);
   if (!a.success) throw new ErreurMetier(422, a.error.issues[0].message);
@@ -176,7 +179,7 @@ export async function ouvrirTicket(brut: unknown) {
       const ex = (await tx.query<Ticket>(`select * from commerce.tickets where cle_idempotence=$1`, [d.cleIdempotence])).rows[0];
       if (ex) {
         const m = (await tx.query<MessageTicket>(`select * from commerce.messages where ticket_id=$1 and auteur='systeme' order by id limit 1`, [ex.id])).rows[0];
-        return { numero: ex.numero, reponse: m?.contenu ?? "", etat: ex.etat, url: lienTicket(ex.id) };
+        return { numero: ex.numero, reponse: sansLien(m?.contenu ?? ""), etat: ex.etat, url: null };
       }
     }
     const c = await trouverCommande(tx, d.commande, d.email);
@@ -202,14 +205,14 @@ export async function ouvrirTicket(brut: unknown) {
       titre: r.etat === "escalade" ? "Votre demande est prise en charge" : "Voici notre réponse",
       // Les liens signés d'une commande ne partent que vers son adresse : elle
       // a été vérifiée plus haut (numéro ET e-mail).
-      paragraphes: [`Bonjour ${d.nom.split(/\s+/)[0]},`, r.reponse],
+      paragraphes: [bonjour(d.nom), r.reponse],
       lien: { libelle: "Répondre ou clore la demande", url: lienTicket(t.id) },
       commandeId: c?.id,
     });
     if (r.etat === "escalade") await escalader(tx, t, c, d.message);
     // La réponse à l'écran n'expose jamais un lien signé : quiconque connaît un
     // numéro et un e-mail pourrait sinon prendre la main sur la commande.
-    return { numero: t.numero, reponse: r.reponse.replace(/https?:\/\/\S+/g, "(lien envoyé par e-mail)"), etat: r.etat, url: null };
+    return { numero: t.numero, reponse: sansLien(r.reponse), etat: r.etat, url: null };
   });
 }
 
@@ -251,7 +254,7 @@ export async function repondreTicket(id: string, auteur: "client" | "equipe", co
         destinataire: maj.email,
         sujet: `${maj.numero} — notre réponse`,
         titre: "Notre réponse",
-        paragraphes: [`Bonjour ${maj.nom.split(/\s+/)[0]},`, ...texte.split(/\n{2,}/)],
+        paragraphes: [bonjour(maj.nom), ...texte.split(/\n{2,}/)],
         lien: { libelle: "Voir l'échange", url: lienTicket(id) },
         commandeId: maj.commande_id ?? undefined,
       });

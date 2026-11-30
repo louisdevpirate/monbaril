@@ -8,10 +8,15 @@ export const runtime = "nodejs";
 export const maxDuration = 30;
 
 export async function POST(req: Request) {
+  const secret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!secret) {
+    console.error("[webhook] STRIPE_WEBHOOK_SECRET manquant");
+    return NextResponse.json({ erreur: "Webhook non configuré" }, { status: 503 });
+  }
   const corps = await req.text();
   let e: Stripe.Event;
   try {
-    e = stripe().webhooks.constructEvent(corps, req.headers.get("stripe-signature") ?? "", process.env.STRIPE_WEBHOOK_SECRET ?? "");
+    e = stripe().webhooks.constructEvent(corps, req.headers.get("stripe-signature") ?? "", secret);
   } catch {
     return NextResponse.json({ erreur: "Signature invalide" }, { status: 400 });
   }

@@ -41,7 +41,7 @@ const lire = (req) => new Promise((r) => { let b = ""; req.on("data", (x) => (b 
 /** Stripe simulé : sessions, remboursements, idempotence. */
 export function demarrerStripe() {
   const sessions = new Map(), idem = new Map(), remboursements = [];
-  let panne = 0;
+  let panne = 0, perte = 0;
   const s = createServer(async (req, res) => {
     const corps = new URLSearchParams(await lire(req));
     const env = (code, o) => { res.writeHead(code, { "Content-Type": "application/json" }); res.end(JSON.stringify(o)); };
@@ -55,19 +55,28 @@ export function demarrerStripe() {
     if (u.pathname === "/_test/sessions") return env(200, { n: sessions.size, remboursements });
     if (panne > 0) { panne--; return env(500, { error: { type: "api_error", message: "panne simulée" } }); }
     const cle = req.headers["idempotency-key"];
-    if (cle && idem.has(cle)) return env(200, idem.get(cle));
+    if (cle && idem.has(cle)) {
+      // Comme le vrai Stripe : même clé, autres paramètres = erreur.
+      const x = idem.get(cle);
+      return x.corps === corps.toString() ? env(200, x.o) : env(400, { error: { type: "idempotency_error", message: "Keys for idempotent requests can only be used with the same parameters" } });
+    }
     if (req.method === "POST" && u.pathname === "/v1/checkout/sessions") {
       let total = 0;
       for (let i = 0; corps.has(`line_items[${i}][quantity]`); i++) total += Number(corps.get(`line_items[${i}][quantity]`)) * Number(corps.get(`line_items[${i}][price_data][unit_amount]`));
       const id = `cs_test_${randomBytes(16).toString("hex")}`;
-      const o = { id, object: "checkout.session", status: "open", payment_status: "unpaid", url: `http://127.0.0.1:${PORTS.stripe}/pay/${id}`, amount_total: total, currency: "eur", payment_intent: null, customer_email: corps.get("customer_email"), metadata: { commande_id: corps.get("metadata[commande_id]"), numero: corps.get("metadata[numero]") }, success_url: corps.get("success_url") };
+      const o = { id, object: "checkout.session", livemode: false, status: "open", payment_status: "unpaid", url: `http://127.0.0.1:${PORTS.stripe}/pay/${id}`, amount_total: total, currency: "eur", payment_intent: null, customer_email: corps.get("customer_email"), metadata: { commande_id: corps.get("metadata[commande_id]"), numero: corps.get("metadata[numero]") }, success_url: corps.get("success_url") };
       sessions.set(id, o);
-      if (cle) idem.set(cle, o);
+      if (cle) idem.set(cle, { o, corps: corps.toString() });
+      // Session créée chez Stripe, réponse perdue en route.
+      if (perte) { perte = 0; req.socket.destroy(); return; }
       return env(200, o);
     }
+    const x = /^\/v1\/checkout\/sessions\/(.+)\/expire$/.exec(u.pathname);
+    if (x && sessions.has(x[1])) { sessions.get(x[1]).status = "expired"; return env(200, sessions.get(x[1])); }
+    if (u.pathname === "/_test/perte") { perte = 1; return env(200, {}); }
     const m = /^\/v1\/checkout\/sessions\/(.+)$/.exec(u.pathname);
     if (m) return sessions.has(m[1]) ? env(200, sessions.get(m[1])) : env(404, { error: { message: "absente" } });
-    if (u.pathname === "/v1/refunds") { const r = { id: `re_${remboursements.length}`, payment_intent: corps.get("payment_intent"), amount: Number(corps.get("amount")) }; remboursements.push(r); if (cle) idem.set(cle, r); return env(200, r); }
+    if (u.pathname === "/v1/refunds") { const r = { id: `re_${remboursements.length}`, payment_intent: corps.get("payment_intent"), amount: Number(corps.get("amount")) }; remboursements.push(r); if (cle) idem.set(cle, { o: r, corps: corps.toString() }); return env(200, r); }
     const p = /^\/pay\/(.+)$/.exec(u.pathname);
     if (p) { res.writeHead(200, { "Content-Type": "text/html" }); return res.end(`<h1>Stripe simulé</h1><p>${sessions.get(p[1])?.amount_total}</p>`); }
     env(404, { error: { message: u.pathname } });

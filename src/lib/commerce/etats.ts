@@ -49,20 +49,20 @@ const T: Partial<Record<Etat, Partial<Record<Etat, Acteur[]>>>> = {
   informations_manquantes: {
     attente_validation_graphique: ["gestion", "atelier", "systeme"],
     prete_fabrication: ["gestion"],
-    incident: ["gestion", "stripe"],
+    incident: ["gestion", "stripe", "systeme"],
     annulee: ["gestion", "stripe"],
   },
   attente_validation_graphique: {
     prete_fabrication: ["client", "gestion"],
     informations_manquantes: ["client", "gestion", "atelier"],
-    incident: ["gestion", "stripe", "atelier"],
+    incident: ["gestion", "stripe", "atelier", "systeme"],
     annulee: ["gestion", "stripe"],
   },
   prete_fabrication: {
     en_fabrication: ["atelier", "gestion"],
     attente_validation_graphique: ["atelier", "gestion", "systeme"],
     informations_manquantes: ["atelier", "gestion"],
-    incident: ["atelier", "gestion", "stripe"],
+    incident: ["atelier", "gestion", "stripe", "systeme"],
     annulee: ["gestion", "stripe"],
   },
   en_fabrication: {
@@ -101,6 +101,12 @@ export const transitionsPour = (de: Etat, acteur: Acteur): Etat[] =>
   (Object.entries(T[de] ?? {}) as [Etat, Acteur[]][])
     .filter(([, a]) => a.includes(acteur))
     .map(([e]) => e);
+
+/** États où l'argent doit être encaissé. `incident` et `annulee` n'en disent rien. */
+export const ETATS_PAYES: Etat[] = [
+  "payee", "informations_manquantes", "attente_validation_graphique", "prete_fabrication",
+  "en_fabrication", "controle_qualite", "prete_remise", "remise", "cloturee",
+];
 
 /** Tant que la fabrication n'a pas démarré, le client peut encore changer d'avis. */
 export const AVANT_FABRICATION: Etat[] = [

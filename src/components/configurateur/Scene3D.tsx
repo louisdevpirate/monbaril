@@ -583,7 +583,7 @@ function Plateau({
           const o = i * L;
           fondre(o, 0, o + 64, 0, o, 0, 64, H);
           fondre(o + L, 0, o + L - 64, 0, o + L - 64, 0, 64, H);
-          fondre(0, H, 0, H - 70, o, H - 70, L, 70);
+          fondre(0, H, 0, H - 24, o, H - 24, L, 24);
         });
         cam.position.copy(avant.p);
         cam.quaternion.copy(avant.q);

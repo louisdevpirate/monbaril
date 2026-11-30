@@ -47,7 +47,7 @@ const item = (i: Omit<CartItem, "quantity">, quantity: number): AnalyticsItem =>
 
 const valide = (x: unknown): x is CartItem => {
   const i = x as CartItem;
-  return !!i && typeof i.id === "string" && typeof i.configurationId === "string" && i.offre in PRIX_UNITAIRE && Number.isInteger(i.quantity) && i.quantity > 0;
+  return !!i && typeof i.id === "string" && typeof i.configurationId === "string" && Object.hasOwn(PRIX_UNITAIRE, i.offre) && Number.isInteger(i.quantity) && i.quantity > 0;
 };
 
 const MESSAGE_MAX = `Jusqu'à ${QUANTITE_MAX_BOUTIQUE} barils par commande. Au-delà, le tarif Entreprise est dégressif.`;

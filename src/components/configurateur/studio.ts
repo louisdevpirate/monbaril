@@ -59,7 +59,7 @@ export function creerEnvironnement(gl: THREE.WebGLRenderer): THREE.WebGLRenderTa
 // ─── Diffus : une sonde qui suit la caméra ──────────────────────────────────
 
 /** Éclairement voulu : socle + direction (repère caméra, 1 = teinte exacte). */
-const DIFFUS = { socle: 0.4, face: 0.065, droite: -0.075, haut: 0.1 };
+const DIFFUS = { socle: 0.425, face: 0.07, droite: -0.065, haut: 0.1 };
 const Y0 = Math.PI / 0.886227;
 const Y1 = Math.PI / (2 * 0.511664);
 
@@ -185,7 +185,7 @@ export function creerMateriau(
   const m = new THREE.MeshPhysicalMaterial({ metalness: 0, ior: 1.5 });
   if (finition === "brillant") {
     m.roughness = 0.28;
-    m.specularIntensity = 0.6;
+    m.specularIntensity = 0.3;
     m.clearcoat = 1;
     m.clearcoatRoughness = 0.05;
   } else if (finition === "mat") {

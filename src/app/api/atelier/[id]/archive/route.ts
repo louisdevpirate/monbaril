@@ -1,7 +1,7 @@
 import { transaction } from "@/lib/commerce/db";
 import { ErreurMetier, UUID, route } from "@/lib/commerce/http";
 import { empreinteDossier, lireCommande, lireLignes } from "@/lib/commerce/commandes";
-import { lireFichier } from "@/lib/commerce/fichiers";
+import { enFlux, lireFichier } from "@/lib/commerce/fichiers";
 import { jetonValide } from "@/lib/commerce/jetons";
 import { dossierPdf } from "@/lib/commerce/pdf";
 import { zip } from "@/lib/commerce/zip";
@@ -25,7 +25,7 @@ export const GET = route(async (req: Request, { params }: { params: Promise<{ id
       if (f) contenu.push({ nom: `article-${i + 1}/visuel-${v.zone}.${f.mime.split("/")[1]}`, contenu: f.contenu });
     }
   }
-  return new Response(new Uint8Array(zip(contenu)), {
+  return new Response(enFlux(zip(contenu)), {
     headers: { "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="${c.numero}-${version}.zip"` },
   });
 });

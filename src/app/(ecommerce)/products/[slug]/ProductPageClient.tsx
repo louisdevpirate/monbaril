@@ -16,7 +16,7 @@ import Link from "next/link";
 import { useWebMCPTool } from "@/hooks/useWebMCPTool";
 import AnimatedPrice from "@/components/ui/AnimatedPrice";
 import Reveal from "@/components/ui/Reveal";
-import Cadre, { type PoigneeCadre } from "@/components/configurateur/Cadre";
+import Cadre, { type Capture, type PoigneeCadre } from "@/components/configurateur/Cadre";
 import EtapeCouleur from "@/components/configurateur/EtapeCouleur";
 import EtapeFinition from "@/components/configurateur/EtapeFinition";
 import EtapeQuantite from "@/components/configurateur/EtapeQuantite";
@@ -365,7 +365,7 @@ export default function ProductPageClient({
                     try {
                       await navigator.clipboard.writeText(window.location.href);
                       toast.success("Lien copié dans le presse-papiers !");
-                    } catch (clipboardError) {
+                    } catch {
                       toast.error("Impossible de partager ou copier le lien");
                     }
                   } finally {
@@ -447,7 +447,7 @@ function AchatMonochrome({
   cadre: React.RefObject<PoigneeCadre | null>;
 }) {
   const [recap, setRecap] = useState(false);
-  const [apercu, setApercu] = useState<string | null>(null);
+  const [apercu, setApercu] = useState<Capture | null>(null);
   const ajouter = useAjoutPanier(c);
 
   useWebMCPTool<{ ral: string }>({
@@ -504,7 +504,7 @@ function AchatMonochrome({
       "Enregistre la configuration courante (teinte, finition, quantité) et l'ajoute au panier. Le paiement se fait ensuite depuis le panier.",
     inputSchema: { type: "object", properties: {} },
     execute: async () => {
-      const cree = await ajouter(cadre.current?.capturer() ?? null);
+      const cree = await ajouter(cadre.current?.capturer().image ?? null);
       return `Ajouté au panier : ${c.etat.quantite} × Baril Monochrome (${cree.libelle}).`;
     },
   });

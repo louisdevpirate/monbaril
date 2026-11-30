@@ -708,6 +708,17 @@
   .page-pro section > div > div:first-child {
     margin-bottom: 8px;
   }
+  .page-pro dl,
+  .page-pro li {
+    font-size: 10.5px !important;
+  }
+  .page-pro dt,
+  .page-pro dd:not(.font-bebas-neue) {
+    font-size: 10.5px !important;
+  }
+  .page-pro dd.font-bebas-neue {
+    font-size: 24px !important;
+  }
   .page-pro figure,
   .page-pro li,
   .page-pro table {

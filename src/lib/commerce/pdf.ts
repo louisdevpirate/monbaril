@@ -8,7 +8,7 @@ import { MENTION_TVA, OFFRE_LABEL, PALIERS_ENTREPRISE, PRIX_UNITAIRE, formatEuro
 import { REMISE } from "@/lib/offre/territoire";
 import { lireFichier } from "./fichiers";
 import { un } from "./db";
-import type { Commande, Ligne } from "./commandes";
+import type { Commande, FactureDonnees, Ligne } from "./commandes";
 import type { Devis } from "./devis";
 import { CONTROLES } from "./etats";
 
@@ -56,25 +56,26 @@ async function vignette(contenu: Buffer, max = 700): Promise<{ data: string; w: 
 type LigneDossier = Ligne & { donnees: Configuration; avertissements: { message: string }[] };
 
 /** Dossier de fabrication : se lit seul, sans retranscription (§37). */
-export async function dossierPdf(c: Commande, lignes: LigneDossier[], version: string): Promise<Buffer> {
+export async function dossierPdf(c: Commande, lignes: LigneDossier[], version: string, bat = false): Promise<Buffer> {
+  const TITRE = bat ? "Bon à tirer" : "Dossier de fabrication";
   const d = new jsPDF({ unit: "mm", format: "a4", compress: true });
-  entete(d, "Dossier de fabrication", `${c.numero} - version ${version}`);
+  entete(d, TITRE, `${c.numero} - version ${version}`);
   let y = paires(d, 38, [
     ["Commande", c.numero],
     ["Client", c.nom + (c.entreprise ? ` (${c.entreprise})` : "")],
-    ["Payée le", c.paye_le ? new Date(c.paye_le).toLocaleDateString("fr-FR") : "NON PAYÉE : NE PAS FABRIQUER"],
+    ["Payée le", c.paye_le ? new Date(c.paye_le).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" }) : "NON PAYÉE : NE PAS FABRIQUER"],
     ["Quantité totale", `${lignes.reduce((n, l) => n + l.quantite, 0)} baril(s)`],
     ["Remise", c.mode_remise === "retrait" ? "Retrait à l'atelier, sur rendez-vous" : `Livraison : ${c.adresse}, ${c.code_postal} ${c.commune}`],
-    ["Bon à tirer", c.bat_approuve_le ? `Approuvé le ${new Date(c.bat_approuve_le).toLocaleString("fr-FR")}` : lignes.some((l) => l.avertissements.length) ? "REQUIS, NON APPROUVÉ" : "Non requis (configuration validée à la commande)"],
+    ["Bon à tirer", c.bat_approuve_le ? `Approuvé le ${new Date(c.bat_approuve_le).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}` : lignes.some((l) => l.avertissements.length) ? "REQUIS, NON APPROUVÉ" : "Non requis (configuration validée à la commande)"],
   ]);
   d.setFont("helvetica", "bold").setFontSize(8.5).setTextColor(190, 60, 0);
-  d.text(s("La version en ligne fait foi : vérifiez le numéro de version avant de commencer."), M, y + 3);
+  d.text(s(bat ? "Vérifiez teinte, finition, position et taille avant d'approuver." : "La version en ligne fait foi : vérifiez le numéro de version avant de commencer."), M, y + 3);
   y += 10;
 
   for (const [i, l] of lignes.entries()) {
     if (i > 0 || y > 150) {
       d.addPage();
-      entete(d, "Dossier de fabrication", `${c.numero} - article ${i + 1}/${lignes.length}`);
+      entete(d, TITRE, `${c.numero} - article ${i + 1}/${lignes.length}`);
       y = 38;
     }
     const ral = findRal(l.donnees.ral);
@@ -135,6 +136,10 @@ export async function dossierPdf(c: Commande, lignes: LigneDossier[], version: s
     }
   }
 
+  if (bat) {
+    pied(d, `${c.numero} - version ${version} - rendu indicatif, la référence RAL et les cotes font foi`);
+    return sortie(d);
+  }
   d.addPage();
   entete(d, "Contrôle qualité", c.numero);
   d.setFontSize(10).setFont("helvetica", "normal");
@@ -150,14 +155,17 @@ export async function dossierPdf(c: Commande, lignes: LigneDossier[], version: s
   return sortie(d);
 }
 
-export async function facturePdf(c: Commande, lignes: Ligne[]): Promise<Buffer> {
+export async function facturePdf(f: FactureDonnees): Promise<Buffer> {
   const d = new jsPDF({ unit: "mm", format: "a4", compress: true });
-  entete(d, "Facture", c.facture_numero ?? "");
+  const avoir = f.type === "avoir";
+  const date = new Date(f.emiseLe).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
+  entete(d, avoir ? "Avoir" : "Facture", f.numero);
   let y = paires(d, 38, [
-    ["Vendeur", "MonBaril - Louis Dole, entreprise individuelle - SIRET 953 361 540 00016 - 330 rue de la Via Agrippa, 21600 Longvic - contact@monbaril.fr"],
-    ["Client", [c.entreprise, c.nom, [c.adresse, `${c.code_postal} ${c.commune}`].filter(Boolean).join(", "), c.email].filter(Boolean).join(" - ")],
-    ["Commande", c.numero],
-    ["Date", new Date(c.paye_le ?? c.cree_le).toLocaleDateString("fr-FR")],
+    ["Vendeur", "MonBaril - Louis Dole, entreprise individuelle (EI) - SIRET 953 361 540 00016 - 330 rue de la Via Agrippa, 21600 Longvic - contact@monbaril.fr"],
+    ["Client", f.client],
+    ["Commande", f.commande],
+    ...(f.facture ? ([["Facture d'origine", f.facture]] as [string, string][]) : []),
+    ["Date", date],
   ]);
   y += 8;
   d.setFont("helvetica", "bold").setFontSize(9);
@@ -165,20 +173,17 @@ export async function facturePdf(c: Commande, lignes: Ligne[]): Promise<Buffer> 
   d.line(M, y + 2, 210 - M, y + 2);
   y += 8;
   d.setFont("helvetica", "normal");
-  for (const l of lignes) {
-    const t = d.splitTextToSize(s(`Baril ${OFFRE_LABEL[l.offre]} - ${l.libelle}`), 98) as string[];
+  const signe = avoir ? "- " : "";
+  for (const l of f.lignes) {
+    const t = d.splitTextToSize(s(l.designation), 98) as string[];
     d.text(t, M, y).text(String(l.quantite), 130, y, { align: "right" });
-    d.text(s(formatEuros(l.prix_unitaire)), 160, y, { align: "right" }).text(s(formatEuros(l.prix_unitaire * l.quantite)), 210 - M, y, { align: "right" });
+    d.text(s(signe + formatEuros(l.unitaire)), 160, y, { align: "right" }).text(s(signe + formatEuros(l.unitaire * l.quantite)), 210 - M, y, { align: "right" });
     y += 5 * t.length + 3;
   }
-  if (c.frais > 0) {
-    d.text("Livraison locale", M, y).text(s(formatEuros(c.frais)), 210 - M, y, { align: "right" });
-    y += 8;
-  }
   d.line(M, y, 210 - M, y);
-  d.setFont("helvetica", "bold").setFontSize(11).text("Total net", M, y + 8).text(s(formatEuros(c.total)), 210 - M, y + 8, { align: "right" });
-  d.setFont("helvetica", "normal").setFontSize(9).text(s(MENTION_TVA), M, y + 16).text(s(`Payée par carte le ${new Date(c.paye_le!).toLocaleDateString("fr-FR")} via Stripe.`), M, y + 22);
-  if (c.montant_rembourse > 0) d.text(s(`Remboursé : ${formatEuros(c.montant_rembourse)}`), M, y + 28);
+  d.setFont("helvetica", "bold").setFontSize(11).text("Total net", M, y + 8).text(s(signe + formatEuros(f.total)), 210 - M, y + 8, { align: "right" });
+  d.setFont("helvetica", "normal").setFontSize(9).text(s(MENTION_TVA), M, y + 16);
+  d.text(s(avoir ? `Remboursé le ${date} sur le moyen de paiement d'origine, via Stripe.` : `Payée par carte le ${date} via Stripe.`), M, y + 22);
   pied(d, "MonBaril - SIRET 953 361 540 00016 - monbaril.fr");
   return sortie(d);
 }
@@ -188,7 +193,7 @@ export async function propositionPdf(v: Devis): Promise<Buffer> {
   entete(d, "Proposition", v.numero);
   let y = paires(d, 40, [
     ["Pour", `${v.entreprise} - ${v.nom}`],
-    ["Date", new Date(v.cree_le).toLocaleDateString("fr-FR")],
+    ["Date", new Date(v.cree_le).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })],
     ["Projet", `${v.quantite} barils${v.usage_prevu ? ` - ${v.usage_prevu}` : ""}`],
     ["Teinte", v.ral ?? "À définir ensemble"],
     ["Personnalisation", v.logo ? "Logo sur les bandes, selon vos fichiers" : "À votre teinte"],

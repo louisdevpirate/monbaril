@@ -260,7 +260,7 @@ export default function ProPage() {
             <div className="grid lg:grid-cols-12 gap-x-6 gap-y-14 print:grid-cols-2 print:gap-4">
               {DEMOS.map((d) => (
                 <figure key={d.titre} className={`${d.place} print:col-span-1 break-inside-avoid`}>
-                  <div className="relative aspect-[4/3] lg:aspect-auto lg:h-[30rem] print:h-44 overflow-hidden bg-[#e6e8ef]">
+                  <div className="relative aspect-[4/3] lg:aspect-auto lg:h-[30rem] print:aspect-auto print:h-44 overflow-hidden bg-[#e6e8ef]">
                     <Image
                       src={d.image}
                       alt={d.alt}

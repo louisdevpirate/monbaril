@@ -18,6 +18,14 @@ export interface Message {
   liste?: [string, string][];
   repondreA?: string;
   commandeId?: string;
+  /** Part plus tard, et seulement si la commande n'est toujours pas payée. */
+  siImpayeeDans?: number;
+}
+
+/** Prénom sûr pour une salutation : un nom saisi ne doit pas pouvoir glisser un lien. */
+export function bonjour(nom: string): string {
+  const p = nom.trim().split(/\s+/)[0] ?? "";
+  return /^[\p{L}][\p{L}'’-]{0,29}$/u.test(p) ? `Bonjour ${p},` : "Bonjour,";
 }
 
 export const esc = (v: unknown) =>
@@ -64,9 +72,9 @@ const sansSautDeLigne = (s: string) => s.replace(/[\r\n]+/g, " ").slice(0, 180);
 export async function mettreEnFile(tx: Tx, m: Message): Promise<void> {
   const { html, texte } = rendre(m);
   await tx.query(
-    `insert into commerce.emails (cle, destinataire, sujet, html, texte, repondre_a, commande_id)
-     values ($1,$2,$3,$4,$5,$6,$7) on conflict (cle) do nothing`,
-    [m.cle, m.destinataire, sansSautDeLigne(m.sujet), html, texte, m.repondreA ?? CONTACT, m.commandeId ?? null]
+    `insert into commerce.emails (cle, destinataire, sujet, html, texte, repondre_a, commande_id, condition, prochain_essai)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,now()+make_interval(mins => $9)) on conflict (cle) do nothing`,
+    [m.cle, m.destinataire, sansSautDeLigne(m.sujet), html, texte, m.repondreA ?? CONTACT, m.commandeId ?? null, m.siImpayeeDans ? "impayee" : null, m.siImpayeeDans ?? 0]
   );
 }
 
@@ -79,6 +87,8 @@ interface EmailRow {
   texte: string;
   repondre_a: string | null;
   tentatives: number;
+  condition: "impayee" | null;
+  commande_id: string | null;
 }
 
 /**
@@ -93,10 +103,6 @@ function transport(): "resend" | "dossier" | "muet" {
 
 async function expedier(e: EmailRow): Promise<void> {
   const t = transport();
-  if (t === "muet") {
-    console.info(`[e-mail non envoyé hors production] ${e.cle}`);
-    return;
-  }
   if (t === "dossier") {
     const d = process.env.EMAIL_DOSSIER ?? "/tmp/monbaril-emails";
     await mkdir(d, { recursive: true });
@@ -132,15 +138,31 @@ const ESSAIS_MAX = 8;
 /** Vide la boîte d'envoi. Sûr en parallèle : chaque ligne est réservée avant l'envoi. */
 export async function traiterEnvois(max = 20): Promise<{ envoyes: number; echecs: number }> {
   const bilan = { envoyes: 0, echecs: 0 };
+  // Hors production, on ne réserve rien : une préversion branchée sur la vraie
+  // base ne doit pas consommer les e-mails de vrais clients.
+  if (transport() === "muet") return bilan;
   for (let i = 0; i < max; i++) {
     const e = await un<EmailRow>(
       `update commerce.emails set etat='envoi', tentatives=tentatives+1, prochain_essai=now()+interval '5 minutes'
        where id = (select id from commerce.emails
                    where etat in ('a_envoyer','envoi') and prochain_essai <= now()
                    order by prochain_essai limit 1 for update skip locked)
-       returning id, cle, destinataire, sujet, html, texte, repondre_a, tentatives`
+       returning id, cle, destinataire, sujet, html, texte, repondre_a, tentatives, condition, commande_id`
     );
     if (!e) break;
+    if (e.condition === "impayee") {
+      // Sans objet si la commande est payée, ou si la personne a payé depuis
+      // une autre commande (retour arrière puis nouveau panier).
+      const encore = await un(
+        `select 1 x from commerce.commandes c where c.id=$1 and c.etat='attente_paiement' and not exists
+          (select 1 from commerce.commandes p where lower(p.email)=lower(c.email) and p.paye_le is not null and p.cree_le >= c.cree_le - interval '1 day')`,
+        [e.commande_id]
+      );
+      if (!encore) {
+        await q(`update commerce.emails set etat='sans_objet' where id=$1`, [e.id]);
+        continue;
+      }
+    }
     try {
       await expedier(e);
       await q(`update commerce.emails set etat='envoye', envoye_le=now(), erreur=null where id=$1`, [e.id]);

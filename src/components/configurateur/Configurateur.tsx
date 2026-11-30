@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import BarreAction from "./BarreAction";
-import Cadre, { type PoigneeCadre } from "./Cadre";
+import Cadre, { type Capture, type PoigneeCadre } from "./Cadre";
 import EtapeCouleur from "./EtapeCouleur";
 import EtapeFinition from "./EtapeFinition";
 import EtapeOffre from "./EtapeOffre";
@@ -16,7 +16,7 @@ export default function Configurateur() {
   const c = useConfigurateur();
   const cadre = useRef<PoigneeCadre>(null);
   const [recap, setRecap] = useState(false);
-  const [apercu, setApercu] = useState<string | null>(null);
+  const [apercu, setApercu] = useState<Capture | null>(null);
 
   const verifier = () => {
     setApercu(cadre.current?.capturer() ?? null);

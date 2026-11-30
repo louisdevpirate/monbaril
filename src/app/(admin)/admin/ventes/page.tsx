@@ -24,23 +24,27 @@ export default async function Ventes({ searchParams }: { searchParams: Promise<{
   const p = (await searchParams).onglet;
   const onglet: Onglet = p && p in ONGLETS ? (p as Onglet) : "tout";
 
-  const [commandes, tickets, devis, incidents, prospects, [divers]] = await Promise.all([
-    q<Cmd>(`select c.*, (select coalesce(json_agg(json_build_object('offre',l.offre,'quantite',l.quantite,'prix_unitaire',l.prix_unitaire,'libelle',l.libelle) order by l.id),'[]') from commerce.lignes l where l.commande_id=c.id) lignes from commerce.commandes c order by c.cree_le desc limit 300`),
+  const CHAMPS = `c.*, (select coalesce(json_agg(json_build_object('offre',l.offre,'quantite',l.quantite,'prix_unitaire',l.prix_unitaire,'libelle',l.libelle) order by l.id),'[]') from commerce.lignes l where l.commande_id=c.id) lignes`;
+  // Les commandes payées sont toutes lues : des paniers abandonnés en masse ne
+  // doivent jamais masquer une vente ni un incident.
+  const [payees, impayees, aTraiter, tickets, devis, incidents, prospects, [divers]] = await Promise.all([
+    q<Cmd>(`select ${CHAMPS} from commerce.commandes c where c.paye_le is not null order by c.paye_le desc limit 5000`),
+    q<Cmd>(`select ${CHAMPS} from commerce.commandes c where c.paye_le is null order by c.cree_le desc limit 50`),
+    q<Cmd>(`select ${CHAMPS} from commerce.commandes c where c.etat in ('incident','informations_manquantes','payee') order by c.maj_le limit 200`),
     q<Ticket & { numero_commande: string | null; messages: MessageTicket[] }>(`select t.*, c.numero numero_commande, (select json_agg(m order by m.id) from commerce.messages m where m.ticket_id=t.id) messages from commerce.tickets t left join commerce.commandes c on c.id=t.commande_id order by (t.etat='escalade') desc, t.maj_le desc limit 100`),
     q<Devis>(`select * from commerce.devis order by cree_le desc limit 100`),
     q<{ id: string; gravite: string; titre: string; details: Record<string, unknown>; cree_le: Date }>(`select * from commerce.incidents where resolu_le is null order by (gravite='critique') desc, cree_le desc`),
     q<{ id: string; entreprise: string; secteur: string; commune: string; contact: string | null; site: string | null; qualification: string | null; proposition: string | null; score: number | null; priorite: string | null; statut: string; relances: number; note: string | null; prochaine_date: Date | null }>(`select * from commerce.prospects order by priorite nulls last, score desc nulls last limit 300`),
-    q<{ attente: string; emails: string; clients: string }>(`select (select count(*) from commerce.liste_attente) attente, (select count(*) from commerce.emails where etat in ('a_envoyer','envoi','abandon')) emails, (select count(distinct lower(email)) from commerce.commandes where paye_le is not null) clients`),
+    q<{ commandes: string; attente: string; emails: string; clients: string }>(`select (select count(*) from commerce.commandes) commandes, (select count(*) from commerce.liste_attente) attente, (select count(*) from commerce.emails where etat in ('a_envoyer','envoi','abandon')) emails, (select count(distinct lower(email)) from commerce.commandes where paye_le is not null) clients`),
   ]);
 
-  const payees = commandes.filter((c) => c.paye_le);
+  const commandes = [...payees, ...impayees].sort((a, b) => b.cree_le.getTime() - a.cree_le.getTime());
   const actives = payees.filter((c) => c.etat !== "annulee" || c.montant_rembourse < c.total);
   const eco = actives.map((c) => ({ c, e: contribution(c.lignes, c.frais, c.montant_rembourse, c.couts_reels) }));
   const somme = (f: (x: (typeof eco)[number]) => number) => eco.reduce((s, x) => s + f(x), 0);
   const barils = actives.reduce((s, c) => s + c.lignes.reduce((n, l) => n + l.quantite, 0), 0);
   const ca = somme((x) => x.e.chiffreAffaires);
   const delais = payees.filter((c) => c.remise_le).map((c) => (new Date(c.remise_le!).getTime() - new Date(c.paye_le!).getTime()) / 864e5);
-  const aTraiter = commandes.filter((c) => ["incident", "informations_manquantes", "payee"].includes(c.etat));
   const escalades = tickets.filter((t) => t.etat === "escalade");
   const devisATraiter = devis.filter((d) => ["sur_devis", "a_traiter"].includes(d.etat));
   const rien = !aTraiter.length && !escalades.length && !devisATraiter.length && !incidents.length;
@@ -74,7 +78,7 @@ export default async function Ventes({ searchParams }: { searchParams: Promise<{
   const LigneDevis = ({ d }: { d: Devis }) => (
     <li className="py-5 border-b border-gray-200 grid lg:grid-cols-[180px_1fr_220px] gap-4 text-sm">
       <div><p className="font-semibold">{d.numero}</p><p className="text-gray-500">{date(d.cree_le)}</p></div>
-      <div className="min-w-0"><p className="font-semibold">{d.entreprise} — {d.quantite} barils</p><p>{d.nom} — {d.email} {d.telephone}</p><p className="text-gray-600">{SECTEURS[d.secteur] ?? d.secteur}{d.commune && ` · ${d.commune}`}{d.ral && ` · ${d.ral}`}{d.echeance && ` · ${d.echeance}`}</p>{d.message && <p className="mt-1 whitespace-pre-line">{d.message}</p>}{d.manquants.length > 0 && <p className="text-amber-800 mt-1">Manque : {d.manquants.join(" ; ")}</p>}<p className="mt-1"><a className="underline" href={`/api/pro/${d.id}/proposition?j=${jeton("devis", d.id)}`} target="_blank" rel="noreferrer">Proposition PDF</a></p></div>
+      <div className="min-w-0"><p className="font-semibold">{d.entreprise} — {d.quantite} barils</p><p>{d.nom} — {d.email} {d.telephone}</p><p className="text-gray-600">{Object.hasOwn(SECTEURS, d.secteur) ? SECTEURS[d.secteur] : d.secteur}{d.commune && ` · ${d.commune}`}{d.ral && ` · ${d.ral}`}{d.echeance && ` · ${d.echeance}`}</p>{d.message && <p className="mt-1 whitespace-pre-line">{d.message}</p>}{d.manquants.length > 0 && <p className="text-amber-800 mt-1">Manque : {d.manquants.join(" ; ")}</p>}<p className="mt-1"><a className="underline" href={`/api/pro/${d.id}/proposition?j=${jeton("devis", d.id)}`} target="_blank" rel="noreferrer">Proposition PDF</a></p></div>
       <ActionDevis id={d.id} etat={d.etat} />
     </li>
   );
@@ -120,7 +124,7 @@ export default async function Ventes({ searchParams }: { searchParams: Promise<{
             <Cartes l={[
               ["Commandes payées", String(payees.length)], ["Barils vendus", String(barils)], ["Chiffre d'affaires net", formatEuros(ca)], ["Panier moyen", payees.length ? formatEuros(Math.round(ca / payees.length)) : "—"],
               ["Coûts directs", formatEuros(somme((x) => x.e.coutsDirects))], ["Marge brute", formatEuros(somme((x) => x.e.margeBrute))], ["Frais de paiement", formatEuros(somme((x) => x.e.fraisPaiement))], ["Marge contributive", formatEuros(somme((x) => x.e.margeContributive))],
-              ["Demandes de devis", String(devis.length)], ["Commande → paiement", commandes.length ? `${Math.round((payees.length / commandes.length) * 100)} %` : "—"], ["Délai moyen de remise", delais.length ? `${(delais.reduce((a, b) => a + b, 0) / delais.length).toFixed(1)} j` : "—"], ["Liste d'attente", divers.attente],
+              ["Demandes de devis", String(devis.length)], ["Commande → paiement", Number(divers.commandes) ? `${Math.round((payees.length / Number(divers.commandes)) * 100)} %` : "—"], ["Délai moyen de remise", delais.length ? `${(delais.reduce((a, b) => a + b, 0) / delais.length).toFixed(1)} j` : "—"], ["Liste d'attente", divers.attente],
             ]} />
             <p className="text-sm text-gray-600 max-w-3xl leading-relaxed">Les coûts sont des hypothèses du Master Spec (fût {formatEuros(HYPOTHESES.fut)}, thermolaquage {formatEuros(HYPOTHESES.thermolaquageUnite)} avec un minimum de {formatEuros(HYPOTHESES.thermolaquageMinimum)} par commande, graphisme {formatEuros(HYPOTHESES.graphisme)}) tant que les coûts réels n&apos;ont pas été saisis. Emballage, main-d&apos;œuvre et acquisition ne sont pas comptés. La marge contributive n&apos;est pas un bénéfice. Cotisations ({(HYPOTHESES.cotisationsTaux * 100).toFixed(1)} %) et frais Stripe à confirmer. E-mails en attente ou abandonnés : {divers.emails}.</p>
             <table className="w-full text-sm"><thead><tr className="text-left text-gray-500"><th className="py-2">Commande</th><th>CA</th><th>Coûts</th><th>Contributive</th><th>Source</th></tr></thead><tbody>{eco.map(({ c, e }) => <tr key={c.id} className="border-t border-gray-200"><td className="py-2">{c.numero}</td><td>{formatEuros(e.chiffreAffaires)}</td><td>{formatEuros(e.coutsDirects)}</td><td>{formatEuros(e.margeContributive)}</td><td>{e.estime ? "estimé" : "réel"}</td></tr>)}</tbody></table>

@@ -21,7 +21,7 @@ export default function QuatreOffres() {
             finition, le fût fait le reste.
           </p>
           <p className="mt-6 font-bebas-neue text-4xl sm:text-5xl text-gray-900 leading-none whitespace-nowrap">{formatEuros(PRIX_UNITAIRE.monochrome)}</p>
-          <div className="mt-8 lg:mt-auto flex flex-wrap items-center gap-x-6 gap-y-4">
+          <div className="mt-8 lg:mt-auto flex flex-wrap lg:flex-col lg:items-start items-center gap-x-6 gap-y-4">
             <LienPlein href="/configurateur?offre=monochrome">Choisir ma couleur</LienPlein>
             <LienFin href="/categories/monochromes">Voir la collection</LienFin>
           </div>
@@ -33,7 +33,7 @@ export default function QuatreOffres() {
           height={1250}
           priority
           sizes="(max-width: 1024px) 80vw, 38vw"
-          className="relative mx-auto w-[78%] max-w-sm -mt-2 lg:m-0 lg:max-w-none lg:absolute lg:-right-[14%] lg:bottom-0 lg:h-[66%] xl:h-[96%] lg:w-auto"
+          className="relative mx-auto w-[78%] max-w-sm -mt-2 lg:m-0 lg:max-w-none lg:absolute lg:-right-[8%] lg:bottom-0 lg:h-[66%] xl:h-[96%] lg:w-auto"
         />
       </article>
 
@@ -67,7 +67,7 @@ export default function QuatreOffres() {
       <article className="group relative overflow-hidden rounded-2xl bg-[#26262a] lg:col-span-5 lg:min-h-[34rem] flex flex-col">
         <div className="relative z-10 p-7 md:p-10 pb-0 md:pb-0">
           <div className="flex items-start justify-between gap-6">
-            <h2 className="text-5xl sm:text-6xl md:text-7xl leading-[0.85] text-white">Signature</h2>
+            <h2 className="text-5xl sm:text-6xl xl:text-7xl leading-[0.85] text-white">Signature</h2>
             <p className="font-bebas-neue text-4xl sm:text-5xl text-white leading-none whitespace-nowrap">{formatEuros(PRIX_UNITAIRE.signature)}</p>
           </div>
           <p className="mt-5 text-white/75 max-w-sm leading-relaxed">
@@ -102,7 +102,7 @@ export default function QuatreOffres() {
             <span className="font-bebas-neue text-5xl leading-none">{formatEuros(prixMini)}</span>
             <span className="text-blue-100/80"> l&apos;unité</span>
           </p>
-          <div className="mt-8 lg:mt-auto flex flex-wrap items-center gap-x-6 gap-y-4">
+          <div className="mt-8 lg:mt-auto flex flex-wrap lg:flex-col lg:items-start items-center gap-x-6 gap-y-4">
             <LienPlein href="/pro#packs">Voir les packs</LienPlein>
             <LienFin href="/pro#devis" clair>
               Demander un devis
@@ -115,7 +115,7 @@ export default function QuatreOffres() {
           width={1300}
           height={1250}
           sizes="(max-width: 1024px) 90vw, 40vw"
-          className="relative mx-auto w-full -mt-6 lg:m-0 lg:absolute lg:-right-10 lg:bottom-0 lg:h-[92%] lg:w-auto lg:max-w-none"
+          className="relative mx-auto w-full -mt-6 lg:m-0 lg:absolute lg:-right-10 lg:bottom-0 lg:h-[62%] xl:h-[92%] lg:w-auto lg:max-w-none"
         />
       </article>
     </div>

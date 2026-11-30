@@ -223,7 +223,7 @@ const DECORS = {
     // Soleil et collines : l'illustration type qu'un client importe.
     x1.save(); x1.beginPath(); x1.rect(-210, -110, 420, 220); x1.clip();
     x1.fillStyle = o; x1.beginPath(); x1.arc(40, 10, 88, 0, 7); x1.fill();
-    x1.fillStyle = hex; for (let i = 0; i < 6; i++) x1.fillRect(-60, 12 + i * 15, 220, 2 + i * 1.6);
+    for (let i = 0; i < 6; i++) x1.clearRect(-60, 12 + i * 15, 220, 2 + i * 1.6);
     x1.fillStyle = n; x1.beginPath(); x1.moveTo(-210, 110); x1.lineTo(-210, 62); x1.bezierCurveTo(-130, 0, -70, 40, -10, 70); x1.bezierCurveTo(60, 104, 130, 60, 210, 84); x1.lineTo(210, 110); x1.fill();
     x1.restore();
     const [c2, x2] = toile("milieu"); bebas(x2, "VOTRE VISUEL", 128, -6, n, 2);
@@ -429,6 +429,8 @@ window.rendre = async (sc, N) => {
     gl.readPixels(0, 0, l, h, gl.RGBA, gl.UNSIGNED_BYTE, tampon);
     for (let k = 0; k < tampon.length; k++) acc[k] += tampon[k];
   }
+  // Le voile lointain de l'occlusion s'efface ; seule l'ombre portée reste.
+  const nette = (a) => { const t = Math.min(1, a / 255 / 0.5); return a * t * t * (3 - 2 * t); };
   const cv = document.createElement("canvas"); cv.width = l; cv.height = h; const cx = cv.getContext("2d"); const im = cx.createImageData(l, h);
   for (let y = 0; y < h; y++) for (let x = 0; x < l; x++) {
     const s = ((h - 1 - y) * l + x) * 4, t = (y * l + x) * 4; const al = acc[s + 3] / N;
@@ -436,7 +438,7 @@ window.rendre = async (sc, N) => {
     for (let k = 0; k < 3; k++) im.data[t + k] = Math.min(255, (acc[s + k] / N) * f);
     // Le plateau s'éteint avant le bord du cadre (les barils n'y entrent jamais).
     const bord = Math.min(Math.min(x / l, 1 - x / l) / (sc.fondu ?? 0.065), (1 - y / h) / 0.07);
-    im.data[t + 3] = opaque ? 255 : al * (bord >= 1 ? 1 : bord * bord * (3 - 2 * bord));
+    im.data[t + 3] = opaque ? 255 : nette(al) * (bord >= 1 ? 1 : bord * bord * (3 - 2 * bord));
   }
   cx.putImageData(im, 0, 0);
   renderer.dispose(); renderer.forceContextLoss(); cacheDecor.clear();

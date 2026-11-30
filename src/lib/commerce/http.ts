@@ -30,12 +30,26 @@ export function route<C>(fn: (req: Request, ctx: C) => Promise<Response>) {
   };
 }
 
-const ip = (req: Request) =>
-  req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+/** Une IPv6 domestique change d'adresse à volonté dans son /64 : on compte le réseau. */
+function ip(req: Request): string {
+  const brut = req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  if (!brut.includes(":") || brut.includes(".")) return brut;
+  const [g, d = ""] = brut.split("::");
+  const gauche = g ? g.split(":") : [];
+  const droite = d ? d.split(":") : [];
+  const plein = brut.includes("::") ? [...gauche, ...Array(Math.max(0, 8 - gauche.length - droite.length)).fill("0"), ...droite] : gauche;
+  return plein.slice(0, 4).join(":");
+}
 
 /** Compteur à fenêtre fixe, partagé entre instances. L'IP n'est stockée que hachée. */
-export async function limiter(req: Request, nom: string, max: number, fenetreSec: number) {
-  const cle = `${nom}:${sha256(ip(req) + (process.env.JWT_SECRET ?? "")).slice(0, 24)}`;
+export const limiter = (req: Request, nom: string, max: number, fenetreSec: number) => compter(nom, ip(req), max, fenetreSec);
+
+/** Plafond par destinataire : nos formulaires ne servent pas à inonder un tiers. */
+export const limiterDestinataire = (email: unknown) =>
+  typeof email === "string" ? compter("dest", email.trim().toLowerCase(), 8, 3600) : Promise.resolve();
+
+async function compter(nom: string, qui: string, max: number, fenetreSec: number) {
+  const cle = `${nom}:${sha256(qui + (process.env.JWT_SECRET ?? "")).slice(0, 24)}`;
   const r = await un<{ compte: number }>(
     `insert into commerce.limites (cle, compte, expire_le)
      values ($1, 1, now() + make_interval(secs => $2))
@@ -51,7 +65,8 @@ export async function limiter(req: Request, nom: string, max: number, fenetreSec
 export async function lireJson(req: Request, max = 700_000): Promise<unknown> {
   const t = await req.text();
   if (t.length > max) throw new ErreurMetier(413, "Requête trop volumineuse.");
-  return JSON.parse(t);
+  // Postgres refuse le caractère nul : une réclamation ne doit pas s'y perdre.
+  return JSON.parse(t.replace(/\\u0000/g, ""));
 }
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

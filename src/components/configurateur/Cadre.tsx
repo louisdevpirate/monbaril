@@ -97,9 +97,15 @@ export function useVisuels(c: Configurateur): VisuelScene[] {
   }, [offre, visuels, fichiers, creation]);
 }
 
+export interface Capture {
+  image: string | null;
+  plan: boolean;
+}
+
 export interface PoigneeCadre {
   aller(vue: VueId): void;
-  capturer(): string | null;
+  /** `plan` : image sans les visuels, à accompagner du plan des bandes. */
+  capturer(): Capture;
 }
 
 const VUES: { id: VueId; nom: string; aria: string }[] = [
@@ -181,7 +187,9 @@ export default function Cadre({
       capturer() {
         const vues: VueId[] = visuels.length ? ["face", "dos"] : ["accueil"];
         const image = etape === "prete" ? scene.current?.capturer(vues) : null;
-        return image ?? capturer2d(toile2d.current);
+        return image
+          ? { image, plan: false }
+          : { image: capturer2d(toile2d.current), plan: visuels.length > 0 };
       },
     }),
     [choisirVue, visuels, etape]
@@ -274,7 +282,11 @@ export default function Cadre({
       {etape === "repli" && (
         <div className="absolute inset-0 flex flex-col">
           <div className="flex-1 min-h-0 flex items-center justify-center gap-4 p-4 lg:p-10">
-            <div className="h-full aspect-square max-w-full [&>div]:h-full [&>div]:bg-transparent">
+            {/* La photo a son propre fond gris : on l'estompe dans celui du studio */}
+            <div
+              className="min-w-0 flex-1 max-w-[46rem] aspect-square [&>div]:h-full [&>div]:bg-transparent [&>div>span]:hidden"
+              style={{ maskImage: FONDU, WebkitMaskImage: FONDU }}
+            >
               <BarrelPreview color={c.ral} finish={c.etat.finition} canvasRef={toile2d} />
             </div>
             {c.etat.offre === "custom" && (
@@ -285,7 +297,7 @@ export default function Cadre({
                 onDeplacer={(z, x, y) => c.modifierVisuel(z, { x, y })}
                 onChoisirZone={c.setZoneActive}
                 onVisuelIllisible={c.visuelIllisible}
-                className="h-full max-h-[34rem] w-auto max-w-[48%] shrink-0"
+                className="min-w-0 flex-1 max-w-[30rem] max-h-full"
               />
             )}
           </div>
@@ -390,6 +402,8 @@ function Silhouette({ hex }: { hex: string }) {
 const MASQUE = `url("data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 910" preserveAspectRatio="none"><path d="M0 4h590v14l-6 6v262c0 14 5 10 5 30s-5 16-5 30v232c0 14 4 10 4 28s-4 14-4 28v252l4 6v10q-293 24-586 0v-10l4-6V634c0-14-4-10-4-28s4-14 4-28V346c0-14-5-10-5-30s5-16 5-30V24l-6-6z"/></svg>'
 )}")`;
+
+const FONDU = "radial-gradient(closest-side, #000 62%, transparent 98%)";
 
 /** Vignette depuis l'aperçu photo, quand la 3D n'est pas là. */
 function capturer2d(source: HTMLCanvasElement | null): string | null {

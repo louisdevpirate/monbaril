@@ -1,7 +1,7 @@
 import { NextResponse, after } from "next/server";
 import { z } from "zod";
 import { transaction } from "@/lib/commerce/db";
-import { lireJson, limiter, route } from "@/lib/commerce/http";
+import { lireJson, limiter, limiterDestinataire, route } from "@/lib/commerce/http";
 import { mettreEnFile, traiterEnvois } from "@/lib/commerce/emails";
 import { lienSuivi } from "@/lib/commerce/jetons";
 
@@ -12,6 +12,7 @@ export const POST = route(async (req: Request) => {
     .object({ numero: z.string().trim().max(40), email: z.string().trim().toLowerCase().email().max(254) })
     .safeParse(await lireJson(req, 2_000));
   if (d.success) {
+    await limiterDestinataire(d.data.email);
     await transaction(async (tx) => {
       const c = (
         await tx.query<{ id: string; numero: string; email: string }>(

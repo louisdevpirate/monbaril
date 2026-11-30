@@ -4,7 +4,7 @@ import { chiffrerEntreprise, formatEuros, PRIX_UNITAIRE, type Chiffrage } from "
 import { transaction, un } from "./db";
 import { ErreurMetier } from "./http";
 import { numeroDevis } from "./commandes";
-import { emailGestion, mettreEnFile } from "./emails";
+import { bonjour, emailGestion, mettreEnFile } from "./emails";
 import { baseUrl, lienDevis } from "./jetons";
 
 export const SECTEURS: Record<string, string> = {
@@ -27,7 +27,7 @@ export const devisSchema = z.object({
   name: z.string().trim().min(2, "Nom requis").max(100),
   email: z.string().trim().toLowerCase().email("E-mail invalide").max(254),
   phone: t(30),
-  sector: z.string().refine((s) => s in SECTEURS, "Activité requise"),
+  sector: z.string().refine((s) => Object.hasOwn(SECTEURS, s), "Activité requise"),
   quantity: z.coerce.number().int("Quantité entière").min(1, "Quantité requise").max(1000),
   usage: t(300),
   ral: t(60),
@@ -101,7 +101,7 @@ export async function creerDevis(brut: unknown) {
       sujet: `${numero} — votre proposition MonBaril`,
       titre: chiffrage.type === "devis" ? "Votre demande est entre nos mains" : "Votre proposition est prête",
       paragraphes: [
-        `Bonjour ${d.name.split(/\s+/)[0]},`,
+        bonjour(d.name),
         chiffrage.type === "devis"
           ? "À partir de 50 barils, nous chiffrons chaque projet. Nous revenons vers vous avec une proposition adaptée."
           : "Voici une première proposition, calculée sur notre grille Entreprise. Elle reste indicative jusqu'à validation de la teinte, des visuels et des modalités de remise.",

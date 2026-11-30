@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { UUID } from "@/lib/commerce/http";
 import { jeton, jetonValide } from "@/lib/commerce/jetons";
-import { lireCommande, lireEvenements, lireLignes } from "@/lib/commerce/commandes";
+import { lireCommande, lireEvenements, lireFactures, lireLignes } from "@/lib/commerce/commandes";
 import { lireFichier } from "@/lib/commerce/fichiers";
 import { ETAT_LABEL, modifiable, type Etat } from "@/lib/commerce/etats";
 import { OFFRE_LABEL, formatEuros } from "@/lib/offre/tarif";
 import { REMISE } from "@/lib/offre/territoire";
 import { ZONES } from "@/lib/offre/produit";
 import { resolutionDpi } from "@/lib/offre/configuration";
-import { ModifierLigne, Paiement, ReponseClient } from "@/components/commerce/ActionsSuivi";
+import { ModifierLigne, Paiement, ReponseClient, Retractation } from "@/components/commerce/ActionsSuivi";
 
 export const metadata: Metadata = { title: "Suivi de commande", robots: { index: false, follow: false }, referrer: "no-referrer" };
 export const dynamic = "force-dynamic";
@@ -38,7 +38,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   if (!UUID.test(id) || !jetonValide("suivi", id, j)) notFound();
   const c = await lireCommande(id);
   if (!c) notFound();
-  const [lignes, evts] = await Promise.all([lireLignes(id), lireEvenements(id)]);
+  const [lignes, evts, factures] = await Promise.all([lireLignes(id), lireEvenements(id), lireFactures(id)]);
+  const retractable = !!c.paye_le && !c.retractation_le && c.etat !== "annulee" && lignes.some((l) => l.offre !== "custom") && (!c.remise_le || Date.now() - c.remise_le.getTime() <= 15 * 864e5);
   const question = [...evts].reverse().find((e) => e.etat_vers === "informations_manquantes" && typeof e.details.message === "string");
   const bat = [...evts].reverse().find((e) => e.type === "bat_envoye");
   const atteints = new Set(evts.map((e) => e.etat_vers).filter(Boolean));
@@ -97,8 +98,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <aside className="bg-[#f5f0ea] rounded-2xl p-7 text-sm space-y-5">
           <div><p className="text-gray-500">Total</p><p className="font-bebas-neue text-3xl">{formatEuros(c.total)}</p>{c.montant_rembourse > 0 && <p>Remboursé : {formatEuros(c.montant_rembourse)}</p>}</div>
           <div><p className="text-gray-500">Remise</p><p className="leading-relaxed">{c.mode_remise === "retrait" ? `${REMISE.retrait.lieu}. ${REMISE.retrait.consigne}` : `${c.adresse}, ${c.code_postal} ${c.commune}`}</p></div>
-          {c.facture_numero && <p><a className="underline underline-offset-4" href={`/api/commandes/${id}/facture?j=${j}`} target="_blank" rel="noreferrer">Télécharger la facture {c.facture_numero}</a></p>}
+          {factures.map((f) => <p key={f.numero}><a className="underline underline-offset-4" href={`/api/commandes/${id}/facture?j=${j}&n=${f.numero}`} target="_blank" rel="noreferrer">{f.type === "avoir" ? "Avoir" : "Facture"} {f.numero}</a></p>)}
           <p><a className="underline underline-offset-4" href={`/aide?commande=${c.numero}`}>Une question, un souci ?</a></p>
+          {c.retractation_le && <p>Rétractation enregistrée le {c.retractation_le.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}.</p>}
+          {retractable && <Retractation id={id} j={j!} />}
           <p className="text-xs text-gray-500">Ce lien est personnel : ne le partagez pas.</p>
         </aside>
       </div>

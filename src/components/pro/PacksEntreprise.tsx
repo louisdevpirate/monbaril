@@ -110,7 +110,7 @@ export default function PacksEntreprise({
                   width={h.l}
                   height={h.h}
                   sizes="(max-width: 1024px) 95vw, 62vw"
-                  className="w-[118%] max-w-none -ml-[9%] lg:ml-0 lg:w-full h-auto -mt-6 lg:mt-0 print:hidden"
+                  className="w-[118%] max-w-none -ml-[9%] lg:ml-0 lg:w-full h-auto -mt-6 lg:mt-0 print:w-full print:m-0 print:mt-3"
                 />
               </div>
             </li>
@@ -140,7 +140,7 @@ export default function PacksEntreprise({
               )}
             </div>
 
-            <div className="relative -mt-4 lg:mt-0 h-64 sm:h-80 lg:h-72 print:hidden">
+            <div className="relative -mt-4 lg:mt-0 h-64 sm:h-80 lg:h-72 print:h-24 print:mt-0">
               <Image
                 src={h.image}
                 alt={h.alt}

@@ -51,6 +51,7 @@ export function ReponseClient({ id, j, mode, message }: { id: string; j: string;
     <section className="rounded-2xl border border-orange-500/40 p-6 space-y-4">
       <h2 className="font-bebas-neue text-3xl">{mode === "bat" ? "Votre bon à tirer" : "Votre réponse"}</h2>
       {message && <p className="text-gray-800 whitespace-pre-line">{message}</p>}
+      {mode === "bat" && <p><a className="underline underline-offset-4" href={`/api/commandes/${id}/bat?j=${j}`} target="_blank" rel="noreferrer">Ouvrir les planches cotées (PDF)</a></p>}
       {mode === "bat" && <p className="text-sm text-gray-600">Vérifiez ci-dessous la teinte, la finition, la taille et la qualité des visuels. Votre accord lance la fabrication : la configuration ne pourra plus être modifiée une fois celle-ci commencée.</p>}
       {fait && <Alerte ton="info">Bien reçu, merci.</Alerte>}
       {corriger && <textarea aria-label="Votre message" rows={4} value={texte} onChange={(e) => setTexte(e.target.value)} className={`${champ} !h-auto py-3`} placeholder={mode === "bat" ? "Ce que vous souhaitez changer" : "Votre réponse"} />}
@@ -61,6 +62,20 @@ export function ReponseClient({ id, j, mode, message }: { id: string; j: string;
         {corriger && <CTAButton disabled={a.envoi} showArrow={false} onClick={() => env(mode === "bat" ? "corriger" : "repondre")}>Envoyer</CTAButton>}
       </div>
     </section>
+  );
+}
+
+export function Retractation({ id, j }: { id: string; j: string }) {
+  const a = useAction();
+  const [ouvert, setOuvert] = useState(false);
+  if (!ouvert) return <button onClick={() => setOuvert(true)} className="underline underline-offset-4 py-1">Exercer mon droit de rétractation</button>;
+  return (
+    <div className="space-y-3">
+      <p className="leading-relaxed">Vous renoncez à votre commande, hors barils Custom. Vous recevrez un accusé de réception par e-mail. Sans motif à donner.</p>
+      {a.erreur && <Alerte>{a.erreur}</Alerte>}
+      <CTAButton size="sm" variant="secondary" showArrow={false} disabled={a.envoi} onClick={() => a.lancer(async () => { await appeler(`/api/commandes/${id}/retractation?j=${j}`, { confirmation: true }); })}>Confirmer la rétractation</CTAButton>
+      <button onClick={() => setOuvert(false)} className="underline underline-offset-4">Annuler</button>
+    </div>
   );
 }
 

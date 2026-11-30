@@ -1,8 +1,9 @@
 import "server-only";
 import type Stripe from "stripe";
 import { transaction } from "./db";
-import { confirmerPaiement, paiementEchoue, remboursementRecu, sessionExpiree, type Commande } from "./commandes";
+import { confirmerPaiement, paiementEchoue, remboursementRecu, sessionExpiree, transiter, verrouiller, type Commande } from "./commandes";
 import { signaler } from "./incidents";
+import { transitionPermise } from "./etats";
 
 /**
  * Un événement, une transaction. L'identifiant Stripe est inséré d'abord : un
@@ -41,7 +42,7 @@ export async function traiterEvenement(e: Stripe.Event): Promise<{ doublon: bool
       case "charge.refunded": {
         const ch = e.data.object as Stripe.Charge;
         const pi = typeof ch.payment_intent === "string" ? ch.payment_intent : ch.payment_intent?.id;
-        if (pi) await remboursementRecu(tx, pi, ch.amount_refunded, ch.refunded);
+        if (pi) await remboursementRecu(tx, pi, ch.amount_refunded, ch.refunded, ch.metadata?.commande_id);
         resultat = "remboursement";
         break;
       }
@@ -56,6 +57,8 @@ export async function traiterEvenement(e: Stripe.Event): Promise<{ doublon: bool
           details: { montant: d.amount, motif: d.reason, reponse_avant: d.evidence_details?.due_by ?? "" },
           commandeId: c?.id,
         });
+        // On ne fabrique pas une pièce dont le paiement est contesté.
+        if (c && transitionPermise(c.etat, "incident", "stripe")) await transiter(tx, await verrouiller(tx, c.id), "incident", "stripe", { litige: d.id });
         resultat = "litige";
         break;
       }

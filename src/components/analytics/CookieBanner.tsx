@@ -21,7 +21,7 @@ export default function CookieBanner({
       role="dialog"
       aria-live="polite"
       aria-label="Consentement aux cookies de mesure d'audience"
-      className="fixed inset-x-0 bottom-0 z-[100] p-4 sm:p-6"
+      className="fixed inset-x-0 bottom-0 z-[100] p-4 sm:p-6 print:hidden"
     >
       <div className="mx-auto max-w-3xl rounded-xl border border-gray-200 bg-white p-5 shadow-[0_10px_40px_rgba(0,0,0,0.12)] sm:p-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">

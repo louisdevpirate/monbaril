@@ -4,6 +4,15 @@ import { ErreurMetier } from "./http";
 import { un } from "./db";
 import { jeton, sha256 } from "./jetons";
 
+/** Signature réelle du fichier : sharp décoderait aussi un SVG, coûteux et actif. */
+export const estImagePermise = (b: Buffer) =>
+  b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) ||
+  (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) ||
+  (b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP");
+
+/** Plafond des fichiers pas encore commandés : la base n'est pas un disque public. */
+const QUOTA_ATTENTE = 400 * 1024 * 1024;
+
 /** Vercel refuse un corps de requête au-delà de 4,5 Mo. */
 export const TAILLE_MAX = 4 * 1024 * 1024;
 const COTE_MIN = 200;
@@ -19,6 +28,14 @@ const PIXELS_MAX = 40_000_000;
 export async function enregistrerFichier(contenu: Buffer) {
   if (contenu.length === 0) throw new ErreurMetier(400, "Le fichier est vide.");
   if (contenu.length > TAILLE_MAX) throw new ErreurMetier(413, "Fichier trop lourd : 4 Mo maximum.");
+
+  if (!estImagePermise(contenu)) {
+    throw new ErreurMetier(415, "Formats acceptés : PNG, JPEG ou WebP. Pour un logo vectoriel, écrivez-nous.");
+  }
+  const occupe = await un<{ n: string }>(`select coalesce(sum(taille),0) n from commerce.fichiers where not utilise`);
+  if (Number(occupe?.n ?? 0) > QUOTA_ATTENTE) {
+    throw new ErreurMetier(503, "L'import est momentanément saturé. Réessayez dans une heure, ou écrivez-nous.");
+  }
 
   let meta: Metadata;
   try {
@@ -53,9 +70,10 @@ export async function enregistrerFichier(contenu: Buffer) {
     sortie = r.data;
     info = r.info;
     mime = alpha ? "image/png" : "image/jpeg";
-    // Un WebP ou un JPEG transparent peut gonfler en PNG : on borne le stockage.
-    if (sortie.length > TAILLE_MAX * 3) {
-      const r2 = await sharp(contenu, { limitInputPixels: PIXELS_MAX }).rotate().webp({ quality: 95 }).toBuffer({ resolveWithObject: true });
+    // Un réencodage peut gonfler : jamais plus que ce qu'on accepte en entrée.
+    for (const quality of [95, 88, 78]) {
+      if (sortie.length <= TAILLE_MAX) break;
+      const r2 = await sharp(contenu, { limitInputPixels: PIXELS_MAX }).rotate().toColorspace("srgb").webp({ quality, alphaQuality: 100 }).toBuffer({ resolveWithObject: true });
       sortie = r2.data;
       info = r2.info;
       mime = "image/webp";
@@ -86,11 +104,22 @@ export const lireFichier = (id: string) =>
     [id]
   );
 
+/** Réponse en flux : échappe au plafond de 4,5 Mo des réponses d'un bloc sur Vercel. */
+export function enFlux(b: Buffer): ReadableStream<Uint8Array> {
+  let i = 0;
+  return new ReadableStream({
+    pull(c) {
+      if (i >= b.length) return c.close();
+      c.enqueue(new Uint8Array(b.subarray(i, i + 262_144)));
+      i += 262_144;
+    },
+  });
+}
+
 export function reponseImage(contenu: Buffer, mime: string, telecharger?: string) {
-  return new Response(new Uint8Array(contenu), {
+  return new Response(enFlux(contenu), {
     headers: {
       "Content-Type": mime,
-      "Content-Length": String(contenu.length),
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": "default-src 'none'; sandbox",
       "Cache-Control": "private, max-age=3600",

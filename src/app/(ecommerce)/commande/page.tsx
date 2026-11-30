@@ -10,6 +10,8 @@ import { trackBeginCheckout } from "@/lib/analytics/gtag";
 import { formatEuros } from "@/lib/offre/tarif";
 import { COMMUNES_METROPOLE, REMISE, type Eligibilite, type ModeRemise } from "@/lib/offre/territoire";
 
+const CLE_IDEM = "monbaril:commande:cle";
+
 type Erreur = Error & { data?: { code?: string; suivi?: string; champs?: { champ: string; message: string }[] } };
 
 export default function CommandePage() {
@@ -22,7 +24,6 @@ export default function CommandePage() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const [attente, setAttente] = useState<"non" | "envoi" | "oui">("non");
-  const [idem, setIdem] = useState<{ cle: string; pour: string } | null>(null);
   const alerte = useRef<HTMLDivElement>(null);
 
   const total = cart.reduce((s, i) => s + Math.round(i.price * 100) * i.quantity, 0);
@@ -64,8 +65,15 @@ export default function CommandePage() {
     // Même commande, même clé : un double clic ou un retour arrière ne crée pas
     // deux commandes. Une commande modifiée en reçoit une nouvelle.
     const pour = JSON.stringify(corps);
-    const cle = idem?.pour === pour ? idem.cle : crypto.randomUUID();
-    setIdem({ cle, pour });
+    // Gardée pour la session : revenir de Stripe reprend la même commande.
+    let cle: string = crypto.randomUUID();
+    try {
+      const m = JSON.parse(sessionStorage.getItem(CLE_IDEM) ?? "null") as { cle: string; pour: string } | null;
+      if (m?.pour === pour) cle = m.cle;
+      else sessionStorage.setItem(CLE_IDEM, JSON.stringify({ cle, pour }));
+    } catch {
+      /* stockage indisponible : le serveur reste protégé par la clé en cours */
+    }
     trackBeginCheckout(cart.map((i) => ({ item_id: i.offre, item_name: i.name, price: i.price, quantity: i.quantity })));
     try {
       const r = await appeler<{ url: string }>("/api/commandes", { cleIdempotence: cle, ...corps, consentements: c });
@@ -76,7 +84,7 @@ export default function CommandePage() {
         window.location.assign(er.data.suivi);
         return;
       }
-      if (er.data?.code === "idempotence") setIdem(null);
+      if (er.data?.code === "idempotence") sessionStorage.removeItem(CLE_IDEM);
       setErreur(er.message);
       setEnvoi(false);
       setTimeout(() => alerte.current?.scrollIntoView({ block: "center" }), 0);

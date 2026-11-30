@@ -22,18 +22,13 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
       {
-        protocol: 'http',
-        hostname: '192.168.*',
-        pathname: '/**',
-      },
-      {
         protocol: 'https',
         hostname: 'monbarillfr.vercel.app',
         pathname: '/**',
       },
       {
         protocol: 'https',
-        hostname: '*.supabase.co',
+        hostname: 'qsfycuqmmiemwyxwykxl.supabase.co',
         pathname: '/**',
       },
     ],

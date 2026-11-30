@@ -11,7 +11,12 @@ revoke all on schema commerce from public;
 create sequence if not exists commerce.seq_commande start 1;
 create sequence if not exists commerce.seq_devis start 1;
 create sequence if not exists commerce.seq_ticket start 1;
-create sequence if not exists commerce.seq_facture start 1;
+
+-- Numérotation de facture SANS TROU : une ligne verrouillée, pas une séquence.
+create table if not exists commerce.compteurs (
+  cle text primary key,
+  n int not null default 0
+);
 
 -- ── Fichiers clients ────────────────────────────────────────────────────────
 create table if not exists commerce.fichiers (
@@ -42,6 +47,11 @@ create table if not exists commerce.configurations (
 
 create or replace function commerce.refuser_modification() returns trigger
 language plpgsql as $$ begin
+  -- Seule la purge légale (durées de conservation, effacement RGPD) passe outre,
+  -- dans sa propre transaction.
+  if current_setting('commerce.purge', true) = '1' then
+    return case when tg_op = 'DELETE' then old else new end;
+  end if;
   raise exception 'Enregistrement immuable (%)', tg_table_name;
 end $$;
 
@@ -76,8 +86,10 @@ create table if not exists commerce.commandes (
   stripe_session_url text,
   stripe_paiement_id text,
   tentatives_paiement int not null default 0,
+  paiement_expire timestamptz,
   montant_rembourse int not null default 0,
   facture_numero text unique,
+  retractation_le timestamptz,
   bat_envoye_le timestamptz,
   bat_approuve_le timestamptz,
   paye_le timestamptz,
@@ -118,6 +130,19 @@ drop trigger if exists evenements_immuables on commerce.evenements;
 create trigger evenements_immuables before update or delete on commerce.evenements
   for each row execute function commerce.refuser_modification();
 
+-- Factures et avoirs : instantanés figés, jamais recalculés.
+create table if not exists commerce.factures (
+  numero text primary key,
+  commande_id uuid not null references commerce.commandes(id),
+  type text not null check (type in ('facture','avoir')),
+  donnees jsonb not null,
+  emise_le timestamptz not null default now()
+);
+create index if not exists factures_commande on commerce.factures (commande_id);
+drop trigger if exists factures_immuables on commerce.factures;
+create trigger factures_immuables before update or delete on commerce.factures
+  for each row execute function commerce.refuser_modification();
+
 -- Une ligne par événement Stripe : la clé primaire est l'idempotence.
 create table if not exists commerce.evenements_stripe (
   id text primary key,
@@ -136,7 +161,9 @@ create table if not exists commerce.emails (
   texte text not null,
   repondre_a text,
   commande_id uuid references commerce.commandes(id),
-  etat text not null default 'a_envoyer' check (etat in ('a_envoyer','envoi','envoye','abandon')),
+  -- « impayee » : ne part que si la commande attend toujours son paiement.
+  condition text check (condition in ('impayee')),
+  etat text not null default 'a_envoyer' check (etat in ('a_envoyer','envoi','envoye','abandon','sans_objet')),
   tentatives int not null default 0,
   prochain_essai timestamptz not null default now(),
   erreur text,
@@ -251,6 +278,22 @@ create table if not exists commerce.limites (
   compte int not null,
   expire_le timestamptz not null
 );
+
+-- Effacement RGPD à la demande d'une personne. Les commandes payées et leurs
+-- factures restent (obligation comptable de dix ans) ; les échanges disparaissent.
+create or replace function commerce.effacer_echanges(p_email text) returns void
+language plpgsql as $$
+begin
+  perform set_config('commerce.purge', '1', true);
+  delete from commerce.messages where ticket_id in (select id from commerce.tickets where lower(email)=lower(p_email));
+  delete from commerce.tickets where lower(email)=lower(p_email);
+  delete from commerce.devis where lower(email)=lower(p_email) and commande_id is null;
+  delete from commerce.liste_attente where lower(email)=lower(p_email);
+  delete from commerce.emails where lower(destinataire)=lower(p_email);
+  update commerce.evenements e set details = e.details - 'message'
+    from commerce.commandes c where c.id=e.commande_id and lower(c.email)=lower(p_email) and e.details ? 'message';
+  perform set_config('commerce.purge', '0', true);
+end $$;
 
 -- Ceinture et bretelles : même si le schéma était exposé un jour par erreur,
 -- RLS sans politique refuse tout accès anonyme ou authentifié.

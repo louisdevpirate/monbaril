@@ -65,7 +65,7 @@ export function BurgerButton({
           initial={{ y1: 7, y2: 7, rotate: 0 }}
           animate={open ? { y1: 12, y2: 12, rotate: 45 } : { y1: 7, y2: 7, rotate: 0 }}
           transition={{ duration: 0.3, ease: "easeInOut" }}
-          style={{ originX: "12px", originY: "12px" }}
+          style={{ originX: 0.5, originY: 0.5 }}
           {...trait}
         />
         <motion.line
@@ -84,7 +84,7 @@ export function BurgerButton({
           initial={{ y1: 17, y2: 17, rotate: 0 }}
           animate={open ? { y1: 12, y2: 12, rotate: -45 } : { y1: 17, y2: 17, rotate: 0 }}
           transition={{ duration: 0.3, ease: "easeInOut" }}
-          style={{ originX: "12px", originY: "12px" }}
+          style={{ originX: 0.5, originY: 0.5 }}
           {...trait}
         />
       </svg>
@@ -134,7 +134,7 @@ export default function SideMenu({
             onMouseLeave={onMouseLeave}
             className="fixed top-0 right-0 z-40 h-full w-full sm:w-[420px] bg-white border-l border-gray-100 flex flex-col"
           >
-            <nav className="flex-1 overflow-y-auto flex flex-col px-8 sm:px-12 pt-20 pb-6">
+            <nav className="flex-1 overflow-y-auto flex flex-col px-8 sm:px-12 pt-20 pb-3">
               {LIENS.map((lien, i) => (
                 <motion.div
                   key={lien.href}
@@ -145,13 +145,13 @@ export default function SideMenu({
                   <Link
                     href={lien.href}
                     onClick={onClose}
-                    className="block text-right text-4xl sm:text-5xl font-bebas-neue tracking-tight leading-none text-gray-900 hover:text-orange-500 transition-colors py-2"
+                    className="block text-right text-4xl sm:text-5xl font-bebas-neue tracking-tight leading-none text-gray-900 hover:text-orange-500 transition-colors py-1.5 sm:py-2"
                   >
                     {lien.label}
                   </Link>
                 </motion.div>
               ))}
-              <ul className="mt-5 pt-5 border-t border-gray-200 flex flex-wrap justify-end gap-x-6 gap-y-1">
+              <ul className="mt-4 pt-3 border-t border-gray-200 flex flex-wrap justify-end gap-x-6 gap-y-1">
                 {SERVICE.map((lien) => (
                   <li key={lien.href}>
                     <Link
@@ -170,7 +170,7 @@ export default function SideMenu({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.35, duration: 0.3 }}
-              className="px-8 sm:px-12 pb-8 space-y-5"
+              className="px-8 sm:px-12 pt-3 pb-8 space-y-5"
             >
               <div className="flex justify-end gap-4 text-sm text-gray-500 font-space-grotesk">
                 {connecte ? (

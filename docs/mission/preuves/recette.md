@@ -1,6 +1,6 @@
 # Recette automatique
 
-30/11/2026 20:44:09 — **67/67** scénarios réussis.
+30/11/2026 20:57:22 — **89/89** scénarios réussis.
 
 Site compilé (`next build`), PostgreSQL réel jetable, Stripe et Supabase simulés, e-mails interceptés. Aucun appel à la production.
 
@@ -64,6 +64,28 @@ Site compilé (`next build`), PostgreSQL réel jetable, Stripe et Supabase simul
 | Sécurité | Journal non réécrivable | réussi |
 | Sécurité | En-têtes de sécurité | réussi |
 | Sécurité | Lien de suivi : même réponse qu'une commande existe ou non | réussi |
+| Contre-expertise | Rejeu SAV : aucun lien signé | réussi |
+| Contre-expertise | Commande payée jamais annulée, même abandonnée et session introuvable ailleurs | réussi |
+| Contre-expertise | Activité « __proto__ » refusée, gestion debout | réussi |
+| Contre-expertise | Réponse Stripe perdue : même session reprise | réussi |
+| Contre-expertise | Commande impayée jamais fabricable, même par la gestion | réussi |
+| Contre-expertise | Incident de paiement levé : facture et confirmation partent | réussi |
+| Contre-expertise | Factures : suite sans trou, figées, avoir au remboursement | réussi |
+| Contre-expertise | Remboursement arrivé avant la confirmation : rien n'est fabriqué | réussi |
+| Contre-expertise | Remboursement total en fabrication : arrêt et alerte | réussi |
+| Contre-expertise | Deux remboursements partiels identiques distincts, plafond respecté | réussi |
+| Contre-expertise | Correction demandée : l'ancien bon à tirer ne vaut plus | réussi |
+| Contre-expertise | Teinte modifiée après accord : nouvelle validation exigée | réussi |
+| Contre-expertise | SVG dans l'aperçu : jamais décodé | réussi |
+| Contre-expertise | Fichier stocké borné à 4 Mo | réussi |
+| Contre-expertise | Purge : configuration et fichier non commandés à 30 jours, commandés conservés | réussi |
+| Contre-expertise | Effacement RGPD des échanges, commandes payées conservées | réussi |
+| Contre-expertise | Incident jamais masqué par des paniers abandonnés | réussi |
+| Contre-expertise | Rétractation en ligne : accusée, une fois ; Custom exclu | réussi |
+| Contre-expertise | Lien d'hameçonnage dans le nom neutralisé, caractère nul accepté | réussi |
+| Contre-expertise | Un même destinataire ne peut pas être inondé | réussi |
+| Contre-expertise | Message libre de la gestion au client (retard confirmé) | réussi |
+| Contre-expertise | Image cliente servie sans aucun droit | réussi |
 | Exploitation | Commande non payée annulée après 7 jours | réussi |
 | Exploitation | Avis à J+7 une seule fois, clôture à J+15 | réussi |
 | Exploitation | Commande stagnante : rappel à l'atelier, signalement | réussi |

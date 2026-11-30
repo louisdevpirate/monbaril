@@ -34,6 +34,8 @@ export function ActionCommande({ id, numero, possibles, bat, remboursable, couts
   const [vers, setVers] = useState("");
   const [message, setMessage] = useState("");
   const [conf, setConf] = useState("");
+  // Une saisie = un remboursement : un double clic rejoue la même demande.
+  const [cle] = useState(() => crypto.randomUUID());
   const [montant, setMontant] = useState(String(remboursable / 100));
   const [k, setK] = useState(() => Object.fromEntries(["fut", "thermolaquage", "graphisme", "autres"].map((x) => [x, couts?.[x] ? String(couts[x] / 100) : ""])));
   return (
@@ -43,6 +45,7 @@ export function ActionCommande({ id, numero, possibles, bat, remboursable, couts
         <select aria-label="Nouvel état" value={vers} onChange={(e) => setVers(e.target.value)} className={c}><option value="">Changer l&apos;état…</option>{possibles.map((e) => <option key={e} value={e}>{ETAT_LABEL[e]}</option>)}</select>
         <button disabled={!vers || envoi} className={b} onClick={() => agir({ type: "etat", id, vers, message })}>OK</button>
       </div>
+      <button disabled={envoi || message.trim().length < 10} className="text-sm underline disabled:opacity-40 disabled:no-underline" onClick={async () => (await agir({ type: "informer", id, message })) && setMessage("")}>Envoyer ce message au client</button>
       {bat && <button disabled={envoi} className={b} onClick={() => agir({ type: "bat", id, message })}>Envoyer le bon à tirer</button>}
       <details className="text-sm">
         <summary className="cursor-pointer py-1 text-gray-600">Coûts réels, remboursement</summary>
@@ -53,7 +56,7 @@ export function ActionCommande({ id, numero, possibles, bat, remboursable, couts
             <div className="border-t border-gray-200 pt-2 space-y-2">
               <input aria-label="Montant" inputMode="decimal" value={montant} onChange={(e) => setMontant(e.target.value)} className={c} />
               <input aria-label="Confirmation" placeholder={`Recopiez ${numero}`} value={conf} onChange={(e) => setConf(e.target.value)} className={c} />
-              <button disabled={envoi || conf !== numero} className={`${b} !bg-red-700`} onClick={() => agir({ type: "rembourser", id, montant: Math.round(Number(montant.replace(",", ".")) * 100), confirmation: conf })}>Rembourser</button>
+              <button disabled={envoi || conf !== numero} className={`${b} !bg-red-700`} onClick={() => agir({ type: "rembourser", id, montant: Math.round(Number(montant.replace(",", ".")) * 100), confirmation: conf, cle })}>Rembourser</button>
             </div>
           )}
         </div>

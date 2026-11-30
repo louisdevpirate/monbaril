@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { RAL_CLASSIC, RAL_FAVORITES, findRal, RalColor } from "@/lib/ral";
+import { useEffect, useRef, useState } from "react";
+import type { RalColor } from "@/lib/ral";
 import {
   FINISHES,
   DEFAULT_TUNING,
@@ -10,18 +10,6 @@ import {
   type Finish,
   type FinishAssets,
 } from "@/lib/barrel/render";
-
-// Teinte d'ouverture du configurateur : la même que la vignette du catalogue,
-// pour que la page produit ne contredise pas la carte sur laquelle on a cliqué.
-export const DEFAULT_COLOR = findRal("RAL 2008")!;
-export const DEFAULT_FINISH: Finish = "brillant";
-
-export const finishLabel = (f: Finish) =>
-  FINISHES.find((x) => x.id === f)?.label ?? f;
-
-/** Libellé de la configuration, réutilisé dans le panier et la commande. */
-export const configLabel = (color: RalColor, finish: Finish) =>
-  `${color.code} ${color.name} · ${finishLabel(finish)}`;
 
 // ---------------------------------------------------------------------------
 // Aperçu — canvas recoloré en direct (colonne gauche de la page produit)
@@ -113,115 +101,6 @@ export function BarrelPreview({
       <span className="absolute bottom-3 left-1/2 -translate-x-1/2 text-[11px] tracking-wide text-gray-400 font-space-grotesk">
         Aperçu indicatif — la teinte réelle suit la référence RAL
       </span>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Sélecteurs — finition + nuancier RAL (colonne droite de la page produit)
-// ---------------------------------------------------------------------------
-
-export function BarrelColorPicker({
-  color,
-  finish,
-  onColorChange,
-  onFinishChange,
-}: {
-  color: RalColor;
-  finish: Finish;
-  onColorChange: (c: RalColor) => void;
-  onFinishChange: (f: Finish) => void;
-}) {
-  const ralIndex = useMemo(
-    () => Math.max(0, RAL_CLASSIC.findIndex((c) => c.code === color.code)),
-    [color.code]
-  );
-  const ralGradient = useMemo(
-    () => `linear-gradient(to right, ${RAL_CLASSIC.map((c) => c.hex).join(",")})`,
-    []
-  );
-
-  return (
-    <div className="space-y-6">
-      {/* Finition */}
-      <div className="space-y-3">
-        <label className="block text-sm font-medium text-gray-700 font-space-grotesk">
-          Finition — <span className="text-orange-500">{finishLabel(finish)}</span>
-        </label>
-        <div className="grid grid-cols-3 gap-2 max-w-sm">
-          {FINISHES.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => onFinishChange(f.id)}
-              className={`py-2.5 rounded-lg text-sm font-medium border transition font-space-grotesk ${
-                finish === f.id
-                  ? "bg-gray-900 text-white border-gray-900"
-                  : "bg-white text-gray-700 border-gray-200 hover:border-gray-400"
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Couleur RAL */}
-      <div className="space-y-3">
-        <label className="block text-sm font-medium text-gray-700 font-space-grotesk">
-          Couleur —{" "}
-          <span className="text-orange-500">
-            {color.code} {color.name}
-          </span>
-        </label>
-
-        <div className="grid grid-cols-8 gap-2 max-w-sm">
-          {RAL_FAVORITES.map((code) => {
-            const c = findRal(code)!;
-            return (
-              <button
-                key={c.code}
-                type="button"
-                title={`${c.code} — ${c.name}`}
-                aria-label={`${c.code} ${c.name}`}
-                onClick={() => onColorChange(c)}
-                className={`aspect-square rounded-full border-2 transition ${
-                  color.code === c.code
-                    ? "border-gray-900 scale-110"
-                    : "border-gray-200 hover:scale-105"
-                }`}
-                style={{ backgroundColor: c.hex }}
-              />
-            );
-          })}
-        </div>
-
-        {/* Nuancier complet : le curseur s'aimante toujours sur un RAL exact */}
-        <div className="max-w-sm space-y-2">
-          <input
-            type="range"
-            min={0}
-            max={RAL_CLASSIC.length - 1}
-            step={1}
-            value={ralIndex}
-            aria-label="Nuancier RAL complet"
-            onChange={(e) => onColorChange(RAL_CLASSIC[Number(e.target.value)])}
-            className="w-full h-6 rounded-full appearance-none cursor-pointer border border-gray-200"
-            style={{ background: ralGradient }}
-          />
-          <div className="flex items-center gap-2 text-sm font-space-grotesk">
-            <span
-              className="w-5 h-5 rounded-full border border-gray-300 shrink-0"
-              style={{ backgroundColor: color.hex }}
-            />
-            <span className="font-medium text-gray-800">{color.code}</span>
-            <span className="text-gray-500">· {color.name}</span>
-            <span className="ml-auto text-xs text-gray-400">
-              {RAL_CLASSIC.length} teintes
-            </span>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

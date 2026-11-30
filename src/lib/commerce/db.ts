@@ -13,7 +13,10 @@ function pool(): Pool {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL n'est pas configurée");
   const local = /@?(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(url) || url.includes("host=/");
-  const ca = process.env.DATABASE_CA;
+  const ca = process.env.DATABASE_CA?.replace(/\\n/g, "\n");
+  if (!local && !ca && process.env.VERCEL_ENV === "production") {
+    throw new Error("DATABASE_CA manquante : le serveur de base de données ne peut pas être authentifié");
+  }
   global_.__mbPool = new Pool({
     connectionString: url,
     max: 4,
@@ -40,6 +43,8 @@ export async function transaction<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
   const c = await pool().connect();
   try {
     await c.query("begin");
+    // Par transaction (et non à la connexion) : compatible avec le pooler.
+    await c.query("set local lock_timeout='8s'; set local statement_timeout='15s'; set local idle_in_transaction_session_timeout='20s'");
     const r = await fn(c);
     await c.query("commit");
     return r;

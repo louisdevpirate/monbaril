@@ -4,6 +4,7 @@ import { configurationSchema, controler, libelleConfiguration, type Configuratio
 import { PRIX_UNITAIRE } from "@/lib/offre/tarif";
 import { q, transaction, un } from "./db";
 import { ErreurMetier, UUID } from "./http";
+import { estImagePermise } from "./fichiers";
 import { jetonValide, sha256 } from "./jetons";
 
 export interface ConfigurationRow {
@@ -22,8 +23,10 @@ async function nettoyerApercu(dataUrl: unknown): Promise<Buffer | null> {
   if (typeof dataUrl !== "string") return null;
   const m = /^data:image\/(?:jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
   if (!m || m[1].length > 560_000) return null;
+  const brut = Buffer.from(m[1], "base64");
+  if (!estImagePermise(brut)) return null;
   try {
-    return await sharp(Buffer.from(m[1], "base64"), { limitInputPixels: 8_000_000 })
+    return await sharp(brut, { limitInputPixels: 8_000_000 })
       .resize(900, 900, { fit: "inside", withoutEnlargement: true })
       .flatten({ background: "#f5f0ea" })
       .jpeg({ quality: 82 })
@@ -72,7 +75,6 @@ export async function creerConfiguration(corps: unknown): Promise<{ ligne: Confi
 
   const apercu = await nettoyerApercu(c.apercu);
   const ligne = await transaction(async (tx) => {
-    if (ids.length) await tx.query(`update commerce.fichiers set utilise = true where id = any($1::uuid[])`, [ids]);
     const r = await tx.query<ConfigurationRow>(
       `insert into commerce.configurations (version, offre, donnees, empreinte, prix_unitaire, libelle, avertissements, apercu)
        values ($1,$2,$3,$4,$5,$6,$7,$8) returning ${COLONNES_CONFIG}`,

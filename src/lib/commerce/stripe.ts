@@ -21,14 +21,18 @@ export function stripe(): Stripe {
   return client;
 }
 
-export const paiementReel = () => (process.env.STRIPE_SECRET_KEY ?? "").startsWith("sk_live_");
+const cleDeTest = () => /^(sk|rk)_test_/.test(process.env.STRIPE_SECRET_KEY ?? "");
+/** Tout ce qui n'est pas explicitement une clé de test est traité comme réel. */
+export const paiementReel = () => !cleDeTest();
 
 /**
  * Interrupteur du fondateur : avec une clé réelle, aucune commande n'est
  * encaissée tant que VENTE_OUVERTE=1 n'a pas été posé (Master Spec §82).
  */
 export function exigerVenteOuverte() {
-  if (paiementReel() && process.env.VENTE_OUVERTE !== "1") {
+  // Une clé de test en production ferait fabriquer des barils payés avec 4242.
+  const testEnProduction = cleDeTest() && process.env.VERCEL_ENV === "production";
+  if (testEnProduction || (paiementReel() && process.env.VENTE_OUVERTE !== "1")) {
     throw new ErreurMetier(503, "La boutique ouvre très bientôt. Laissez-nous votre adresse pour être prévenu.", {
       code: "vente_fermee",
     });

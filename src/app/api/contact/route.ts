@@ -1,5 +1,5 @@
 import { NextResponse, after } from "next/server";
-import { limiter, lireJson, route } from "@/lib/commerce/http";
+import { limiter, limiterDestinataire, lireJson, route } from "@/lib/commerce/http";
 import { ouvrirTicket } from "@/lib/commerce/sav";
 import { traiterEnvois } from "@/lib/commerce/emails";
 
@@ -9,6 +9,7 @@ const CATEGORIE: Record<string, string> = { question: "produit", commande: "autr
 export const POST = route(async (req: Request) => {
   await limiter(req, "aide", 10, 3600);
   const b = (await lireJson(req, 20_000)) as Record<string, unknown>;
+  await limiterDestinataire(b.email);
   const r = await ouvrirTicket({ nom: b.name, email: b.email, categorie: CATEGORIE[String(b.subject)] ?? "autre", message: b.message, site: b.site });
   after(() => traiterEnvois().catch(() => {}));
   return NextResponse.json({ ok: true, numero: r.numero });

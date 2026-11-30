@@ -36,7 +36,9 @@ export function middleware(request: NextRequest) {
     "form-action 'self'",
   ].join('; ');
 
-  response.headers.set('Content-Security-Policy', csp);
+  // Un fichier importé par un client s'affiche sans aucun droit.
+  const imageClient = /^\/api\/(fichiers|configurations)\//.test(request.nextUrl.pathname);
+  response.headers.set('Content-Security-Policy', imageClient ? "default-src 'none'; sandbox" : csp);
 
   // Permissions Policy
   const permissionsPolicy = [

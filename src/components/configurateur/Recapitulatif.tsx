@@ -6,7 +6,9 @@ import { useCart } from "@/hooks/useCart";
 import { FINITION_INFO, ZONES, ZONE_IDS } from "@/lib/offre/produit";
 import { MENTION_TVA, OFFRE_LABEL, QUANTITE_MAX_BOUTIQUE, chiffrerBoutique, formatEuros } from "@/lib/offre/tarif";
 import { ConfigurationRefusee, creerConfiguration } from "./api";
+import { useVisuels, type Capture } from "./Cadre";
 import { FOCUS } from "./interface";
+import PlanBandes from "./PlanBandes";
 import type { Configurateur } from "./useConfigurateur";
 import { dimensions, emplacement, qualite } from "./visuels";
 
@@ -44,10 +46,12 @@ export default function Recapitulatif({
 }: {
   c: Configurateur;
   ouvert: boolean;
-  apercu: string | null;
+  apercu: Capture | null;
   onFermer: () => void;
 }) {
   const dialogue = useRef<HTMLDialogElement>(null);
+  const contenu = useRef<HTMLDivElement>(null);
+  const aPlat = useVisuels(c);
   const ajouter = useAjoutPanier(c);
   const [phase, setPhase] = useState<"relecture" | "envoi" | "ajoute">("relecture");
   const [erreurs, setErreurs] = useState<string[]>([]);
@@ -59,6 +63,8 @@ export default function Recapitulatif({
       setPhase("relecture");
       setErreurs([]);
       d.showModal();
+      // Le focus initial tombe sur « Fermer » : on veut d'abord montrer l'aperçu
+      contenu.current?.scrollTo(0, 0);
     } else if (!ouvert && d.open) d.close();
   }, [ouvert]);
 
@@ -70,7 +76,7 @@ export default function Recapitulatif({
     setPhase("envoi");
     setErreurs([]);
     try {
-      await ajouter(apercu);
+      await ajouter(apercu?.image ?? null);
       setPhase("ajoute");
     } catch (e) {
       setPhase("relecture");
@@ -92,14 +98,17 @@ export default function Recapitulatif({
       onClick={(e) => e.target === e.currentTarget && phase !== "envoi" && dialogue.current?.close()}
       className="m-auto w-[min(64rem,100vw)] max-w-none max-h-[100svh] lg:max-h-[92svh] h-[100svh] sm:h-auto overflow-hidden sm:rounded-2xl bg-white p-0 font-space-grotesk font-normal text-gray-900 backdrop:bg-black/55"
     >
-      <div className="grid grid-rows-[auto_1fr] lg:grid-rows-1 lg:grid-cols-[1fr_1.05fr] max-h-[100svh] lg:max-h-[92svh] h-full overflow-y-auto">
-        <div className="bg-[#f5f0ea] flex items-center justify-center overflow-hidden min-h-56 lg:min-h-[34rem]">
-          {apercu ? (
+      <div ref={contenu} className="grid grid-rows-[auto_1fr] lg:grid-rows-1 lg:grid-cols-[1fr_1.05fr] max-h-[100svh] lg:max-h-[92svh] h-full overflow-y-auto">
+        <div className="bg-[#f5f0ea] flex items-center justify-center overflow-hidden min-h-72 lg:min-h-[34rem]">
+          {apercu?.plan && (
+            <PlanBandes hex={c.ral.hex} visuels={aPlat} className="w-1/2 max-h-[30rem] p-4" />
+          )}
+          {apercu?.image ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={apercu}
+              src={apercu.image}
               alt={`Aperçu de votre baril ${c.ral.code} ${FINITION_INFO[finition].label}${visuels.length ? ", face et dos" : ""}`}
-              className="w-full max-h-72 lg:max-h-none object-contain"
+              className={`${apercu.plan ? "w-1/2" : "w-full"} max-h-72 lg:max-h-none object-contain`}
             />
           ) : (
             <span className="w-40 h-60 rounded-xl border border-black/10" style={{ backgroundColor: c.ral.hex }} />
@@ -194,7 +203,7 @@ export default function Recapitulatif({
               )}
 
               <p className="mt-4 text-xs leading-relaxed text-gray-600">
-                L&apos;image est un rendu 3D, la teinte à l&apos;écran peut différer de la teinte réelle. Thermolaqué à la
+                {apercu?.plan ? "L'image est un aperçu, accompagné du plan des bandes ; la teinte" : "L'image est un rendu 3D, la teinte"} à l&apos;écran peut différer de la teinte réelle. Thermolaqué à la
                 commande, dans la référence {c.ral.code}.
               </p>
 

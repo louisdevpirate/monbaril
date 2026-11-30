@@ -8,11 +8,14 @@ import { configurationSchema, controler, libelleConfiguration, type Configuratio
 import { q, transaction, un, type Tx } from "./db";
 import { ErreurMetier } from "./http";
 import { baseUrl, lienAtelier, lienSuivi, sha256 } from "./jetons";
-import { emailAtelier, mettreEnFile } from "./emails";
-import { ETAT_LABEL, modifiable, transitionPermise, type Acteur, type Etat } from "./etats";
+import { bonjour as saluer, emailAtelier, emailGestion, mettreEnFile } from "./emails";
+import { ETAT_LABEL, ETATS_PAYES, modifiable, transitionPermise, type Acteur, type Etat } from "./etats";
 import { COLONNES_CONFIG, type ConfigurationRow } from "./configurations";
-import { exigerVenteOuverte, stripe } from "./stripe";
+import { exigerVenteOuverte, paiementReel, stripe } from "./stripe";
 import { signaler } from "./incidents";
+
+/** Date de la version des CGV acceptée : à changer avec la page /terms. */
+export const VERSION_CGV = "2026-11-30";
 
 export interface Commande {
   id: string;
@@ -37,6 +40,8 @@ export interface Commande {
   tentatives_paiement: number;
   montant_rembourse: number;
   facture_numero: string | null;
+  retractation_le: Date | null;
+  paiement_expire: Date | null;
   bat_envoye_le: Date | null;
   bat_approuve_le: Date | null;
   paye_le: Date | null;
@@ -98,28 +103,78 @@ export const consigner = (
     [commandeId, type, de, vers, acteur, JSON.stringify(details)]
   );
 
+const anneeParis = () => new Intl.DateTimeFormat("fr-FR", { year: "numeric", timeZone: "Europe/Paris" }).format(new Date());
+
+/** Suite continue : la ligne du compteur est verrouillée jusqu'à la fin de la transaction. */
+async function numeroComptable(tx: Tx, prefixe: "F" | "AV") {
+  const cle = `${prefixe}-${anneeParis()}`;
+  const r = await tx.query<{ n: number }>(
+    `insert into commerce.compteurs (cle, n) values ($1, 1) on conflict (cle) do update set n = commerce.compteurs.n + 1 returning n`,
+    [cle]
+  );
+  return `${cle}-${String(r.rows[0].n).padStart(4, "0")}`;
+}
+
+export interface FactureDonnees {
+  numero: string;
+  type: "facture" | "avoir";
+  facture?: string;
+  commande: string;
+  client: string;
+  paiement: string | null;
+  emiseLe: string;
+  lignes: { designation: string; quantite: number; unitaire: number }[];
+  total: number;
+}
+
+async function emettre(tx: Tx, c: Commande, type: "facture" | "avoir", total: number): Promise<string> {
+  const lignes = type === "facture" ? (await tx.query<Ligne>(`select * from commerce.lignes where commande_id=$1 order by id`, [c.id])).rows : [];
+  const numero = await numeroComptable(tx, type === "facture" ? "F" : "AV");
+  const donnees: FactureDonnees = {
+    numero,
+    type,
+    ...(type === "avoir" ? { facture: c.facture_numero ?? undefined } : {}),
+    commande: c.numero,
+    client: [c.entreprise, c.nom, [c.adresse, `${c.code_postal} ${c.commune}`].filter(Boolean).join(", "), c.email].filter(Boolean).join(" - "),
+    paiement: c.stripe_paiement_id,
+    emiseLe: new Date().toISOString(),
+    lignes:
+      type === "facture"
+        ? [
+            ...lignes.map((l) => ({ designation: `Baril ${OFFRE_LABEL[l.offre]} - ${l.libelle}`, quantite: l.quantite, unitaire: l.prix_unitaire })),
+            ...(c.frais > 0 ? [{ designation: "Livraison locale", quantite: 1, unitaire: c.frais }] : []),
+          ]
+        : [{ designation: `Avoir sur la facture ${c.facture_numero}`, quantite: 1, unitaire: total }],
+    total,
+  };
+  await tx.query(`insert into commerce.factures (numero, commande_id, type, donnees) values ($1,$2,$3,$4)`, [numero, c.id, type, JSON.stringify(donnees)]);
+  return numero;
+}
+
+export const lireFactures = (commandeId: string) =>
+  q<{ numero: string; type: "facture" | "avoir"; donnees: FactureDonnees }>(`select numero, type, donnees from commerce.factures where commande_id=$1 order by emise_le, numero`, [commandeId]);
+
 const numeroter = async (tx: Tx, prefixe: string, sequence: string) => {
   const r = await tx.query<{ n: string }>(`select nextval('commerce.${sequence}') n`);
-  return `${prefixe}-${new Date().getFullYear()}-${String(r.rows[0].n).padStart(4, "0")}`;
+  return `${prefixe}-${anneeParis()}-${String(r.rows[0].n).padStart(4, "0")}`;
 };
 export const numeroDevis = (tx: Tx) => numeroter(tx, "DEV", "seq_devis");
 export const numeroTicket = (tx: Tx) => numeroter(tx, "SAV", "seq_ticket");
 
 // ── Transitions ─────────────────────────────────────────────────────────────
 
-/** Prénom d'usage dans les e-mails ; ne jamais inventer de civilité. */
-const prenom = (nom: string) => nom.trim().split(/\s+/)[0] || "";
-
-async function notifierEtat(tx: Tx, c: Commande, vers: Etat, details: Record<string, unknown>, evt: string) {
+async function notifierEtat(tx: Tx, c: Commande, vers: Etat, acteur: Acteur, details: Record<string, unknown>, evt: string) {
   const base = {
     destinataire: c.email,
     commandeId: c.id,
     lien: { libelle: "Suivre ma commande", url: lienSuivi(c.id) },
   };
-  const bonjour = `Bonjour ${prenom(c.nom)},`;
+  const bonjour = saluer(c.nom);
   const commentaire = typeof details.message === "string" && details.message ? [details.message] : [];
   switch (vers) {
     case "informations_manquantes":
+      // Le client vient de demander une correction : ne pas la lui réclamer.
+      if (acteur === "client") return;
       return mettreEnFile(tx, {
         ...base,
         cle: `${c.id}:infos:${evt}`,
@@ -220,15 +275,21 @@ export async function transiter(
       { code: "transition", etat: c.etat }
     );
   }
+  if (ETATS_PAYES.includes(vers) && !c.paye_le && !champs.paye_le) {
+    throw new ErreurMetier(409, "Cette commande n'est pas payée.", { code: "impayee" });
+  }
   const cols = Object.keys(champs) as (keyof typeof champs)[];
   const r = await tx.query<Commande>(
-    `update commerce.commandes set etat=$2, maj_le=now()${cols.map((k, i) => `, ${k}=$${i + 3}`).join("")} where id=$1 returning *`,
+    `update commerce.commandes set etat=$2, maj_le=now()${cols.map((k, i) => `, ${k}=$${i + 3}`).join("")}${
+      // Une nouvelle validation graphique annule tout bon à tirer antérieur.
+      vers === "attente_validation_graphique" ? ", bat_envoye_le=null, bat_approuve_le=null" : ""
+    } where id=$1 returning *`,
     [c.id, vers, ...cols.map((k) => champs[k])]
   );
   await consigner(tx, c.id, "etat", acteur, details, c.etat, vers);
   const maj = r.rows[0];
   const evt = (await tx.query<{ n: string }>(`select count(*) n from commerce.evenements where commande_id=$1`, [c.id])).rows[0].n;
-  await notifierEtat(tx, maj, vers, details, evt);
+  await notifierEtat(tx, maj, vers, acteur, details, evt);
   return maj;
 }
 
@@ -319,7 +380,7 @@ export async function creerCommande(brut: unknown): Promise<{ commande: Commande
       [
         numero, d.cleIdempotence, empreinte, d.client.email, d.client.nom, d.client.telephone, d.remise.mode,
         d.remise.codePostal, d.remise.commune, d.remise.adresse, totalArticles, elig.frais,
-        totalArticles + elig.frais, JSON.stringify({ ...d.consentements, le: new Date().toISOString() }),
+        totalArticles + elig.frais, JSON.stringify({ ...d.consentements, versionCgv: VERSION_CGV, le: new Date().toISOString() }),
       ]
     );
     const c = r.rows[0];
@@ -329,6 +390,11 @@ export async function creerCommande(brut: unknown): Promise<{ commande: Commande
         [c.id, l.cfg.id, l.cfg.offre, l.cfg.libelle, l.quantite, chiffrerBoutique(l.cfg.offre, 1)]
       );
     }
+    await tx.query(
+      `update commerce.fichiers set utilise=true where id in (
+         select (v->>'fichierId')::uuid from commerce.configurations k, jsonb_array_elements(k.donnees->'visuels') v where k.id = any($1::uuid[]))`,
+      [ids]
+    );
     await consigner(tx, c.id, "creation", "client", { total: c.total }, null, "attente_paiement");
     return c;
   });
@@ -357,63 +423,90 @@ const DUREE_SESSION_MIN = 60;
 
 /**
  * Renvoie l'adresse de paiement d'une commande, en réutilisant la session
- * ouverte. Le verrou de ligne empêche deux onglets d'en créer deux.
+ * ouverte. Stripe est appelé HORS transaction : sa lenteur n'immobilise ni
+ * verrou ni connexion. Chaque essai est d'abord inscrit en base avec son
+ * échéance, si bien qu'un appel interrompu se rejoue à l'identique (même clé
+ * d'idempotence, mêmes paramètres) sans créer deux sessions.
  */
 export async function ouvrirPaiement(commandeId: string): Promise<string> {
   exigerVenteOuverte();
-  return transaction(async (tx) => {
-    const c = await verrouiller(tx, commandeId);
+  const enAttente = (c: Commande) => {
     if (c.etat !== "attente_paiement") {
       throw new ErreurMetier(409, "Cette commande n'attend plus de paiement.", { code: "deja_traitee", suivi: lienSuivi(c.id) });
     }
-    if (c.stripe_session_id) {
-      const s = await stripe().checkout.sessions.retrieve(c.stripe_session_id);
-      if (s.status === "open" && s.url) return s.url;
-      if (s.status === "complete") {
-        throw new ErreurMetier(409, "Votre paiement est en cours de confirmation.", { code: "deja_traitee", suivi: lienSuivi(c.id) });
-      }
+  };
+  const c0 = await lireCommande(commandeId);
+  if (!c0) throw new ErreurMetier(404, "Commande introuvable.");
+  enAttente(c0);
+  let perimee: string | null = null;
+  if (c0.stripe_session_id) {
+    const s = await stripe().checkout.sessions.retrieve(c0.stripe_session_id);
+    if (s.status === "open" && s.url) return s.url;
+    if (s.status === "complete") {
+      throw new ErreurMetier(409, "Votre paiement est en cours de confirmation.", { code: "deja_traitee", suivi: lienSuivi(c0.id) });
     }
-    const lignes = (
-      await tx.query<Ligne>(`select * from commerce.lignes where commande_id=$1 order by id`, [c.id])
-    ).rows;
-    const essai = c.tentatives_paiement + 1;
-    const meta = { commande_id: c.id, numero: c.numero };
-    const session = await stripe().checkout.sessions.create(
-      {
-        mode: "payment",
-        payment_method_types: ["card"],
-        locale: "fr",
-        client_reference_id: c.id,
-        customer_email: c.email,
-        metadata: meta,
-        payment_intent_data: { metadata: meta, statement_descriptor_suffix: "MONBARIL", description: `MonBaril ${c.numero}` },
-        line_items: [
-          ...lignes.map((l) => ({
-            quantity: l.quantite,
-            price_data: {
-              currency: "eur",
-              unit_amount: l.prix_unitaire,
-              product_data: { name: `Baril ${OFFRE_LABEL[l.offre]}`, description: l.libelle.slice(0, 250) },
-            },
-          })),
-          ...(c.frais > 0
-            ? [{ quantity: 1, price_data: { currency: "eur", unit_amount: c.frais, product_data: { name: "Livraison locale" } } }]
-            : []),
-        ],
-        success_url: `${baseUrl()}/success?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: lienSuivi(c.id),
-        expires_at: Math.floor(Date.now() / 1000) + DUREE_SESSION_MIN * 60,
-      },
-      { idempotencyKey: `mb-${c.id}-${essai}` }
-    );
-    await tx.query(
-      `update commerce.commandes set stripe_session_id=$2, stripe_session_url=$3, tentatives_paiement=$4, maj_le=now() where id=$1`,
-      [c.id, session.id, session.url, essai]
-    );
-    await consigner(tx, c.id, "paiement_ouvert", "systeme", { essai });
-    if (!session.url) throw new ErreurMetier(502, "Le paiement n'a pas pu s'ouvrir. Réessayez.");
-    return session.url;
+    perimee = c0.stripe_session_id;
+  }
+
+  const { c, lignes } = await transaction(async (tx) => {
+    const c = await verrouiller(tx, commandeId);
+    enAttente(c);
+    if (c.stripe_session_id && c.stripe_session_id !== perimee) return { c, lignes: [] as Ligne[] };
+    // Un essai inscrit mais sans session est rejoué tel quel s'il reste valable
+    // (Stripe exige au moins 30 minutes devant soi).
+    const rejouable = !c.stripe_session_id && c.tentatives_paiement > 0 && c.paiement_expire && c.paiement_expire.getTime() > Date.now() + 32 * 60_000;
+    const maj = rejouable
+      ? c
+      : (
+          await tx.query<Commande>(
+            `update commerce.commandes set tentatives_paiement=tentatives_paiement+1, paiement_expire=$2, stripe_session_id=null, stripe_session_url=null, maj_le=now() where id=$1 returning *`,
+            [c.id, new Date(Math.floor(Date.now() / 1000) * 1000 + DUREE_SESSION_MIN * 60_000)]
+          )
+        ).rows[0];
+    const lignes = (await tx.query<Ligne>(`select * from commerce.lignes where commande_id=$1 order by id`, [c.id])).rows;
+    return { c: maj, lignes };
   });
+  if (c.stripe_session_id && c.stripe_session_url) return c.stripe_session_url; // un autre onglet vient de l'ouvrir
+
+  const meta = { commande_id: c.id, numero: c.numero };
+  const session = await stripe().checkout.sessions.create(
+    {
+      mode: "payment",
+      payment_method_types: ["card"],
+      locale: "fr",
+      client_reference_id: c.id,
+      customer_email: c.email,
+      metadata: meta,
+      payment_intent_data: { metadata: meta, statement_descriptor_suffix: "MONBARIL", description: `MonBaril ${c.numero}` },
+      line_items: [
+        ...lignes.map((l) => ({
+          quantity: l.quantite,
+          price_data: {
+            currency: "eur",
+            unit_amount: l.prix_unitaire,
+            product_data: { name: `Baril ${OFFRE_LABEL[l.offre]}`, description: l.libelle.slice(0, 250) },
+          },
+        })),
+        ...(c.frais > 0
+          ? [{ quantity: 1, price_data: { currency: "eur", unit_amount: c.frais, product_data: { name: "Livraison locale" } } }]
+          : []),
+      ],
+      success_url: `${baseUrl()}/success?session_id={CHECKOUT_SESSION_ID}`,
+      // Sans jeton : cette adresse est connue de Stripe.
+      cancel_url: `${baseUrl()}/commande`,
+      expires_at: Math.floor(c.paiement_expire!.getTime() / 1000),
+    },
+    { idempotencyKey: `mb-${c.id}-${c.tentatives_paiement}` }
+  );
+  if (!session.url) throw new ErreurMetier(502, "Le paiement n'a pas pu s'ouvrir. Réessayez.");
+  await transaction(async (tx) => {
+    const u = await tx.query(
+      `update commerce.commandes set stripe_session_id=$2, stripe_session_url=$3, maj_le=now() where id=$1 and tentatives_paiement=$4 and stripe_session_id is null`,
+      [c.id, session.id, session.url, c.tentatives_paiement]
+    );
+    if (u.rowCount) await consigner(tx, c.id, "paiement_ouvert", "systeme", { essai: c.tentatives_paiement });
+  });
+  return session.url;
 }
 
 /**
@@ -456,9 +549,13 @@ export async function confirmerPaiement(tx: Tx, session: Stripe.Checkout.Session
       ? `montant ${session.amount_total} reçu pour ${c.total} attendu`
       : session.currency !== "eur"
         ? `devise ${session.currency}`
-        : c.etat !== "attente_paiement"
-          ? `commande déjà « ${ETAT_LABEL[c.etat]} »`
-          : null;
+        : typeof session.livemode === "boolean" && session.livemode !== paiementReel()
+          ? "paiement de test sur une boutique réelle, ou l'inverse"
+          : c.montant_rembourse > 0
+            ? "déjà remboursé chez Stripe"
+            : c.etat !== "attente_paiement"
+              ? `commande déjà « ${ETAT_LABEL[c.etat]} »`
+              : null;
   await tx.query(`update commerce.commandes set stripe_paiement_id=$2 where id=$1`, [c.id, pi]);
   if (anomalie) {
     await signaler(tx, {
@@ -477,15 +574,23 @@ export async function confirmerPaiement(tx: Tx, session: Stripe.Checkout.Session
     return "incident";
   }
 
-  const n = (await tx.query<{ n: string }>(`select nextval('commerce.seq_facture') n`)).rows[0].n;
-  await tx.query(`update commerce.commandes set facture_numero=$2 where id=$1`, [
-    c.id,
-    `F-${new Date().getFullYear()}-${String(n).padStart(4, "0")}`,
-  ]);
-  let maj = await transiter(tx, c, "payee", "stripe", { paiement: pi }, { paye_le: new Date() });
-  await apresPaiement(tx, maj);
-  maj = await verrouiller(tx, c.id);
+  const maj = await transiter(tx, { ...c, stripe_paiement_id: pi }, "payee", "stripe", { paiement: pi }, { paye_le: new Date() });
+  await finaliserPaiement(tx, maj);
   return "confirme";
+}
+
+/**
+ * Tout ce qu'un paiement valide déclenche : facture, confirmation, dossier.
+ * Appelée aussi quand la gestion lève un incident de paiement. Rejouable.
+ */
+export async function finaliserPaiement(tx: Tx, c: Commande) {
+  if (!c.paye_le) throw new ErreurMetier(409, "Cette commande n'est pas payée.");
+  if (!c.facture_numero) {
+    const numero = await emettre(tx, c, "facture", c.total);
+    await tx.query(`update commerce.commandes set facture_numero=$2 where id=$1`, [c.id, numero]);
+    c = { ...c, facture_numero: numero };
+  }
+  await apresPaiement(tx, c);
 }
 
 /** Oriente une commande payée : fabrication directe, ou validation graphique. */
@@ -496,6 +601,7 @@ async function apresPaiement(tx: Tx, c: Commande) {
       [c.id]
     )
   ).rows;
+  const retractable = lignes.some((l) => l.offre !== "custom");
   const doute = lignes.some((l) => l.avertissements.length > 0);
   const detail: [string, string][] = lignes.map((l) => [
     `Baril ${OFFRE_LABEL[l.offre]} × ${l.quantite}`,
@@ -507,11 +613,15 @@ async function apresPaiement(tx: Tx, c: Commande) {
     sujet: `${c.numero} — commande et paiement confirmés`,
     titre: "Merci, votre commande est confirmée",
     paragraphes: [
-      `Bonjour ${prenom(c.nom)},`,
+      saluer(c.nom),
       `Votre paiement de ${formatEuros(c.total)} est bien reçu.`,
       doute
         ? "Un de vos visuels mérite une vérification : nous vous soumettrons un bon à tirer avant toute fabrication."
         : "Votre dossier est transmis à la fabrication. Vous pouvez encore ajuster la teinte ou la finition tant qu'elle n'a pas commencé.",
+      `Votre facture est disponible sur la page de suivi. Conditions de vente acceptées : version du ${VERSION_CGV.split("-").reverse().join("/")}, ${baseUrl()}/terms — conservez cet e-mail.`,
+      retractable
+        ? `Droit de rétractation : 14 jours après la remise de votre baril, sans motif, depuis la page de suivi ou par e-mail à contact@monbaril.fr avec ce texte : « Je vous notifie ma rétractation du contrat portant sur la commande ${c.numero}, commandée le [date], reçue le [date]. Nom, adresse, date. »${lignes.some((l) => l.offre === "custom") ? " Les barils Custom, confectionnés selon vos spécifications, n'y sont pas soumis (art. L.221-28 3° du Code de la consommation)." : ""}`
+        : "Votre baril Custom est confectionné selon vos spécifications : il n'est pas soumis au droit de rétractation (art. L.221-28 3° du Code de la consommation). Vos garanties légales s'appliquent pleinement.",
     ],
     liste: [
       ...detail,
@@ -546,12 +656,14 @@ export async function paiementEchoue(tx: Tx, commandeId: string, motif: string) 
   if (!c || c.etat !== "attente_paiement") return;
   await consigner(tx, c.id, "paiement_echoue", "stripe", { motif });
   await mettreEnFile(tx, {
-    cle: `${c.id}:echec:${c.tentatives_paiement}`,
+    cle: `${c.id}:echec`,
+    // Beaucoup de refus sont suivis d'un succès dans la minute.
+    siImpayeeDans: 30,
     destinataire: c.email,
     sujet: `${c.numero} — votre paiement n'a pas abouti`,
     titre: "Votre paiement n'a pas abouti",
     paragraphes: [
-      `Bonjour ${prenom(c.nom)},`,
+      saluer(c.nom),
       "Votre banque n'a pas validé le paiement et rien n'a été débité. Votre configuration est conservée.",
       "Vous pouvez réessayer avec la même carte ou une autre.",
     ],
@@ -568,11 +680,12 @@ export async function sessionExpiree(tx: Tx, session: Stripe.Checkout.Session) {
   await consigner(tx, c.id, "session_expiree", "stripe");
   await mettreEnFile(tx, {
     cle: `${c.id}:abandon`,
+    siImpayeeDans: 60,
     destinataire: c.email,
     sujet: `${c.numero} — votre baril vous attend`,
     titre: "Votre configuration est conservée",
     paragraphes: [
-      `Bonjour ${prenom(c.nom)},`,
+      saluer(c.nom),
       "Votre commande n'a pas été payée : rien n'a été débité. Vous pouvez la reprendre là où vous l'avez laissée, pendant sept jours. Ce message est le seul que nous vous enverrons à ce sujet.",
     ],
     lien: { libelle: "Reprendre ma commande", url: lienSuivi(c.id) },
@@ -580,26 +693,70 @@ export async function sessionExpiree(tx: Tx, session: Stripe.Checkout.Session) {
   });
 }
 
-export async function remboursementRecu(tx: Tx, paiementId: string, total: number, complet: boolean) {
-  const r = await tx.query<Commande>(`select * from commerce.commandes where stripe_paiement_id=$1 for update`, [paiementId]);
+export async function remboursementRecu(tx: Tx, paiementId: string, total: number, complet: boolean, commandeId?: string) {
+  const r = await tx.query<Commande>(
+    `select * from commerce.commandes where stripe_paiement_id=$1 or id::text=$2 order by (stripe_paiement_id=$1) desc nulls last limit 1 for update`,
+    [paiementId, commandeId ?? ""]
+  );
   const c = r.rows[0];
-  if (!c) return;
+  if (!c) {
+    await signaler(tx, { cle: `remboursement:${paiementId}:${total}`, gravite: "critique", titre: "Remboursement sans commande correspondante", details: { paiement: paiementId, montant: total } });
+    return;
+  }
   if (total <= c.montant_rembourse) return;
+  const delta = total - c.montant_rembourse;
   await tx.query(`update commerce.commandes set montant_rembourse=$2, maj_le=now() where id=$1`, [c.id, total]);
   c.montant_rembourse = total;
   await consigner(tx, c.id, "remboursement", "stripe", { total, complet });
-  if (complet && transitionPermise(c.etat, "annulee", "stripe")) await transiter(tx, c, "annulee", "stripe", {});
-  else {
+  if (c.facture_numero) await emettre(tx, c, "avoir", delta);
+  if (complet && c.paye_le && transitionPermise(c.etat, "annulee", "stripe")) {
+    await transiter(tx, c, "annulee", "stripe", {});
+    return;
+  }
+  if (complet && !["annulee", "remise", "cloturee"].includes(c.etat)) {
+    // Argent rendu, pièce en cours : quelqu'un doit décider de son sort.
+    await signaler(tx, { cle: `rembourse:${c.id}:${total}`, gravite: "critique", titre: `${c.numero} remboursée en cours de fabrication`, details: { etat: ETAT_LABEL[c.etat] }, commandeId: c.id });
+    if (c.paye_le && transitionPermise(c.etat, "incident", "stripe")) await transiter(tx, c, "incident", "stripe", { motif: "remboursement total" });
+  }
+  await mettreEnFile(tx, {
+    cle: `${c.id}:rembourse:${total}`,
+    destinataire: c.email,
+    sujet: `${c.numero} — remboursement émis`,
+    titre: "Remboursement émis",
+    paragraphes: [saluer(c.nom), `Un remboursement cumulé de ${formatEuros(total)} a été émis sur votre moyen de paiement. L'avoir est disponible sur la page de suivi.`],
+    lien: { libelle: "Voir ma commande", url: lienSuivi(c.id) },
+    commandeId: c.id,
+  });
+}
+
+/** Rétractation en ligne : enregistrée et accusée immédiatement, traitée par un humain. */
+export async function seRetracter(commandeId: string, motif: string) {
+  return transaction(async (tx) => {
+    const c = await verrouiller(tx, commandeId);
+    if (c.retractation_le) return { deja: true };
+    const possible = !!c.paye_le && c.etat !== "annulee" && (!c.remise_le || Date.now() - c.remise_le.getTime() <= 15 * 864e5);
+    const concernees = (await tx.query<Ligne>(`select * from commerce.lignes where commande_id=$1 and offre <> 'custom'`, [c.id])).rows;
+    if (!possible || concernees.length === 0) {
+      throw new ErreurMetier(409, "Cette commande n'ouvre pas, ou plus, droit à rétractation. Écrivez-nous si vous pensez qu'il s'agit d'une erreur.");
+    }
+    await tx.query(`update commerce.commandes set retractation_le=now(), maj_le=now() where id=$1`, [c.id]);
+    await consigner(tx, c.id, "retractation", "client", { message: motif, lignes: concernees.map((l) => l.id) });
+    const liste: [string, string][] = concernees.map((l) => [`Baril ${OFFRE_LABEL[l.offre]} × ${l.quantite}`, l.libelle]);
+    const quand = new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris" });
     await mettreEnFile(tx, {
-      cle: `${c.id}:rembourse:${total}`,
+      cle: `${c.id}:retractation`,
       destinataire: c.email,
-      sujet: `${c.numero} — remboursement émis`,
-      titre: "Remboursement émis",
-      paragraphes: [`Bonjour ${prenom(c.nom)},`, `Un remboursement cumulé de ${formatEuros(total)} a été émis sur votre moyen de paiement.`],
+      sujet: `${c.numero} — rétractation enregistrée`,
+      titre: "Votre rétractation est enregistrée",
+      paragraphes: [saluer(c.nom), `Nous accusons réception de votre rétractation le ${quand} (heure de Paris).`, "Nous revenons vers vous pour le retour, s'il y a lieu, et le remboursement, selon nos conditions de vente."],
+      liste,
       lien: { libelle: "Voir ma commande", url: lienSuivi(c.id) },
       commandeId: c.id,
     });
-  }
+    await signaler(tx, { cle: `retractation:${c.id}`, gravite: "critique", titre: `${c.numero} : rétractation du client`, details: { etat: ETAT_LABEL[c.etat], recue: quand }, commandeId: c.id });
+    if (transitionPermise(c.etat, "incident", "systeme")) await transiter(tx, c, "incident", "systeme", { motif: "rétractation" });
+    return { deja: false };
+  });
 }
 
 // ── Actions du client ───────────────────────────────────────────────────────
@@ -656,7 +813,11 @@ export async function modifierLigne(
       )
     ).rows[0];
     await tx.query(`update commerce.lignes set configuration_id=$2, libelle=$3 where id=$1`, [l.id, k.id, libelle]);
-    await tx.query(`update commerce.commandes set maj_le=now() where id=$1`, [c.id]);
+    // Un bon à tirer approuvé ne vaut que pour ce qui a été approuvé.
+    await tx.query(`update commerce.commandes set maj_le=now(), bat_envoye_le=null, bat_approuve_le=null where id=$1`, [c.id]);
+    if (c.etat === "prete_fabrication" && (c.bat_approuve_le || verdict.avertissements.length > 0)) {
+      await transiter(tx, c, "attente_validation_graphique", "systeme", { motif: "modification après accord" });
+    }
     await consigner(tx, c.id, "modification", acteur, {
       ligne: l.id, avant: l.libelle, apres: libelle, configurationAvant: l.configuration_id, configurationApres: k.id,
     });
@@ -666,7 +827,7 @@ export async function modifierLigne(
       destinataire: c.email,
       sujet: `${c.numero} — modification enregistrée`,
       titre: "Votre modification est enregistrée",
-      paragraphes: [`Bonjour ${prenom(c.nom)},`, "La fabrication n'avait pas commencé : votre dossier est à jour, sans supplément."],
+      paragraphes: [saluer(c.nom), "La fabrication n'avait pas commencé : votre dossier est à jour, sans supplément."],
       liste: [["Avant", l.libelle], ["Désormais", libelle]],
       lien: { libelle: "Vérifier ma commande", url: lienSuivi(c.id) },
       commandeId: c.id,
@@ -706,7 +867,7 @@ export async function envoyerBat(tx: Tx, c: Commande, acteur: Acteur, message: s
     sujet: `${c.numero} — votre bon à tirer à valider`,
     titre: "Votre bon à tirer vous attend",
     paragraphes: [
-      `Bonjour ${prenom(c.nom)},`,
+      saluer(c.nom),
       ...(message ? [message] : []),
       "Vérifiez la teinte, la finition, la position et la taille de vos visuels. La fabrication ne commencera qu'après votre accord.",
     ],

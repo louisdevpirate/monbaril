@@ -13,7 +13,7 @@ export default async function FileAtelier({ searchParams }: { searchParams: Prom
   const l = await q<{ id: string; numero: string; etat: Etat; paye_le: Date; barils: string; articles: string }>(
     `select c.id, c.numero, c.etat, c.paye_le, sum(l.quantite) barils, string_agg(l.quantite || ' × ' || initcap(l.offre) || ' — ' || l.libelle, E'\n' order by l.id) articles
      from commerce.commandes c join commerce.lignes l on l.commande_id=c.id
-     where c.etat = any($1) group by c.id order by c.paye_le`,
+     where c.etat = any($1) and c.paye_le is not null group by c.id order by c.paye_le`,
     [ORDRE]
   );
   return (

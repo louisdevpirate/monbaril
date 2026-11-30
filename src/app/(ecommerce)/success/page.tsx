@@ -19,10 +19,11 @@ interface Resultat {
 
 function Contenu() {
   const id = useSearchParams().get("session_id");
-  const { clearCart } = useCart();
+  const { cart, ready, removeFromCart } = useCart();
   const [r, setR] = useState<Resultat | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const vu = useRef(false);
+  const [payees, setPayees] = useState<string[]>([]);
 
   useEffect(() => {
     if (!id) {
@@ -39,7 +40,12 @@ function Contenu() {
         if (x.payee) {
           if (vu.current) return;
           vu.current = true;
-          clearCart();
+          setPayees(x.lignes.map((l) => l.configurationId));
+          try {
+            sessionStorage.removeItem("monbaril:commande:cle");
+          } catch {
+            /* stockage indisponible */
+          }
           trackPurchase({
             transactionId: x.numero,
             value: x.total / 100,
@@ -54,7 +60,14 @@ function Contenu() {
     return () => {
       vivant = false;
     };
-  }, [id, clearCart]);
+  }, [id]);
+
+  // Seuls les barils de CETTE commande quittent le panier : recharger une
+  // ancienne confirmation n'en vide pas un nouveau.
+  useEffect(() => {
+    if (!ready) return;
+    for (const i of cart) if (payees.includes(i.configurationId)) void removeFromCart(i.id);
+  }, [ready, payees, cart, removeFromCart]);
 
   if (erreur) {
     return (
@@ -72,7 +85,7 @@ function Contenu() {
       <h1 className="mt-4 font-bebas-neue uppercase text-6xl lg:text-8xl leading-[0.9]">{r.payee ? "Merci. C'est lancé." : "Paiement en cours"}</h1>
       <p className="mt-6 text-lg text-gray-600 max-w-xl leading-relaxed">
         {r.payee
-          ? `Votre paiement de ${formatEuros(r.total)} est confirmé. Tout est parti à ${r.email} : confirmation, facture et lien de suivi.`
+          ? `Votre paiement de ${formatEuros(r.total)} est confirmé. La confirmation et votre lien de suivi partent à ${r.email} ; la facture vous attend sur la page de suivi.`
           : "Votre banque n'a pas encore confirmé. Cette page se met à jour toute seule ; vous recevrez aussi un e-mail."}
       </p>
       <ul className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
