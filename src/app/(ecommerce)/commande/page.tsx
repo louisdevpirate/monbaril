@@ -194,7 +194,7 @@ export default function CommandePage() {
           <p className="text-xs text-gray-500 mt-1 mb-6">TVA non applicable, art. 293 B du CGI. Fabrication à la commande, délai indicatif de 7 à 10 jours ouvrés.</p>
           <div ref={alerte} className="space-y-4">
             {erreur && <Alerte>{erreur}</Alerte>}
-            <CTAButton type="submit" fullWidth showArrow={false} disabled={envoi || (!!elig && !elig.eligible) || !c.cgv || !c.configuration || (custom && !c.personnalise)}>
+            <CTAButton type="submit" fullWidth showArrow={false} disabled={envoi || (!!elig && !elig.eligible)}>
               {envoi ? "Ouverture du paiement…" : "Commander avec obligation de paiement"}
             </CTAButton>
           </div>

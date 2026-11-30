@@ -17,7 +17,7 @@ export function Champ({ label, erreur, aide, ...p }: { label: string; erreur?: s
 export function Case({ checked, onChange, children, name }: { checked: boolean; onChange: (v: boolean) => void; children: ReactNode; name: string }) {
   return (
     <label className="flex items-start gap-3 cursor-pointer py-1">
-      <input type="checkbox" name={name} checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 w-5 h-5 shrink-0 accent-orange-500" />
+      <input type="checkbox" required name={name} checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 w-5 h-5 shrink-0 accent-orange-500" />
       <span className="text-sm text-gray-700 leading-relaxed">{children}</span>
     </label>
   );
