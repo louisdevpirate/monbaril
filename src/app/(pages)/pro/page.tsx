@@ -1,837 +1,429 @@
-"use client";
-
-import { useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import { toast } from "sonner";
 import CTAButton from "@/components/ui/CTAButton";
 import Footer from "@/components/sections/Footer";
 import BarilBlueprint from "@/components/pro/BarilBlueprint";
-import { useWebMCPTool } from "@/hooks/useWebMCPTool";
+import Repere from "@/components/pro/Repere";
+import { BoutonImprimer, Devis, EspaceEntreprise, Packs } from "@/components/pro/EspaceEntreprise";
+import { HammerIcon, CustomIcon, MedalIcon } from "@/components/icons/icons";
+import { FUT, ZONES, ZONE_IDS, hauteurZone } from "@/lib/offre/produit";
+import { REMISE } from "@/lib/offre/territoire";
 import {
-  HammerIcon,
-  TruckIcon,
-  CustomIcon,
-  HandshakeIcon,
-  MedalIcon,
-  ClockIcon,
-} from "@/components/icons/icons";
+  MENTION_TVA,
+  PALIERS_ENTREPRISE,
+  PRIX_UNITAIRE,
+  QUANTITE_MIN_ENTREPRISE,
+  chiffrerEntreprise,
+  formatEuros,
+} from "@/lib/offre/tarif";
 
-const SECTORS = [
-  {
-    ref: "01",
-    title: "Concessions auto & moto",
-    description:
-      "Un baril aux couleurs de la marque dans le hall, en bout de ligne d'exposition ou comme table d'accueil. La teinte constructeur existe en RAL : on la reproduit à l'identique.",
-    image: "/images/pro/concession.png",
-  },
-  {
-    ref: "02",
-    title: "Bars, restaurants & hôtels",
-    description:
-      "Mange-debout, table basse de lounge, support de terrasse. L'acier tient le passage, la finition thermolaquée tient les chocs et le nettoyage quotidien.",
-    image: "/images/thermolaquage/black-loft.png",
-  },
-  {
-    ref: "03",
-    title: "Showrooms & retail",
-    description:
-      "Présentoir de vitrine ou mobilier de corner, décliné dans la teinte de l'enseigne. Série homogène, même finition d'un magasin à l'autre.",
-    image: "/images/thermolaquage/blue-swedish.png",
-  },
-  {
-    ref: "04",
-    title: "Salons, événementiel & PLV",
-    description:
-      "Un stand qu'on remarque de loin, réutilisable salon après salon — là où le carton part à la benne le dimanche soir.",
-    image: "/images/thermolaquage/street-yellow.png",
-  },
-];
+const prixMini = Math.min(...PALIERS_ENTREPRISE.flatMap((p) => (p.unitaire === null ? [] : [p.unitaire])));
 
-const STEPS = [
+/**
+ * Démonstrations sectorielles (§43). Enseignes fictives, mots génériques,
+ * graphismes dessinés pour l'occasion : chaque image porte la mention à
+ * l'écran. Ne jamais y mettre la marque d'un prospect sans son accord.
+ */
+const DEMOS = [
   {
-    n: "01",
-    title: "Vous nous dites quoi",
-    text: "Quantité, secteur, teinte RAL si vous la connaissez, logo à marquer ou non. Le formulaire ci-dessous suffit — pas besoin de brief formaté.",
+    image: "/images/pro/demos/garage.webp",
+    titre: "Concessions, garages, ateliers",
+    texte:
+      "Un numéro, un damier, la couleur de la maison. Le fût vient du même monde que les machines : il tient le hall sans qu'on ait à l'expliquer.",
+    alt: "Trois barils rouges et noirs marqués du mot « Garage », sur un sol à damier. Enseigne fictive, rendu 3D.",
+    place: "lg:col-span-7",
   },
   {
-    n: "02",
-    title: "Devis sous 48 h",
-    text: "Prix unitaire dégressif selon le volume, délai de fabrication ferme, frais de livraison chiffrés. Un seul document, pas d'aller-retour inutile.",
+    image: "/images/pro/demos/bar.webp",
+    titre: "Bars, restaurants, hôtels",
+    texte:
+      "Deux teintes reprises de la salle, un motif d'affiche. Une présence à l'entrée, près du comptoir ou dans le lobby.",
+    alt: "Deux barils vert et crème marqués du mot « Comptoir », devant un mur vert. Enseigne fictive, rendu 3D.",
+    place: "lg:col-span-5",
   },
   {
-    n: "03",
-    title: "Validation avant peinture",
-    text: "Vous recevez le rendu de la teinte et du placement du logo. Rien ne part au four tant que vous n'avez pas validé.",
+    image: "/images/pro/demos/sport.webp",
+    titre: "Salles de sport, coworkings",
+    texte: "Jaune franc, gris anthracite, signes graphiques lisibles depuis l'autre bout de l'espace.",
+    alt: "Trois barils jaunes et gris marqués « La salle ». Enseigne fictive, rendu 3D.",
+    place: "lg:col-span-5",
   },
   {
-    n: "04",
-    title: "Fabrication et livraison",
-    text: "Décapage, traitement antirouille, thermolaquage, marquage. Livraison sur palette à l'adresse de votre choix, ou retrait à l'atelier de Longvic (21), en périphérie de Dijon.",
+    image: "/images/pro/demos/evenement.webp",
+    titre: "Événements, salons, commerces",
+    texte:
+      "Une série identique pour baliser un lieu : accueil, scène, parcours. Elle ressort l'année suivante.",
+    alt: "Quatre barils roses et bleus marqués « Scène », sur une estrade. Enseigne fictive, rendu 3D.",
+    place: "lg:col-span-7",
   },
 ];
 
 const ARGUMENTS = [
   {
     icon: CustomIcon,
-    title: "Votre charte, à l'identique",
-    text: "Teinte RAL exacte, finition mat, brillant ou grainé, logo marqué. Vous envoyez le fichier, on s'occupe du reste — aucun design à créer de votre côté.",
+    title: "Votre teinte, vos visuels",
+    text: "Une référence RAL pour le fût, trois bandes entre les nervures pour votre logo et vos graphismes. Vous fournissez les fichiers.",
   },
   {
     icon: MedalIcon,
-    title: "Une série homogène",
-    text: "Dix barils commandés ensemble sortent du même bain de poudre et de la même cuisson : pas d'écart de teinte d'une pièce à l'autre.",
+    title: "Un lot homogène",
+    text: "Même teinte, même finition, mêmes visuels pour tout le lot. Plusieurs versions dans une même commande ? Nous les chiffrons à part.",
   },
   {
     icon: HammerIcon,
-    title: "Thermolaquage, pas peinture",
-    text: "Poudre appliquée par procédé électrostatique et cuite au four. Résistant aux chocs, aux rayures et aux UV — conçu pour un usage recevant du public.",
-  },
-  {
-    icon: HandshakeIcon,
-    title: "Tarif dégressif dès 5 unités",
-    text: "Le prix unitaire baisse avec le volume. Facture au nom de la société, TVA récupérable, paiement par virement possible.",
-  },
-  {
-    icon: TruckIcon,
-    title: "Livraison sur palette",
-    text: "France métropolitaine et Monaco, livraison groupée pour les séries. Retrait gratuit à l'atelier de Longvic (21), en périphérie de Dijon, sur rendez-vous.",
-  },
-  {
-    icon: ClockIcon,
-    title: "Fabriqué à la commande",
-    text: "Aucun stock, aucune série morte : chaque baril part de son fût d'origine, décapé puis remis en peinture pour vous.",
+    title: "De la matière, pas du carton",
+    text: `Un vrai fût d'acier, tôle de ${FUT.epaisseurTole} mm, thermolaqué au four. ${FUT.hauteur} mm de haut : on le voit avant de lire ce qui est écrit dessus.`,
   },
 ];
 
-const FAQ_PRO = [
+const STEPS = [
   {
-    id: 1,
-    question: "Y a-t-il un minimum de commande ?",
-    answer:
-      "Non. Vous pouvez commander une pièce unique pour tester le rendu avant d'engager une série. Le tarif dégressif, lui, démarre à partir de 5 unités.",
+    n: "1",
+    title: "Vous choisissez la quantité",
+    text: "Le prix s'affiche tout de suite. Le formulaire prend deux minutes ; seuls cinq champs sont obligatoires.",
   },
   {
-    id: 2,
-    question: "Sous quel format envoyer notre logo ?",
-    answer:
-      "Un vectoriel (SVG, AI, EPS, PDF) donne le meilleur résultat. Un PNG en haute définition sur fond transparent fonctionne aussi. Envoyez-le en réponse à notre devis, nous vous confirmerons sa faisabilité sur la surface courbe du fût.",
+    n: "2",
+    title: "Vous recevez la proposition",
+    text: "Elle arrive par e-mail, avec sa référence, le chiffrage et la liste de ce qui manque éventuellement.",
   },
   {
-    id: 3,
-    question: "Pouvez-vous reproduire exactement notre couleur de marque ?",
-    answer:
-      "Si votre charte donne une référence RAL, oui, à l'identique. Si elle est en Pantone, HEX ou CMJN, nous cherchons l'équivalent RAL le plus proche et vous le soumettons avant fabrication.",
+    n: "3",
+    title: "Vous validez le bon à tirer",
+    text: "Teinte et placement des visuels vous sont soumis. Rien n'est fabriqué sans votre accord écrit.",
   },
   {
-    id: 4,
-    question: "Quels sont les délais sur une série ?",
-    answer:
-      "Comptez 7 à 10 jours ouvrés de fabrication pour les petites séries, davantage au-delà de 25 unités. Le devis porte un délai ferme, calculé sur le plan de charge réel de l'atelier au moment de votre demande.",
-  },
-  {
-    id: 5,
-    question: "Comment se passe la facturation ?",
-    answer:
-      "Facture au nom de la société avec TVA détaillée et numéro de TVA intracommunautaire. Acompte à la commande, solde avant expédition. Paiement par virement ou carte.",
-  },
-  {
-    id: 6,
-    question: "Les barils sont-ils utilisables en extérieur ?",
-    answer:
-      "Oui. Le thermolaquage résiste aux UV et aux intempéries. Pour une exposition permanente en extérieur ou en bord de mer, dites-le nous : nous adaptons le traitement antirouille en conséquence.",
+    n: "4",
+    title: "Vous retirez à Longvic",
+    text: "Fabrication à la commande, puis enlèvement sur rendez-vous, en périphérie de Dijon.",
   },
 ];
 
-const EMPTY_FORM = {
-  company: "",
-  name: "",
-  email: "",
-  phone: "",
-  sector: "",
-  quantity: "",
-  ral: "",
-  logo: false,
-  deadline: "",
-  message: "",
-};
+const CONDITIONS: [string, string][] = [
+  [
+    "Tarif",
+    `Dégressif dès ${QUANTITE_MIN_ENTREPRISE} unités, à partir de ${formatEuros(prixMini)} l'unité. En dessous, tarif boutique (${formatEuros(PRIX_UNITAIRE.monochrome)} en Monochrome, ${formatEuros(PRIX_UNITAIRE.custom)} en Custom).`,
+  ],
+  ["Taxe", `Prix nets. ${MENTION_TVA} : aucune TVA n'est facturée, donc aucune n'est récupérable.`],
+  [
+    "Compris",
+    "Le fût préparé et thermolaqué dans une teinte RAL, la pose de vos visuels sur les bandes prévues, le bon à tirer.",
+  ],
+  [
+    "Non compris",
+    "La création d'un logo ou d'une illustration, le transport, toute demande hors des bandes ou hors nuancier RAL.",
+  ],
+  ["Territoire", "Entreprises de Côte-d'Or pendant cette première phase."],
+  ["Remise", `${REMISE.retrait.lieu}. Retrait gratuit, sur rendez-vous. La livraison locale n'est pas encore ouverte.`],
+  ["Délai", "7 à 10 jours ouvrés de fabrication, à titre indicatif, pour un petit lot. Le calendrier est précisé dans la proposition."],
+  ["Règlement", "Modalités indiquées dans la proposition. Facture au nom de votre société."],
+];
 
-/** Intitulé de section présenté comme un repère de plan : indice, filet, titre. */
-function Repere({
-  indice,
-  titre,
-  chapo,
-  sombre = false,
-}: {
-  indice: string;
-  titre: string;
-  chapo?: string;
-  sombre?: boolean;
-}) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
-      viewport={{ once: true }}
-      className="max-w-3xl mb-14"
-    >
-      <div className="flex items-center gap-4 mb-6">
-        <span
-          className={`font-mono text-[11px] tracking-[0.25em] ${
-            sombre ? "text-blue-200/60" : "text-[#1e3a8a]/55"
-          }`}
-        >
-          {indice}
-        </span>
-        <span
-          className={`h-px flex-1 ${sombre ? "bg-blue-200/20" : "bg-[#1e3a8a]/15"}`}
-        />
-      </div>
-      <h2
-        className={`text-4xl font-bold mb-5 ${
-          sombre ? "text-white" : "text-[#0a1a3c]"
-        }`}
-      >
-        {titre}
-      </h2>
-      {chapo && (
-        <p className={`text-xl ${sombre ? "text-blue-100/70" : "text-[#0a1a3c]/65"}`}>
-          {chapo}
-        </p>
-      )}
-    </motion.div>
-  );
-}
-
-const champ =
-  "w-full px-4 py-3 bg-white border border-[#1e3a8a]/20 rounded-none text-[#0a1a3c] " +
-  "focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition-colors";
-const etiquette =
-  "block font-mono text-[11px] tracking-[0.15em] uppercase text-[#1e3a8a]/70 mb-2";
+const FAQ_PRO: [string, string][] = [
+  [
+    "Y a-t-il un minimum de commande ?",
+    "Non. Le tarif Entreprise démarre à 5 unités ; en dessous, vous commandez au tarif boutique. Une pièce Custom permet de juger le rendu avant d'engager un lot.",
+  ],
+  [
+    "Sous quel format envoyer notre logo ?",
+    "Un fichier vectoriel (SVG, AI, EPS, PDF) donne le meilleur résultat. Un PNG haute définition sur fond transparent convient aussi. Envoyez-le en réponse à la proposition, une fois la demande enregistrée.",
+  ],
+  [
+    "Pouvez-vous reproduire notre couleur de marque ?",
+    "Si votre charte donne une référence RAL, c'est cette référence qui est commandée. Si elle est en Pantone, HEX ou CMJN, nous cherchons le RAL le plus proche et vous le soumettons avant fabrication.",
+  ],
+  [
+    "Comment sont posés les visuels ?",
+    "Ils sont appliqués sur le fût thermolaqué, dans les trois bandes lisses situées entre les nervures. Chaque placement passe par un bon à tirer.",
+  ],
+  [
+    "Quels sont les délais ?",
+    "Comptez 7 à 10 jours ouvrés de fabrication pour un petit lot, à titre indicatif ; davantage au-delà. Donnez-nous votre échéance : nous vous dirons si elle est tenable avant que vous ne commandiez.",
+  ],
+  [
+    "Livrez-vous ?",
+    "Pas encore. Les lots se retirent à Longvic, sur rendez-vous. Nous ouvrirons la livraison locale quand son prix et ses créneaux seront fixés.",
+  ],
+  [
+    "Peut-on les installer dehors ou y poser quelque chose ?",
+    "Le baril est vendu comme objet de décoration. Nous n'avons pas validé d'usage en extérieur permanent, ni de charge, ni d'emploi comme mobilier : décrivez votre projet et nous vous répondrons franchement.",
+  ],
+];
 
 export default function ProPage() {
-  const [formData, setFormData] = useState(EMPTY_FORM);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [openFAQ, setOpenFAQ] = useState<number | null>(null);
-
-  const handleInputChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
-  ) => {
-    const { name, value, type } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]:
-        type === "checkbox" ? (e.target as HTMLInputElement).checked : value,
-    }));
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: "Barils personnalisés pour entreprises",
+    serviceType: "Barils décoratifs thermolaqués personnalisés, en lot",
+    url: "https://www.monbaril.fr/pro",
+    provider: { "@id": "https://www.monbaril.fr/#organization" },
+    areaServed: { "@type": "AdministrativeArea", name: "Côte-d'Or" },
+    offers: PALIERS_ENTREPRISE.filter((p) => p.unitaire !== null).map((p) => ({
+      "@type": "Offer",
+      name: p.max ? `De ${p.min} à ${p.max} unités` : `${p.min} unités et plus`,
+      priceCurrency: "EUR",
+      price: (p.unitaire! / 100).toFixed(2),
+      eligibleQuantity: { "@type": "QuantitativeValue", minValue: p.min, ...(p.max ? { maxValue: p.max } : {}) },
+    })),
   };
-
-  const sendQuote = async (payload: typeof EMPTY_FORM) => {
-    const res = await fetch("/api/pro", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) throw new Error();
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    try {
-      await sendQuote(formData);
-      toast.success("Demande reçue ! Votre devis part sous 48 h ouvrées.");
-      setFormData(EMPTY_FORM);
-    } catch {
-      toast.error(
-        "Une erreur est survenue. Réessayez ou écrivez-nous à contact@monbaril.fr"
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  useWebMCPTool<{
-    company: string;
-    name: string;
-    email: string;
-    sector: string;
-    quantity: string;
-    phone?: string;
-    ral?: string;
-    logo?: boolean;
-    deadline?: string;
-    message?: string;
-  }>({
-    name: "request_pro_quote",
-    description:
-      "Envoie une demande de devis professionnel pour des barils personnalisés (logo, teinte RAL, volume).",
-    inputSchema: {
-      type: "object",
-      properties: {
-        company: { type: "string", description: "Nom de la société" },
-        name: { type: "string", description: "Nom du contact" },
-        email: { type: "string", description: "Email professionnel" },
-        phone: { type: "string", description: "Téléphone" },
-        sector: {
-          type: "string",
-          enum: [
-            "concession",
-            "restauration",
-            "retail",
-            "evenementiel",
-            "bureau",
-            "autre",
-          ],
-        },
-        quantity: {
-          type: "string",
-          enum: ["1-4", "5-9", "10-24", "25-49", "50+"],
-        },
-        ral: { type: "string", description: "Référence RAL souhaitée" },
-        logo: { type: "boolean", description: "Marquage du logo souhaité" },
-        deadline: { type: "string", description: "Échéance du projet" },
-        message: { type: "string", description: "Précisions sur le projet" },
-      },
-      required: ["company", "name", "email", "sector", "quantity"],
-    },
-    execute: async (input) => {
-      const payload = { ...EMPTY_FORM, ...input };
-      setFormData(payload);
-      setIsSubmitting(true);
-      try {
-        await sendQuote(payload);
-        setFormData(EMPTY_FORM);
-        return `Demande de devis envoyée pour ${input.company} (${input.quantity} barils).`;
-      } catch {
-        return `Erreur lors de l'envoi de la demande de devis de ${input.company}.`;
-      } finally {
-        setIsSubmitting(false);
-      }
-    },
-  });
+  const dix = chiffrerEntreprise(10);
 
   return (
-    <div className="min-h-screen">
-      {/* ── Hero : la planche de dessin ─────────────────────────── */}
-      <section className="relative bp-blue bp-grid text-white overflow-hidden">
-        <div className="relative max-w-[95%] mx-auto px-6 lg:px-10 py-20 lg:py-24">
-          <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-14 items-center">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-            >
-              <div className="flex items-center gap-4 mb-8">
-                <span className="font-mono text-[11px] tracking-[0.25em] text-orange-500">
-                  MB-200-01
-                </span>
-                <span className="h-px w-16 bg-blue-200/25" />
-                <span className="font-mono text-[11px] tracking-[0.25em] text-blue-200/60">
-                  PROFESSIONNELS
-                </span>
-              </div>
+    <EspaceEntreprise>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <div className="min-h-screen page-pro">
+        {/* En-tête imprimé : la page sert de support remis en main propre. */}
+        <div className="hidden print:flex justify-between items-baseline border-b border-black pb-2 mb-4 text-sm">
+          <strong>MonBaril™ — Offre Entreprise</strong>
+          <span>monbaril.fr/pro · contact@monbaril.fr · 07 70 59 36 04</span>
+        </div>
 
-              <h1 className="text-5xl lg:text-7xl font-bold mb-8 leading-[1.05]">
-                Vos barils, votre logo,
-                <br />
-                votre couleur.
-              </h1>
-              <p className="text-xl lg:text-2xl text-blue-100/75 leading-relaxed mb-10 max-w-2xl">
-                Des fûts industriels 200&nbsp;L décapés, thermolaqués à votre
-                teinte RAL et marqués à votre logo. Vous envoyez votre charte,
-                l&apos;atelier s&apos;occupe du reste — de 1 pièce à plusieurs
-                dizaines.
-              </p>
+        {/* ── Hero : la planche de dessin ─────────────────────────── */}
+        <section className="relative bp-blue bp-grid text-white overflow-hidden print:bg-none">
+          <div className="relative max-w-[95%] mx-auto px-6 lg:px-10 py-16 lg:py-20 print:p-0">
+            <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-14 items-center">
+              <div>
+                <h1 className="text-[3.4rem] sm:text-7xl lg:text-8xl font-bold mb-7 leading-[0.92] print:text-4xl print:text-black">
+                  Votre couleur,
+                  <br />
+                  votre logo,
+                  <br />
+                  <span className="text-orange-500">en série.</span>
+                </h1>
+                <p className="text-lg lg:text-xl text-blue-100/80 leading-relaxed mb-9 max-w-xl print:text-black print:mb-3 print:text-base">
+                  Des fûts d&apos;acier de 200&nbsp;L thermolaqués à votre teinte
+                  RAL, habillés de vos visuels. Dès {QUANTITE_MIN_ENTREPRISE}{" "}
+                  pièces, à partir de {formatEuros(prixMini)} l&apos;unité, pour
+                  les entreprises de Côte-d&apos;Or.
+                </p>
 
-              <div className="flex flex-col sm:flex-row gap-4">
-                <CTAButton href="#devis" className="!rounded-none">
-                  Demander un devis
-                </CTAButton>
-                {/* La variante secondaire est gris 900 : invisible sur le bleu
-                    de plan. On la passe en blanc plutôt que d'ajouter une
-                    variante au composant pour un seul usage. */}
-                <CTAButton
-                  href="/categories"
-                  variant="secondary"
-                  showArrow={false}
-                  className="!rounded-none !bg-white !text-[#0a1a3c] hover:!bg-blue-50"
-                >
-                  Voir les finitions
-                </CTAButton>
-              </div>
-
-              {/* Cartouche : les constantes du produit, comme en bas d'un plan. */}
-              <dl className="mt-14 grid grid-cols-2 sm:grid-cols-4 border-t border-l border-white/70">
-                {[
-                  ["Capacité", "200 L"],
-                  ["Hauteur", "910 mm"],
-                  ["Diamètre", "590 mm"],
-                  ["Teintes", "RAL au choix"],
-                ].map(([k, v]) => (
-                  <div
-                    key={k}
-                    className="border-r border-b border-white/70 px-4 py-3"
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4 print:hidden">
+                  <CTAButton href="#packs" className="!rounded-none">
+                    Voir les packs
+                  </CTAButton>
+                  <CTAButton
+                    href="#devis"
+                    variant="secondary"
+                    showArrow={false}
+                    className="!rounded-none !bg-white !text-[#0a1a3c] hover:!bg-blue-50"
                   >
-                    <dt className="font-mono text-[10px] tracking-[0.18em] uppercase text-blue-200/50">
-                      {k}
-                    </dt>
-                    <dd className="text-white mt-1 font-mono text-sm">{v}</dd>
-                  </div>
-                ))}
-              </dl>
+                    Demander une proposition
+                  </CTAButton>
+                </div>
 
-              <p className="font-mono text-[11px] tracking-[0.12em] text-blue-200/45 mt-6">
-                RÉPONSE SOUS 48 H OUVRÉES · DÉGRESSIF DÈS 5 UNITÉS · FABRIQUÉ À
-                DIJON
-              </p>
-            </motion.div>
+                {/* Cartouche : les constantes du produit, comme en bas d'un plan. */}
+                <dl className="mt-12 grid grid-cols-2 sm:grid-cols-4 border-t border-l border-white/50 max-w-2xl print:mt-3 print:border-gray-400">
+                  {[
+                    ["Contenance", `${FUT.volumeL} L`],
+                    ["Hauteur", `${FUT.hauteur} mm`],
+                    ["Diamètre", `${FUT.diametre} mm`],
+                    ["Poids", `≈ ${FUT.masseKg} kg`],
+                  ].map(([k, v]) => (
+                    <div key={k} className="border-r border-b border-white/50 px-4 py-3 print:border-gray-400">
+                      <dt className="text-xs text-blue-200/75 print:text-gray-700">{k}</dt>
+                      <dd className="text-white mt-1 font-mono text-sm print:text-black">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
 
-            <div className="hidden lg:flex justify-center">
-              <BarilBlueprint className="h-[640px] w-auto text-blue-200/85" />
+              <div className="hidden lg:flex justify-center print:hidden">
+                <BarilBlueprint className="h-[620px] w-auto text-blue-200/85" />
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ── Arguments ───────────────────────────────────────────── */}
-      <section className="bp-paper py-24">
-        <div className="max-w-[95%] mx-auto px-6 lg:px-10">
-          <Repere
-            indice="01 — POURQUOI"
-            titre="Pourquoi les pros nous appellent"
-            chapo="Un objet de marque qui ne ressemble à aucun goodie : assez solide pour rester dix ans dans un hall, assez singulier pour qu'on le remarque."
-          />
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 border-t border-l border-dashed border-[#1e3a8a]/30">
-            {ARGUMENTS.map((item, i) => {
-              const Icon = item.icon;
-              return (
-                <motion.div
-                  key={item.title}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: i * 0.07 }}
-                  viewport={{ once: true }}
-                  className="border-r border-b border-dashed border-[#1e3a8a]/30 p-8 hover:bg-white transition-colors group"
-                >
-                  <div className="flex items-center justify-between mb-6">
-                    <Icon className="w-7 h-7 text-orange-500" />
-                    <span className="font-mono text-[10px] tracking-[0.2em] text-[#1e3a8a]/35">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                  </div>
-                  <h3 className="text-xl font-bold text-[#0a1a3c] mb-3">
-                    {item.title}
-                  </h3>
-                  <p className="text-[#0a1a3c]/65 leading-relaxed">{item.text}</p>
-                </motion.div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Secteurs ────────────────────────────────────────────── */}
-      <section className="bp-paper bp-grid py-24 border-t border-[#1e3a8a]/10">
-        <div className="max-w-[95%] mx-auto px-6 lg:px-10">
-          <Repere
-            indice="02 — APPLICATIONS"
-            titre="Où nos barils travaillent"
-            chapo="Le même fût, quatre métiers différents. À chaque fois, la teinte et le marquage changent tout."
-          />
-
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            viewport={{ once: true }}
-            className="-mt-8 mb-14"
-          >
-            <CTAButton href="#devis" className="!rounded-none">
-              Chiffrer mon projet
-            </CTAButton>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 border-t border-l border-[#1e3a8a]/20">
-            {SECTORS.map((sector, i) => (
-              <motion.figure
-                key={sector.title}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: i * 0.08 }}
-                viewport={{ once: true }}
-                className="bg-white border-r border-b border-[#1e3a8a]/20"
-              >
-                <div className="relative h-72 m-3 mb-0 overflow-hidden">
-                  <Image
-                    src={sector.image}
-                    alt={sector.title}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                  />
-                </div>
-                <figcaption className="p-8">
-                  <div className="flex items-center gap-3 mb-3">
-                    <span className="font-mono text-[11px] tracking-[0.2em] text-orange-500">
-                      RÉF. {sector.ref}
-                    </span>
-                    <span className="h-px flex-1 bg-[#1e3a8a]/12" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-[#0a1a3c] mb-3">
-                    {sector.title}
-                  </h3>
-                  <p className="text-[#0a1a3c]/65 leading-relaxed">
-                    {sector.description}
-                  </p>
-                </figcaption>
-              </motion.figure>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Process ─────────────────────────────────────────────── */}
-      <section className="bp-paper py-24 border-t border-[#1e3a8a]/10">
-        <div className="max-w-[95%] mx-auto px-6 lg:px-10">
-          <Repere
-            indice="03 — DÉROULÉ"
-            titre="De votre logo au baril livré"
-            chapo="Quatre étapes, aucune surprise sur le prix ni sur le délai."
-          />
-
-          <div className="relative grid md:grid-cols-2 lg:grid-cols-4 gap-10">
-            {/* Filet de liaison entre les étapes, comme une ligne de cote. */}
-            <span
-              aria-hidden
-              className="hidden lg:block absolute left-0 right-0 top-7 h-px border-t border-dashed border-[#1e3a8a]/25"
-            />
-            {STEPS.map((step, i) => (
-              <motion.div
-                key={step.n}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: i * 0.1 }}
-                viewport={{ once: true }}
-                className="relative"
-              >
-                <div className="relative z-10 w-14 h-14 flex items-center justify-center border border-[#1e3a8a]/30 bg-[#f7f8fb] rounded-full font-mono text-sm text-[#0a1a3c] mb-6">
-                  {step.n}
-                </div>
-                <h3 className="text-xl font-bold text-[#0a1a3c] mb-3">
-                  {step.title}
-                </h3>
-                <p className="text-[#0a1a3c]/65 leading-relaxed">{step.text}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Devis ───────────────────────────────────────────────── */}
-      <section id="devis" className="bp-blue bp-grid py-24 scroll-mt-16">
-        <div className="max-w-[95%] mx-auto px-6 lg:px-10">
-          <div className="grid lg:grid-cols-[1fr_1.4fr] gap-16">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.7 }}
-              viewport={{ once: true }}
-            >
+        {/* ── Packs ───────────────────────────────────────────────── */}
+        <section id="packs" className="bp-blue bp-grid pt-6 pb-20 lg:pb-24 scroll-mt-16 print:bg-none print:py-4">
+          <div className="max-w-[95%] mx-auto px-4 sm:px-6 lg:px-10 print:px-0">
+            <div className="pt-14 border-t border-white/10 print:pt-0 print:border-0">
               <Repere
-                indice="04 — DEVIS"
-                titre="Demandez votre devis"
-                chapo="Dites-nous simplement combien de barils et pour quel usage. Nous revenons vers vous sous 48 h ouvrées avec un prix unitaire, un délai ferme et les frais de livraison."
+                indice="01 — PACKS"
+                titre="Plus le lot grandit, plus l'unité baisse"
+                chapo="Le prix unitaire suit la quantité. Jusqu'à 49 barils, le total est connu avant de nous écrire."
                 sombre
               />
-              <div className="space-y-4 text-blue-200/60 text-sm">
-                <p>
-                  Vous préférez le téléphone ou l&apos;email&nbsp;?
-                  <br />
-                  <a
-                    href="mailto:contact@monbaril.fr"
-                    className="text-orange-500 hover:underline font-mono"
-                  >
-                    contact@monbaril.fr
-                  </a>
-                </p>
-                <p>
-                  Envoyez votre logo en réponse à notre devis — inutile de le
-                  joindre maintenant.
-                </p>
-              </div>
-            </motion.div>
-
-            <motion.form
-              onSubmit={handleSubmit}
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.7 }}
-              viewport={{ once: true }}
-              className="bg-[#f7f8fb] border border-[#1e3a8a]/20"
-            >
-              {/* En-tête de cartouche */}
-              <div className="flex items-center justify-between px-8 py-4 border-b border-[#1e3a8a]/15 bg-white">
-                <span className="font-mono text-[11px] tracking-[0.2em] text-[#1e3a8a]/70">
-                  DEMANDE DE DEVIS
-                </span>
-                <span className="font-mono text-[11px] tracking-[0.2em] text-[#1e3a8a]/40">
-                  MONBARIL™ / PRO
-                </span>
-              </div>
-
-              <div className="p-8 space-y-5">
-                <div className="grid md:grid-cols-2 gap-5">
-                  <div>
-                    <label htmlFor="company" className={etiquette}>
-                      Société *
-                    </label>
-                    <input
-                      type="text"
-                      id="company"
-                      name="company"
-                      required
-                      value={formData.company}
-                      onChange={handleInputChange}
-                      className={champ}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="name" className={etiquette}>
-                      Votre nom *
-                    </label>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      required
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      className={champ}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-5">
-                  <div>
-                    <label htmlFor="email" className={etiquette}>
-                      Email professionnel *
-                    </label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      required
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      className={champ}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="phone" className={etiquette}>
-                      Téléphone
-                    </label>
-                    <input
-                      type="tel"
-                      id="phone"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleInputChange}
-                      className={champ}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-5">
-                  <div>
-                    <label htmlFor="sector" className={etiquette}>
-                      Votre activité *
-                    </label>
-                    <select
-                      id="sector"
-                      name="sector"
-                      required
-                      value={formData.sector}
-                      onChange={handleInputChange}
-                      className={`${champ} bp-select !pr-12`}
-                    >
-                      <option value="">Sélectionnez</option>
-                      <option value="concession">Concession auto / moto</option>
-                      <option value="restauration">
-                        Bar · Restaurant · Hôtel
-                      </option>
-                      <option value="retail">Retail · Showroom</option>
-                      <option value="evenementiel">
-                        Événementiel · Salon · PLV
-                      </option>
-                      <option value="bureau">Bureau · Entreprise</option>
-                      <option value="autre">Autre</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label htmlFor="quantity" className={etiquette}>
-                      Quantité envisagée *
-                    </label>
-                    <select
-                      id="quantity"
-                      name="quantity"
-                      required
-                      value={formData.quantity}
-                      onChange={handleInputChange}
-                      className={`${champ} bp-select !pr-12`}
-                    >
-                      <option value="">Sélectionnez</option>
-                      <option value="1-4">1 à 4 barils</option>
-                      <option value="5-9">5 à 9 barils</option>
-                      <option value="10-24">10 à 24 barils</option>
-                      <option value="25-49">25 à 49 barils</option>
-                      <option value="50+">50 barils et plus</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-5">
-                  <div>
-                    <label htmlFor="ral" className={etiquette}>
-                      Teinte souhaitée
-                    </label>
-                    <input
-                      type="text"
-                      id="ral"
-                      name="ral"
-                      placeholder="RAL 3020, ou votre code Pantone"
-                      value={formData.ral}
-                      onChange={handleInputChange}
-                      className={champ}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="deadline" className={etiquette}>
-                      Échéance
-                    </label>
-                    <input
-                      type="text"
-                      id="deadline"
-                      name="deadline"
-                      placeholder="Salon en mars, ouverture en juin…"
-                      value={formData.deadline}
-                      onChange={handleInputChange}
-                      className={champ}
-                    />
-                  </div>
-                </div>
-
-                <label className="flex items-start gap-3 cursor-pointer border border-[#1e3a8a]/15 bg-white px-4 py-3">
-                  <input
-                    type="checkbox"
-                    name="logo"
-                    checked={formData.logo}
-                    onChange={handleInputChange}
-                    className="mt-1 w-4 h-4 accent-orange-500"
-                  />
-                  <span className="text-sm text-[#0a1a3c]">
-                    Je souhaite faire marquer mon logo sur les barils
-                  </span>
-                </label>
-
-                <div>
-                  <label htmlFor="message" className={etiquette}>
-                    Votre projet
-                  </label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    rows={5}
-                    value={formData.message}
-                    onChange={handleInputChange}
-                    placeholder="Usage prévu, contraintes, questions…"
-                    className={`${champ} resize-none`}
-                  />
-                </div>
-
-                <CTAButton
-                  type="submit"
-                  disabled={isSubmitting}
-                  fullWidth
-                  className="!rounded-none"
-                  showArrow={false}
-                >
-                  {isSubmitting ? "Envoi en cours..." : "Recevoir mon devis"}
-                </CTAButton>
-
-                <p className="text-xs text-[#0a1a3c]/50">
-                  Vos informations servent uniquement à établir votre devis.
-                  Elles ne sont ni revendues, ni utilisées pour de la
-                  prospection.
-                </p>
-              </div>
-            </motion.form>
+            </div>
+            <Packs />
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ── FAQ ─────────────────────────────────────────────────── */}
-      <section className="bp-paper py-24">
-        <div className="max-w-4xl mx-auto px-6 lg:px-10">
-          <Repere indice="05 — QUESTIONS" titre="Questions des pros" />
-
-          <div className="border-t border-[#1e3a8a]/15">
-            {FAQ_PRO.map((faq) => (
-              <div key={faq.id} className="border-b border-[#1e3a8a]/15">
-                <button
-                  onClick={() => setOpenFAQ(openFAQ === faq.id ? null : faq.id)}
-                  className="w-full py-5 text-left flex items-center gap-5 group"
-                >
-                  <span className="font-mono text-[11px] tracking-[0.2em] text-[#1e3a8a]/40 shrink-0">
-                    {String(faq.id).padStart(2, "0")}
-                  </span>
-                  <span className="text-[#0a1a3c] flex-1 group-hover:text-orange-500 transition-colors">
-                    {faq.question}
-                  </span>
-                  <motion.span
-                    animate={{ rotate: openFAQ === faq.id ? 45 : 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="shrink-0"
-                  >
-                    <svg
-                      className="w-5 h-5 text-orange-500"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="square"
-                        strokeWidth={1.5}
-                        d="M12 6v12M6 12h12"
-                      />
-                    </svg>
-                  </motion.span>
-                </button>
-                <AnimatePresence>
-                  {openFAQ === faq.id && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3 }}
-                      className="overflow-hidden"
-                    >
-                      <div className="pb-6 pl-12 pr-10 text-[#0a1a3c]/70 leading-relaxed">
-                        {faq.answer}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            ))}
+        {/* ── Propositions visuelles ──────────────────────────────── */}
+        <section className="bp-paper bp-grid py-20 lg:py-24 print:py-4 print:bg-none">
+          <div className="max-w-[95%] mx-auto px-6 lg:px-10 print:px-0">
+            <Repere
+              indice="02 — PROPOSITIONS VISUELLES"
+              titre="À quoi ressemblerait votre lieu"
+              chapo="Quatre mises en scène dessinées sur le modèle 3D du baril. Les enseignes n'existent pas : elles montrent ce que les trois bandes permettent."
+            />
+            <div className="grid lg:grid-cols-12 gap-x-6 gap-y-14 print:grid-cols-2 print:gap-4">
+              {DEMOS.map((d) => (
+                <figure key={d.titre} className={`${d.place} print:col-span-1 break-inside-avoid`}>
+                  <div className="relative aspect-[4/3] lg:aspect-auto lg:h-[30rem] print:h-44 overflow-hidden bg-[#e6e8ef]">
+                    <Image
+                      src={d.image}
+                      alt={d.alt}
+                      fill
+                      sizes="(max-width: 1024px) 95vw, 55vw"
+                      className="object-cover object-[50%_70%]"
+                    />
+                  </div>
+                  <p className="bg-[#0a1a3c] text-white text-xs px-4 py-2 print:text-black print:bg-white">
+                    Proposition visuelle non contractuelle · enseigne fictive
+                  </p>
+                  <figcaption className="mt-5 print:mt-1">
+                    <h3 className="text-3xl text-[#0a1a3c] leading-none print:text-lg">{d.titre}</h3>
+                    <p className="mt-3 text-[#0a1a3c]/75 max-w-prose print:hidden">{d.texte}</p>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <Footer />
-    </div>
+        {/* ── Personnalisation ────────────────────────────────────── */}
+        <section className="bp-paper py-20 lg:py-24 border-t border-[#1e3a8a]/10 print:py-4">
+          <div className="max-w-[95%] mx-auto px-6 lg:px-10 print:px-0">
+            <Repere
+              indice="03 — PERSONNALISATION"
+              titre="Ce que vous pouvez décider"
+            />
+            <div className="grid md:grid-cols-3 border-t border-l border-dashed border-[#1e3a8a]/30">
+              {ARGUMENTS.map(({ icon: Icon, title, text }) => (
+                <div key={title} className="border-r border-b border-dashed border-[#1e3a8a]/30 p-7 lg:p-9 print:p-3">
+                  <Icon className="w-7 h-7 text-orange-500 mb-6 print:hidden" />
+                  <h3 className="text-2xl text-[#0a1a3c] mb-3">{title}</h3>
+                  <p className="text-[#0a1a3c]/75 leading-relaxed">{text}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-10 overflow-x-auto">
+              <table className="w-full max-w-2xl text-left text-[#0a1a3c]">
+                <caption className="text-left text-[#0a1a3c]/75 pb-3">
+                  Surfaces disponibles pour vos visuels, centrées sur la face avant
+                </caption>
+                <tbody>
+                  {ZONE_IDS.map((id) => (
+                    <tr key={id} className="border-t border-[#1e3a8a]/15 last:border-b">
+                      <th scope="row" className="py-3 pr-6 font-normal">
+                        {ZONES[id].label}
+                      </th>
+                      <td className="py-3 font-mono text-sm whitespace-nowrap">
+                        {ZONES[id].largeur} × {hauteurZone(id)} mm
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Déroulé ─────────────────────────────────────────────── */}
+        <section className="bp-paper py-20 lg:py-24 border-t border-[#1e3a8a]/10 print:py-4">
+          <div className="max-w-[95%] mx-auto px-6 lg:px-10 print:px-0">
+            <Repere indice="04 — DÉROULÉ" titre="De votre fichier au lot prêt à partir" />
+            <ol className="relative grid sm:grid-cols-2 lg:grid-cols-4 gap-10 print:grid-cols-4 print:gap-3">
+              {/* Filet de liaison entre les étapes, comme une ligne de cote. */}
+              <span
+                aria-hidden
+                className="hidden lg:block absolute left-0 right-0 top-7 h-px border-t border-dashed border-[#1e3a8a]/25"
+              />
+              {STEPS.map((step) => (
+                <li key={step.n} className="relative">
+                  <div className="relative z-10 w-14 h-14 flex items-center justify-center border border-[#1e3a8a]/30 bg-[#f7f8fb] rounded-full font-bebas-neue text-2xl text-[#0a1a3c] mb-6 print:hidden">
+                    {step.n}
+                  </div>
+                  <h3 className="text-2xl text-[#0a1a3c] mb-3 leading-none print:text-lg">{step.title}</h3>
+                  <p className="text-[#0a1a3c]/75 leading-relaxed">{step.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* ── Conditions ──────────────────────────────────────────── */}
+        <section className="bp-paper py-20 lg:py-24 border-t border-[#1e3a8a]/10 print:py-4">
+          <div className="max-w-[95%] mx-auto px-6 lg:px-10 print:px-0">
+            <Repere indice="05 — CONDITIONS" titre="Les conditions, sans astérisque" />
+            <dl className="grid lg:grid-cols-2 lg:gap-x-16 text-[#0a1a3c]">
+              {CONDITIONS.map(([t, d]) => (
+                <div
+                  key={t}
+                  className="grid sm:grid-cols-[8.5rem_1fr] gap-1 sm:gap-6 py-4 border-t border-[#1e3a8a]/15 break-inside-avoid print:py-1.5"
+                >
+                  <dt className="font-medium">{t}</dt>
+                  <dd className="text-[#0a1a3c]/80">{d}</dd>
+                </div>
+              ))}
+            </dl>
+            <BoutonImprimer className="mt-8 text-sm text-[#0a1a3c] underline underline-offset-4 decoration-orange-500 decoration-2 hover:text-orange-600 print:hidden" />
+          </div>
+        </section>
+
+        {/* ── Devis ───────────────────────────────────────────────── */}
+        <section id="devis" className="bp-blue bp-grid py-20 lg:py-24 scroll-mt-16 print:hidden">
+          <div className="max-w-[95%] mx-auto px-4 sm:px-6 lg:px-10">
+            <div className="grid lg:grid-cols-[1fr_1.4fr] gap-10 lg:gap-16 items-start">
+              <div className="lg:sticky lg:top-28">
+                <Repere
+                  indice="06 — DEVIS"
+                  titre="Demandez votre proposition"
+                  chapo={
+                    dix.type === "prix"
+                      ? `Elle vous parvient par e-mail, référencée et chiffrée. Pour mémoire : 10 barils, ${formatEuros(dix.total)}.`
+                      : "Elle vous parvient par e-mail, référencée et chiffrée."
+                  }
+                  sombre
+                />
+                <div className="space-y-4 text-blue-100/75">
+                  <p>
+                    Inutile de joindre votre logo maintenant : vous
+                    l&apos;enverrez en répondant à la proposition.
+                  </p>
+                  <p>
+                    Vous préférez écrire&nbsp;?{" "}
+                    <a href="mailto:contact@monbaril.fr" className="text-orange-400 hover:underline">
+                      contact@monbaril.fr
+                    </a>
+                  </p>
+                </div>
+              </div>
+              <Devis />
+            </div>
+          </div>
+        </section>
+
+        {/* ── FAQ ─────────────────────────────────────────────────── */}
+        <section className="bp-paper py-20 lg:py-24 print:hidden">
+          <div className="max-w-4xl mx-auto px-6 lg:px-10">
+            <Repere indice="07 — QUESTIONS" titre="Ce qu'on nous demande" />
+            <div className="border-t border-[#1e3a8a]/15">
+              {FAQ_PRO.map(([q, r]) => (
+                <details key={q} className="group border-b border-[#1e3a8a]/15">
+                  <summary className="py-5 flex items-center justify-between gap-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                    <h3 className="font-space-grotesk text-base text-[#0a1a3c] group-hover:text-orange-600 transition-colors">
+                      {q}
+                    </h3>
+                    <span
+                      aria-hidden
+                      className="shrink-0 text-orange-500 text-2xl leading-none transition-transform group-open:rotate-45"
+                    >
+                      +
+                    </span>
+                  </summary>
+                  <p className="pb-6 pr-10 text-[#0a1a3c]/75 leading-relaxed">{r}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <div className="print:hidden">
+          <Footer />
+        </div>
+      </div>
+    </EspaceEntreprise>
   );
 }

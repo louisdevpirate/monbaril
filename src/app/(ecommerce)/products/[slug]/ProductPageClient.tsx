@@ -1,14 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useCart } from "@/hooks/useCart";
 import { toast } from "sonner";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useFavorites } from "@/hooks/useFavorites";
 import { supabase } from "@/lib/supabase/supabaseClient";
-import { useUser } from "@/context/UserContext";
 import {
-  StarIcon,
   HeartIcon,
   ShareIcon,
 } from "@/components/icons/icons";
@@ -19,18 +16,18 @@ import Link from "next/link";
 import { useWebMCPTool } from "@/hooks/useWebMCPTool";
 import AnimatedPrice from "@/components/ui/AnimatedPrice";
 import Reveal from "@/components/ui/Reveal";
-import {
-  BarrelPreview,
-  BarrelColorPicker,
-  DEFAULT_COLOR,
-  DEFAULT_FINISH,
-  configLabel,
-} from "@/components/products/BarrelConfigurator";
-import type { RalColor } from "@/lib/ral";
-import type { Finish } from "@/lib/barrel/render";
+import Cadre, { type PoigneeCadre } from "@/components/configurateur/Cadre";
+import EtapeCouleur from "@/components/configurateur/EtapeCouleur";
+import EtapeFinition from "@/components/configurateur/EtapeFinition";
+import EtapeQuantite from "@/components/configurateur/EtapeQuantite";
+import Recapitulatif, { useAjoutPanier } from "@/components/configurateur/Recapitulatif";
+import { bornerQuantite } from "@/components/configurateur/etat";
+import { chercher, teintesDisponibles } from "@/components/configurateur/couleurs";
+import { useConfigurateur, type Configurateur } from "@/components/configurateur/useConfigurateur";
+import { FINITION_INFO, finitionsActives, type FinitionId } from "@/lib/offre/produit";
+import { MENTION_TVA, PRIX_UNITAIRE, QUANTITE_MAX_BOUTIQUE, formatEuros } from "@/lib/offre/tarif";
 import {
   ItemList,
-  trackBeginCheckout,
   trackViewItem,
   trackViewItemList,
 } from "@/lib/analytics/gtag";
@@ -46,29 +43,6 @@ interface Product {
   categoryId: string;
 }
 
-interface ProductColor {
-  id: string;
-  name: string;
-  hex_code: string;
-  slug: string;
-}
-
-interface ProductTexture {
-  id: string;
-  name: string;
-  slug: string;
-}
-
-interface ProductVariant {
-  id: string;
-  color_id: string;
-  texture_id: string;
-  image_url: string;
-  is_default: boolean;
-  product_colors: ProductColor;
-  product_textures: ProductTexture;
-}
-
 export default function ProductPageClient({
   initialProduct,
   configurable = false,
@@ -80,18 +54,16 @@ export default function ProductPageClient({
   /** Contenu éditorial rendu côté serveur, inséré avant le bloc professionnels. */
   children?: React.ReactNode;
 }) {
-  const { addToCart } = useCart();
-  const [added, setAdded] = useState(false);
   const [product] = useState<Product>(initialProduct);
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
-  const [selectedImage, setSelectedImage] = useState(0);
-  const [quantity, setQuantity] = useState(1);
   const [isSharing, setIsSharing] = useState(false);
-  const [isCheckingOut, setIsCheckingOut] = useState(false);
-  const [justAdded, setJustAdded] = useState(false);
-
   const { isFavorite, toggleFavorite } = useFavorites();
-  const { user } = useUser();
+
+  // Offre figée : la fiche ne vend que le Monochrome, au prix de la grille.
+  const c = useConfigurateur("monochrome");
+  const cadre = useRef<PoigneeCadre>(null);
+  // La grille officielle, jamais la ligne de la base, pour ce produit.
+  const prix = configurable ? PRIX_UNITAIRE.monochrome : product.price;
 
   const relatedList: ItemList = {
     id: "related_products",
@@ -125,52 +97,11 @@ export default function ProductPageClient({
     trackViewItem({
       item_id: product.id,
       item_name: product.title,
-      price: product.price / 100,
+      price: prix / 100,
       quantity: 1,
       ...(product.categoryid ? { item_category: product.categoryid } : {}),
     });
-  }, [product.id, product.title, product.price, product.categoryid]);
-
-  const [variants, setVariants] = useState<ProductVariant[]>([]);
-  const [selectedColor, setSelectedColor] = useState<string | null>(null);
-  const [selectedTexture, setSelectedTexture] = useState<string | null>(null);
-  const [variantImage, setVariantImage] = useState<string | null>(null);
-
-  // Configurateur monochrome — couleur RAL + finition thermolaquée
-  const [ral, setRal] = useState<RalColor>(DEFAULT_COLOR);
-  const [finish, setFinish] = useState<Finish>(DEFAULT_FINISH);
-  const configCanvasRef = useRef<HTMLCanvasElement>(null);
-
-  // Ligne de panier propre à la configuration : deux teintes = deux lignes,
-  // mais un seul produit côté stock (voir `productId`).
-  const configuredLine = () => {
-    if (!configurable) {
-      return { id: product.id, name: product.title, options: undefined, image: product.image };
-    }
-    return {
-      id: `${product.id}::${ral.code}::${finish}`,
-      productId: product.id,
-      name: product.title,
-      options: configLabel(ral, finish),
-      image: configThumbnail(),
-    };
-  };
-
-  // Vignette légère du rendu courant (le canvas plein fait 1600px : trop
-  // lourd pour localStorage et pour la ligne de commande)
-  const configThumbnail = () => {
-    const canvas = configCanvasRef.current;
-    if (!canvas || !canvas.width) return product.image;
-    const MAX = 360;
-    const scale = Math.min(1, MAX / Math.max(canvas.width, canvas.height));
-    const thumb = document.createElement("canvas");
-    thumb.width = Math.round(canvas.width * scale);
-    thumb.height = Math.round(canvas.height * scale);
-    const ctx = thumb.getContext("2d");
-    if (!ctx) return product.image;
-    ctx.drawImage(canvas, 0, 0, thumb.width, thumb.height);
-    return thumb.toDataURL("image/jpeg", 0.72);
-  };
+  }, [product.id, product.title, prix, product.categoryid]);
 
   // Loupe
   const [isZooming, setIsZooming] = useState(false);
@@ -194,81 +125,6 @@ export default function ProductPageClient({
     const bgY = -(y * ZOOM_LEVEL - LENS_SIZE / 2);
     setLensPos({ x: lensX, y: lensY });
     setBgPos({ x: bgX, y: bgY });
-  }, []);
-
-  // Fonction pour acheter maintenant (même logique que CheckoutButton)
-  const handleCheckout = async () => {
-    if (!product || isCheckingOut) return;
-
-    // Vérifier si l'utilisateur est connecté
-    if (!user) {
-      toast.error("Vous devez être connecté pour passer commande");
-      return;
-    }
-
-    setIsCheckingOut(true);
-
-    const line = configuredLine();
-
-    trackBeginCheckout([
-      {
-        item_id: product.id,
-        item_name: product.title,
-        price: product.price / 100,
-        quantity,
-        ...(line.options ? { item_variant: line.options } : {}),
-      },
-    ]);
-    const checkoutData = {
-      email: user?.email,
-      userId: user?.id,
-      items: [{
-        id: product.id, // Produit en base, même pour un baril configuré
-        name: line.options ? `${line.name} — ${line.options}` : line.name,
-        image: line.image,
-        price: product.price / 100,
-        quantity: quantity,
-      }],
-      total_price: (product.price / 100) * quantity, // Calculer le total
-    };
-
-    try {
-      const res = await fetch("/api/stripe/checkout", {
-        method: "POST",
-        body: JSON.stringify(checkoutData),
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include", // Inclure les cookies de session
-      });
-
-      const data = await res.json();
-
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        toast.error("Erreur Stripe : " + (data.error || "URL manquante"));
-        console.error("❌ Erreur détaillée:", data);
-        setIsCheckingOut(false);
-      }
-    } catch (e) {
-      console.error("❌ Erreur lors du paiement:", e);
-      toast.error("Erreur lors du paiement : " + e);
-      setIsCheckingOut(false);
-    }
-  };
-
-  const productImages = [variantImage || product.image];
-
-  // Couleurs et textures uniques depuis les variantes
-  const availableColors = variants.reduce<ProductColor[]>((acc, v) => {
-    if (!acc.find(c => c.id === v.color_id)) acc.push(v.product_colors);
-    return acc;
-  }, []);
-
-  const availableTextures = variants.reduce<ProductTexture[]>((acc, v) => {
-    if (!acc.find(t => t.id === v.texture_id)) acc.push(v.product_textures);
-    return acc;
   }, []);
 
   // Scroll vers le haut de la page quand le composant se monte
@@ -322,184 +178,30 @@ export default function ProductPageClient({
     fetchRelatedProducts();
   }, [product]);
 
-  // Charger les variantes du produit
-  useEffect(() => {
-    const fetchVariants = async () => {
-      const { data } = await supabase
-        .from('product_variants')
-        .select('*, product_colors(*), product_textures(*)')
-        .eq('product_id', product.id);
-
-      if (data && data.length > 0) {
-        setVariants(data);
-        const defaultVariant = data.find(v => v.is_default) || data[0];
-        setSelectedColor(defaultVariant.color_id);
-        setSelectedTexture(defaultVariant.texture_id);
-        setVariantImage(defaultVariant.image_url);
-
-        // Précharger les images via le pipeline Next.js (compressées automatiquement)
-        data.forEach(v => {
-          const img = new window.Image();
-          img.src = v.image_url;
-        });
-      }
-    };
-    fetchVariants();
-  }, [product]);
-
-  // Mettre à jour l'image quand couleur ou texture change
-  useEffect(() => {
-    if (!selectedColor || !selectedTexture) return;
-    const match = variants.find(v => v.color_id === selectedColor && v.texture_id === selectedTexture);
-    if (match) setVariantImage(match.image_url);
-  }, [selectedColor, selectedTexture, variants]);
-
-  useEffect(() => {
-    if (added) {
-      toast.success("Ajouté au panier !");
-      setAdded(false);
-    }
-  }, [added]);
-
-  // ─────────────────────────────────────────────────────────────────────────
-  // WebMCP tools — laissent les agents IA (Gemini in Chrome, etc.) naviguer
-  // et acheter sans passer par le rendu visuel de la page.
-  // ─────────────────────────────────────────────────────────────────────────
-  const colorSlugs = availableColors.map((c) => c.slug);
-  const textureSlugs = availableTextures.map((t) => t.slug);
-
   useWebMCPTool({
     name: "get_product_info",
     description:
-      "Renvoie les informations du produit actuellement affiché : titre, description, prix en euros, couleurs et textures disponibles, sélection courante et quantité.",
+      "Renvoie les informations du produit affiché : titre, description, prix unitaire en euros, teinte RAL et finition choisies, finitions proposées, quantité.",
     inputSchema: { type: "object", properties: {} },
     annotations: { readOnlyHint: true },
-    execute: () => {
-      const currentColor = availableColors.find((c) => c.id === selectedColor);
-      const currentTexture = availableTextures.find(
-        (t) => t.id === selectedTexture
-      );
-      return JSON.stringify({
+    execute: () =>
+      JSON.stringify({
         title: product.title,
         slug: product.slug,
         description: product.description,
-        price_eur: product.price / 100,
-        available_colors: availableColors.map((c) => ({
-          slug: c.slug,
-          name: c.name,
-          hex: c.hex_code,
-        })),
-        available_textures: availableTextures.map((t) => ({
-          slug: t.slug,
-          name: t.name,
-        })),
-        selected_color: currentColor?.slug ?? null,
-        selected_texture: currentTexture?.slug ?? null,
-        // Baril monochrome : la teinte se choisit dans tout le nuancier RAL
         configurable,
         ...(configurable
           ? {
-              selected_ral: { code: ral.code, name: ral.name, hex: ral.hex },
-              selected_finish: finish,
+              price_eur: prix / 100,
+              selected_ral: { code: c.ral.code, name: c.ral.name, hex: c.ral.hex },
+              selected_finish: c.etat.finition,
+              available_finishes: finitionsActives(),
+              ral_count: teintesDisponibles().length,
+              quantity: c.etat.quantite,
+              max_quantity: QUANTITE_MAX_BOUTIQUE,
             }
           : {}),
-        quantity,
-      });
-    },
-  });
-
-  useWebMCPTool<{ color_slug: string }>({
-    name: "select_color",
-    description:
-      "Sélectionne la couleur du baril par son slug (ex: forest, noir, beige, chocolat).",
-    inputSchema: {
-      type: "object",
-      properties: {
-        color_slug: {
-          type: "string",
-          enum: colorSlugs,
-          description: "Slug de la couleur à sélectionner",
-        },
-      },
-      required: ["color_slug"],
-    },
-    enabled: availableColors.length > 0,
-    execute: ({ color_slug }) => {
-      const color = availableColors.find((c) => c.slug === color_slug);
-      if (!color) return `Couleur "${color_slug}" indisponible.`;
-      setSelectedColor(color.id);
-      return `Couleur sélectionnée : ${color.name}.`;
-    },
-  });
-
-  useWebMCPTool<{ texture_slug: string }>({
-    name: "select_texture",
-    description:
-      "Sélectionne la texture du baril par son slug (ex: mat, brillant, grainy).",
-    inputSchema: {
-      type: "object",
-      properties: {
-        texture_slug: {
-          type: "string",
-          enum: textureSlugs,
-          description: "Slug de la texture à sélectionner",
-        },
-      },
-      required: ["texture_slug"],
-    },
-    enabled: availableTextures.length > 0,
-    execute: ({ texture_slug }) => {
-      const texture = availableTextures.find((t) => t.slug === texture_slug);
-      if (!texture) return `Texture "${texture_slug}" indisponible.`;
-      setSelectedTexture(texture.id);
-      return `Texture sélectionnée : ${texture.name}.`;
-    },
-  });
-
-  useWebMCPTool<{ quantity: number }>({
-    name: "set_quantity",
-    description: "Définit la quantité à acheter (entier supérieur ou égal à 1).",
-    inputSchema: {
-      type: "object",
-      properties: {
-        quantity: { type: "integer", minimum: 1, maximum: 99 },
-      },
-      required: ["quantity"],
-    },
-    execute: ({ quantity: qty }) => {
-      const n = Math.max(1, Math.min(99, Math.floor(qty)));
-      setQuantity(n);
-      return `Quantité définie sur ${n}.`;
-    },
-  });
-
-  useWebMCPTool({
-    name: "add_to_cart",
-    description:
-      "Ajoute le produit avec la couleur, la texture et la quantité actuellement sélectionnées au panier.",
-    inputSchema: { type: "object", properties: {} },
-    execute: () => {
-      const line = configuredLine();
-      for (let i = 0; i < quantity; i++) {
-        addToCart({ ...line, price: product.price / 100 });
-      }
-      setAdded(true);
-      return `Ajouté ${quantity} × ${product.title}${
-        line.options ? ` (${line.options})` : ""
-      } au panier.`;
-    },
-  });
-
-  useWebMCPTool({
-    name: "buy_now",
-    description:
-      "Lance le checkout Stripe pour le produit courant avec la quantité actuelle. Redirige l'utilisateur vers la page de paiement.",
-    inputSchema: { type: "object", properties: {} },
-    execute: async () => {
-      if (!user) return "L'utilisateur doit être connecté pour payer.";
-      await handleCheckout();
-      return "Redirection vers la page de paiement Stripe.";
-    },
+      }),
   });
 
   return (
@@ -539,8 +241,12 @@ export default function ProductPageClient({
           {/* Product Images */}
           <div className="space-y-4">
             {configurable ? (
-              <div className="lg:sticky lg:top-6">
-                <BarrelPreview color={ral} finish={finish} canvasRef={configCanvasRef} />
+              <div className="lg:sticky lg:top-22">
+                <Cadre
+                  ref={cadre}
+                  c={c}
+                  className="w-full aspect-[4/5] sm:aspect-square lg:aspect-auto lg:h-[min(46rem,calc(100svh-7rem))] rounded-2xl"
+                />
               </div>
             ) : (
             <>
@@ -553,8 +259,7 @@ export default function ProductPageClient({
               onMouseMove={handleMouseMove}
             >
               <Image
-                key={productImages[selectedImage]}
-                src={productImages[selectedImage]}
+                src={product.image}
                 alt={product.title}
                 fill
                 priority
@@ -570,7 +275,7 @@ export default function ProductPageClient({
                     height: LENS_SIZE,
                     left: lensPos.x,
                     top: lensPos.y,
-                    backgroundImage: `url(${productImages[selectedImage]})`,
+                    backgroundImage: `url(${product.image})`,
                     backgroundSize: `${containerSize.w * ZOOM_LEVEL}px ${containerSize.h * ZOOM_LEVEL}px`,
                     backgroundPosition: `${bgPos.x}px ${bgPos.y}px`,
                     backgroundRepeat: 'no-repeat',
@@ -579,28 +284,6 @@ export default function ProductPageClient({
               )}
             </div>
 
-            {/* Thumbnail Images */}
-            <div className="flex space-x-3">
-              {productImages.map((image, index) => (
-                <button
-                  key={index}
-                  onClick={() => setSelectedImage(index)}
-                  className={`w-20 h-20 rounded-xl overflow-hidden border-2 transition-all bg-[#f5f0ea] ${
-                    selectedImage === index
-                      ? "border-orange-500"
-                      : "border-transparent"
-                  }`}
-                >
-                  <Image
-                    src={image}
-                    alt={`${product.title} ${index + 1}`}
-                    width={80}
-                    height={80}
-                    className="w-full h-full object-cover"
-                  />
-                </button>
-              ))}
-            </div>
             </>
             )}
           </div>
@@ -618,141 +301,26 @@ export default function ProductPageClient({
 
             {/* Stats */}
             <div className="flex items-center gap-4 font-space-grotesk">
-              <span className="text-sm text-gray-400">Fabriqué en France</span>
+              <span className="text-sm text-gray-500">Fût acier 200&nbsp;L</span>
               <span className="text-gray-300">•</span>
-              <span className="text-sm text-gray-400">Thermolaqué à la commande</span>
+              <span className="text-sm text-gray-500">Thermolaqué à la commande</span>
             </div>
 
-            {/* Price */}
-            <div className="flex items-baseline gap-3">
-              <AnimatedPrice
-                value={(product.price / 100) * quantity}
-                className="text-3xl font-bold text-gray-900 font-bebas-neue tracking-wide"
-              />
-              {quantity > 1 && (
-                <span className="text-sm text-gray-400 font-space-grotesk">
-                  {(product.price / 100).toFixed(2).replace(".", ",")} € / unité
-                </span>
-              )}
-            </div>
-
-            {/* Configurateur monochrome : finition + nuancier RAL complet */}
-            {configurable && (
-              <BarrelColorPicker
-                color={ral}
-                finish={finish}
-                onColorChange={setRal}
-                onFinishChange={setFinish}
-              />
-            )}
-
-            {/* Sélecteur couleurs */}
-            {!configurable && availableColors.length > 0 && (
-              <div className="space-y-3">
-                <label className="block text-sm font-medium text-gray-700 font-space-grotesk">
-                  Couleur — <span className="text-orange-500">{availableColors.find(c => c.id === selectedColor)?.name}</span>
-                </label>
-                <div className="flex gap-3">
-                  {availableColors.map(color => (
-                    <button
-                      key={color.id}
-                      onClick={() => setSelectedColor(color.id)}
-                      title={color.name}
-                      className={`w-10 h-10 rounded-lg border-2 hover:-translate-y-0.5 ${
-                        selectedColor === color.id
-                          ? 'border-orange-500 ring-2 ring-orange-500/25 ring-offset-2'
-                          : 'border-gray-200 hover:border-gray-400'
-                      }`}
-                      style={{ backgroundColor: color.hex_code }}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Sélecteur textures */}
-            {!configurable && availableTextures.length > 0 && (
-              <div className="space-y-3">
-                <label className="block text-sm font-medium text-gray-700 font-space-grotesk">
-                  Texture — <span className="text-orange-500">{availableTextures.find(t => t.id === selectedTexture)?.name}</span>
-                </label>
-                <div className="flex gap-2">
-                  {availableTextures.map(texture => (
-                    <button
-                      key={texture.id}
-                      onClick={() => setSelectedTexture(texture.id)}
-                      className={`px-4 py-2 rounded-lg text-sm font-medium border transition-all font-space-grotesk ${
-                        selectedTexture === texture.id
-                          ? 'border-orange-500 bg-orange-50 text-orange-600'
-                          : 'border-gray-200 text-gray-600 hover:border-gray-300'
-                      }`}
-                    >
-                      {texture.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Quantity */}
-            <div className="space-y-3">
-              <label className="block text-sm font-medium text-gray-700 font-space-grotesk">
-                Quantité
-              </label>
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="w-10 h-10 rounded-lg border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-colors"
+            {configurable ? (
+              <AchatMonochrome c={c} cadre={cadre} />
+            ) : (
+              <div className="rounded-2xl bg-[#f5f0ea] p-6 font-space-grotesk">
+                <p className="text-gray-700 leading-relaxed">
+                  Ce modèle ne se commande pas en ligne pour le moment. Composez le vôtre dans le configurateur.
+                </p>
+                <Link
+                  href="/configurateur"
+                  className="mt-5 inline-flex rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold px-8 py-4 transition-colors"
                 >
-                  -
-                </button>
-                <span className="w-12 text-center font-medium font-space-grotesk">{quantity}</span>
-                <button
-                  onClick={() => setQuantity(quantity + 1)}
-                  className="w-10 h-10 rounded-lg border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-colors"
-                >
-                  +
-                </button>
+                  Composer mon baril
+                </Link>
               </div>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="space-y-3 pt-2">
-              <button
-                onClick={() => {
-                  if (justAdded) return;
-                  const line = configuredLine();
-                  for (let i = 0; i < quantity; i++) {
-                    addToCart({ ...line, price: product.price / 100 });
-                  }
-                  setAdded(true);
-                  setJustAdded(true);
-                  setTimeout(() => setJustAdded(false), 1400);
-                }}
-                className={`w-full py-4 px-6 rounded-xl font-semibold font-space-grotesk text-white ${
-                  justAdded
-                    ? 'bg-gray-900 anim-confirm'
-                    : 'bg-orange-500 hover:bg-orange-600'
-                }`}
-              >
-                {justAdded ? '✓ Ajouté au panier' : '+ Ajouter au panier'}
-              </button>
-
-              <button
-                onClick={handleCheckout}
-                disabled={isCheckingOut}
-                className="w-full border-2 border-gray-200 text-gray-900 py-4 px-6 rounded-xl font-semibold hover:bg-gray-50 transition-colors disabled:opacity-90 disabled:cursor-wait active:scale-[0.99] inline-flex items-center justify-center min-h-[56px] font-space-grotesk"
-              >
-                {isCheckingOut ? (
-                  <svg className="animate-spin h-5 w-5 text-gray-700" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z" />
-                  </svg>
-                ) : (
-                  "Acheter maintenant"
-                )}
-              </button>
-            </div>
+            )}
 
             {/* Interaction Buttons */}
             <div className="flex items-center gap-4 pt-4 border-t border-gray-100 font-space-grotesk">
@@ -833,8 +401,8 @@ export default function ProductPageClient({
           <ul className="list-disc list-inside text-gray-600 space-y-2">
             <li>Fût métallique 200&nbsp;L d&apos;origine industrielle, décapé et traité antirouille</li>
             <li>Thermolaquage&nbsp;: peinture poudre électrostatique cuite au four — finition mat, brillant ou grainée</li>
-            <li>213 teintes RAL au choix, en finition brillante, mate ou grainée</li>
-            <li>Fabriqué à la commande dans notre atelier en France</li>
+            <li>{teintesDisponibles().length} teintes RAL au choix, en finition brillante, mate ou grainée</li>
+            <li>Thermolaqué à la commande</li>
           </ul>
         </Reveal>
 
@@ -867,5 +435,122 @@ export default function ProductPageClient({
 
       <Footer />
     </div>
+  );
+}
+
+/** Prix, choix et mise au panier du Monochrome. */
+function AchatMonochrome({
+  c,
+  cadre,
+}: {
+  c: Configurateur;
+  cadre: React.RefObject<PoigneeCadre | null>;
+}) {
+  const [recap, setRecap] = useState(false);
+  const [apercu, setApercu] = useState<string | null>(null);
+  const ajouter = useAjoutPanier(c);
+
+  useWebMCPTool<{ ral: string }>({
+    name: "select_ral",
+    description:
+      "Choisit la teinte du baril par son code RAL Classic (ex : « RAL 7016 ») ou par son nom français.",
+    inputSchema: {
+      type: "object",
+      properties: { ral: { type: "string", description: "Code RAL à quatre chiffres, ou nom de la teinte" } },
+      required: ["ral"],
+    },
+    execute: ({ ral }) => {
+      const [teinte] = chercher(teintesDisponibles(), String(ral));
+      if (!teinte) return `Teinte « ${ral} » introuvable ou indisponible.`;
+      c.choisirRal(teinte.code);
+      return `Teinte choisie : ${teinte.code} ${teinte.name}.`;
+    },
+  });
+
+  useWebMCPTool<{ finition: string }>({
+    name: "select_finish",
+    description: "Choisit la finition du thermolaquage.",
+    inputSchema: {
+      type: "object",
+      properties: { finition: { type: "string", enum: finitionsActives() } },
+      required: ["finition"],
+    },
+    execute: ({ finition }) => {
+      const f = finitionsActives().find((x) => x === finition) as FinitionId | undefined;
+      if (!f) return `Finition « ${finition} » indisponible.`;
+      c.choisirFinition(f);
+      return `Finition choisie : ${FINITION_INFO[f].label}.`;
+    },
+  });
+
+  useWebMCPTool<{ quantity: number }>({
+    name: "set_quantity",
+    description: `Définit la quantité, de 1 à ${QUANTITE_MAX_BOUTIQUE}. Au-delà, la commande relève de l'offre Entreprise (/pro).`,
+    inputSchema: {
+      type: "object",
+      properties: { quantity: { type: "integer", minimum: 1, maximum: QUANTITE_MAX_BOUTIQUE } },
+      required: ["quantity"],
+    },
+    execute: ({ quantity }) => {
+      const n = bornerQuantite(quantity);
+      c.choisirQuantite(n);
+      return `Quantité définie sur ${n}.`;
+    },
+  });
+
+  useWebMCPTool({
+    name: "add_to_cart",
+    description:
+      "Enregistre la configuration courante (teinte, finition, quantité) et l'ajoute au panier. Le paiement se fait ensuite depuis le panier.",
+    inputSchema: { type: "object", properties: {} },
+    execute: async () => {
+      const cree = await ajouter(cadre.current?.capturer() ?? null);
+      return `Ajouté au panier : ${c.etat.quantite} × Baril Monochrome (${cree.libelle}).`;
+    },
+  });
+
+  return (
+    <>
+      <div className="flex items-baseline gap-3">
+        <AnimatedPrice
+          value={(c.prixUnitaire / 100) * c.etat.quantite}
+          className="text-4xl text-gray-900 font-bebas-neue tracking-wide"
+        />
+        <span className="text-sm text-gray-500 font-space-grotesk font-normal">
+          {c.etat.quantite > 1 ? `${formatEuros(c.prixUnitaire)} l'unité. ` : ""}
+          {MENTION_TVA}
+        </span>
+      </div>
+
+      <div className="pt-4 max-w-xl font-normal">
+        <EtapeFinition c={c} numero={1} />
+        <EtapeCouleur c={c} numero={2} />
+        <EtapeQuantite c={c} numero={3} />
+      </div>
+
+      <div className="max-w-xl font-space-grotesk">
+        <button
+          type="button"
+          onClick={() => {
+            setApercu(cadre.current?.capturer() ?? null);
+            setRecap(true);
+          }}
+          className="w-full py-4 px-6 rounded-xl font-semibold text-white bg-orange-500 hover:bg-orange-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
+        >
+          Vérifier et commander
+        </button>
+        <p className="mt-4 text-sm font-normal text-gray-600">
+          Envie d&apos;y poser un logo ou une image ?{" "}
+          <Link
+            href={`/configurateur?offre=custom&ral=${c.ral.code.slice(4)}&finition=${c.etat.finition}`}
+            className="text-gray-900 font-medium underline decoration-orange-500 decoration-2 underline-offset-4 hover:text-orange-600"
+          >
+            Passer en Custom, {formatEuros(PRIX_UNITAIRE.custom)}
+          </Link>
+        </p>
+      </div>
+
+      <Recapitulatif c={c} ouvert={recap} apercu={apercu} onFermer={() => setRecap(false)} />
+    </>
   );
 }

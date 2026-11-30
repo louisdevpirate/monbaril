@@ -179,11 +179,49 @@ export default function Navbar() {
             )}
           </Link>
 
-          {/* Les rubriques vivent désormais dans le panneau latéral : la barre
-              ne garde que ce qui sert à acheter — chercher, ses favoris, son
-              panier, son compte. */}
+          {/* La barre ne garde que ce qui sert à acheter : composer, choisir
+              une offre, retrouver sa commande. Le reste vit dans le panneau. */}
+          <nav aria-label="Principal" className="hidden lg:flex items-center gap-1 ml-6 mr-auto text-sm">
+            {[
+              ["/configurateur", "Configurateur"],
+              ["/categories", "Collections"],
+              ["/custom", "Custom"],
+              ["/pro", "Entreprise"],
+            ].map(([href, label]) => {
+              const actif = chemin === href || chemin.startsWith(`${href}/`);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={actif ? "page" : undefined}
+                  className={`px-3 py-2 transition-colors hover:text-orange-500 ${
+                    actif ? "text-orange-600" : surPro ? "text-blue-100/85" : "text-gray-800"
+                  } ${actif && surPro ? "!text-orange-400" : ""}`}
+                >
+                  {label}
+                </Link>
+              );
+            })}
+          </nav>
+
           <div className="flex items-center gap-3 lg:gap-4">
-            <form className="relative w-56 hidden lg:block" role="search">
+            <Link
+              href="/suivi"
+              className={`hidden lg:block text-sm whitespace-nowrap hover:text-orange-500 ${
+                surPro ? "text-blue-100/85" : "text-gray-800"
+              }`}
+            >
+              Suivre ma commande
+            </Link>
+            <Link
+              href="/aide"
+              className={`hidden lg:block text-sm hover:text-orange-500 ${
+                surPro ? "text-blue-100/85" : "text-gray-800"
+              }`}
+            >
+              Aide
+            </Link>
+            <form className="relative w-44 hidden 2xl:block" role="search">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <circle cx="11" cy="11" r="8" />
@@ -281,17 +319,6 @@ export default function Navbar() {
                 )}
               </div>
             )}
-
-            <Link
-              href="/pro"
-              className={`hidden lg:inline-block font-mono text-[11px] tracking-[0.2em] border px-3 py-1.5 transition-colors ${
-                surPro
-                  ? "border-orange-500 text-orange-500"
-                  : "border-gray-300 text-gray-900 hover:border-orange-500 hover:text-orange-500"
-              }`}
-            >
-              PRO
-            </Link>
 
             <span onMouseEnter={survolEntre} onMouseLeave={survolSort}>
               <BurgerButton

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import CookieBanner from "./CookieBanner";
 import GoogleAnalytics from "./GoogleAnalytics";
 import {
@@ -30,7 +31,11 @@ type ConsentState = "unknown" | "pending" | ConsentChoice;
  * Point d'entrée unique de la mesure d'audience : décide du consentement, et
  * ne monte Google Analytics que s'il a été accordé.
  */
+/** Pages dont l'URL porte un jeton d'accès : aucun outil tiers ne doit la voir. */
+const PAGES_A_JETON = /^\/(suivi|aide\/|atelier|success|admin)/;
+
 export default function AnalyticsProvider() {
+  const chemin = usePathname() ?? "";
   const [state, setState] = useState<ConsentState>("unknown");
 
   useEffect(() => {
@@ -52,7 +57,7 @@ export default function AnalyticsProvider() {
   }, []);
 
   // Sans ID de flux configuré, aucun cookie n'est déposé : rien à demander.
-  if (!isAnalyticsConfigured()) return null;
+  if (!isAnalyticsConfigured() || PAGES_A_JETON.test(chemin)) return null;
 
   return (
     <>

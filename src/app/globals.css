@@ -667,3 +667,54 @@
     font-family: var(--font-space-grotesk), system-ui, sans-serif;
   }
 }
+
+/* ─────────────────────────────────────────────────────────────
+   Impression de /pro : la page sert de support de prospection.
+   Fond blanc, encre noire, pas de navigation ni de formulaire.
+   ───────────────────────────────────────────────────────────── */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  body:has(.page-pro) header,
+  body:has(.page-pro) [data-sonner-toaster] {
+    display: none !important;
+  }
+  .page-pro {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .page-pro .bp-blue,
+  .page-pro .bp-paper,
+  .page-pro .bp-grid {
+    background: none !important;
+    border-color: #d1d5db !important;
+  }
+  .page-pro .bp-blue h2,
+  .page-pro .bp-blue p,
+  .page-pro .bp-paper p,
+  .page-pro h2 {
+    color: #111 !important;
+  }
+  .page-pro h2 {
+    font-size: 22px !important;
+    margin-bottom: 4px !important;
+  }
+  .page-pro p {
+    font-size: 11px !important;
+    margin-bottom: 2px;
+  }
+  .page-pro section > div > div:first-child {
+    margin-bottom: 8px;
+  }
+  .page-pro figure,
+  .page-pro li,
+  .page-pro table {
+    break-inside: avoid;
+  }
+  .page-pro h2,
+  .page-pro h3 {
+    break-after: avoid;
+  }
+}

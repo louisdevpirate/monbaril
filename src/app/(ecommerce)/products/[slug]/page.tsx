@@ -4,6 +4,7 @@ import Link from "next/link";
 import { cache } from "react";
 import ProductSeoContent, { productFaq } from "@/components/products/ProductSeoContent";
 import { texteBrut } from "@/lib/blog/texte";
+import { PRIX_UNITAIRE } from "@/lib/offre/tarif";
 import { supabaseConfig } from "@/lib/supabase/config";
 import ProductPageClient from "./ProductPageClient";
 
@@ -19,6 +20,10 @@ const SITE_URL = "https://www.monbaril.fr";
 function isConfigurableCategory(categoryid: string | null | undefined) {
   return !!categoryid && /monochrome/i.test(categoryid);
 }
+
+/** Prix affiché et balisé : la grille officielle pour le Monochrome, jamais la base. */
+const prixDe = (product: { price: number; categoryid?: string | null }) =>
+  isConfigurableCategory(product.categoryid) ? PRIX_UNITAIRE.monochrome : product.price;
 
 // `cache` mutualise la lecture entre generateMetadata et la page.
 const getProduct = cache(async (slug: string) => {
@@ -54,7 +59,7 @@ export async function generateMetadata({
     return { title: "Produit introuvable" };
   }
 
-  const priceEur = (product.price / 100).toFixed(2);
+  const priceEur = (prixDe(product) / 100).toFixed(2);
   const configurable = isConfigurableCategory(product.categoryid);
   const title = seoTitle(product.title, configurable);
   const description =
@@ -102,7 +107,7 @@ export default async function ProductPage({
             Produit introuvable
           </h1>
           <p className="text-gray-600 mb-6">
-            Ce produit n'existe pas ou n'est plus disponible.
+            Ce produit n&apos;existe pas ou n&apos;est plus disponible.
           </p>
           <Link
             href="/categories"
@@ -148,7 +153,7 @@ export default async function ProductPage({
           "@type": "Offer",
           url,
           priceCurrency: "EUR",
-          price: (product.price / 100).toFixed(2),
+          price: (prixDe(product) / 100).toFixed(2),
           availability: "https://schema.org/InStock",
           itemCondition: "https://schema.org/NewCondition",
           seller: { "@id": `${SITE_URL}/#organization` },

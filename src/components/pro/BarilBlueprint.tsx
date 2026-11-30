@@ -48,8 +48,10 @@ export default function BarilBlueprint({ className = "" }: { className?: string 
   // invisible. Qui demande moins de mouvement reçoit donc le plan déjà tracé,
   // pas une planche vide.
   const sansMouvement = useReducedMotion();
+  // `initial={false}` ne suffit pas : le serveur, qui ignore la préférence, a déjà
+  // rendu les traits à longueur nulle ; il faut animer vers l'état tracé.
   const animation = sansMouvement
-    ? {}
+    ? { initial: "hidden" as const, animate: "visible" as const }
     : {
         initial: "hidden" as const,
         whileInView: "visible" as const,

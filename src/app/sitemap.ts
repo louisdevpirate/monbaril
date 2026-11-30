@@ -21,13 +21,17 @@ const STATIC_PAGES: {
   changeFrequency: "daily" | "weekly" | "monthly" | "yearly";
   priority: number;
 }[] = [
-  { path: "", modifiee: "2026-10-15", changeFrequency: "weekly", priority: 1.0 },
-  { path: "/categories", modifiee: "2026-08-31", changeFrequency: "weekly", priority: 0.9 },
-  { path: "/pro", modifiee: "2026-09-09", changeFrequency: "monthly", priority: 0.9 },
+  { path: "", modifiee: "2026-11-30", changeFrequency: "weekly", priority: 1.0 },
+  { path: "/configurateur", modifiee: "2026-11-30", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/custom", modifiee: "2026-11-30", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/signature", modifiee: "2026-11-30", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/aide", modifiee: "2026-11-30", changeFrequency: "monthly", priority: 0.4 },
+  { path: "/categories", modifiee: "2026-11-30", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/pro", modifiee: "2026-11-30", changeFrequency: "monthly", priority: 0.9 },
   { path: "/about", modifiee: "2026-10-15", changeFrequency: "monthly", priority: 0.7 },
   { path: "/contact", modifiee: "2026-10-15", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/faq", modifiee: "2026-10-15", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/terms", modifiee: "2026-09-09", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/faq", modifiee: "2026-11-30", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/terms", modifiee: "2026-11-30", changeFrequency: "yearly", priority: 0.3 },
   { path: "/privacy", modifiee: "2026-09-09", changeFrequency: "yearly", priority: 0.3 },
   { path: "/mentions-legales", modifiee: "2026-09-09", changeFrequency: "yearly", priority: 0.3 },
   // /login, /signup et /careers n'y figurent pas volontairement : un formulaire

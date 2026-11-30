@@ -17,6 +17,9 @@ const PRIVATE_PATHS = [
   "/orders",
   "/favorites",
   "/cart",
+  "/commande",
+  "/suivi",
+  "/atelier",
   "/success",
 ];
 

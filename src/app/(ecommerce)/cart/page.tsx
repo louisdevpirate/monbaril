@@ -1,235 +1,77 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
+import CTAButton from "@/components/ui/CTAButton";
 import { useCart } from "@/hooks/useCart";
-import { useUser } from "@/context/UserContext";
-import Image from "next/image";
-import { toast } from "sonner";
-import { useRouter } from "next/navigation";
-import CheckoutButton from "@/components/ui/CheckoutButton";
 import { useWebMCPTool } from "@/hooks/useWebMCPTool";
-import { trackBeginCheckout, trackViewCart } from "@/lib/analytics/gtag";
+import { trackViewCart } from "@/lib/analytics/gtag";
+import { formatEuros } from "@/lib/offre/tarif";
 
 export default function CartPage() {
-  const { cart, removeFromCart, clearCart, incrementQuantity, decrementQuantity } = useCart();
-  const { user } = useUser();
-  const router = useRouter();
+  const { cart, ready, removeFromCart, incrementQuantity, decrementQuantity } = useCart();
+  const total = cart.reduce((s, i) => s + Math.round(i.price * 100) * i.quantity, 0);
 
-  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-
-  // Vue du panier — l'étape GA4 entre `add_to_cart` et `begin_checkout`.
-  // Le panier est réhydraté depuis localStorage après le montage : on attend
-  // qu'il soit garni, et on n'émet qu'une fois pour ne pas compter une vue à
-  // chaque changement de quantité.
-  const viewCartSent = useRef(false);
+  const vu = useRef(false);
   useEffect(() => {
-    if (viewCartSent.current || cart.length === 0) return;
-    viewCartSent.current = true;
-    trackViewCart(
-      cart.map((item) => ({
-        item_id: item.productId ?? item.id,
-        item_name: item.name,
-        price: item.price,
-        quantity: item.quantity,
-        ...(item.options ? { item_variant: item.options } : {}),
-      }))
-    );
+    if (vu.current || cart.length === 0) return;
+    vu.current = true;
+    trackViewCart(cart.map((i) => ({ item_id: i.offre, item_name: i.name, price: i.price, quantity: i.quantity, ...(i.options ? { item_variant: i.options } : {}) })));
   }, [cart]);
 
-  const btnStyle = {
-    padding: "0.25rem 0.75rem",
-    border: "1px solid #ccc",
-    backgroundColor: "#f7f7f7",
-    borderRadius: "4px",
-    cursor: "pointer",
-    fontWeight: "bold" as const,
-  };
-
-  // ─────────────────────────────────────────────────────────────────────────
-  // WebMCP tools — pour les agents IA
-  // ─────────────────────────────────────────────────────────────────────────
   useWebMCPTool({
     name: "list_cart_items",
-    description:
-      "Liste tous les articles actuellement dans le panier avec leur identifiant, nom, prix unitaire, quantité et total. Renvoie aussi le total général.",
+    description: "Liste les barils du panier : configuration, prix unitaire, quantité et total.",
     inputSchema: { type: "object", properties: {} },
     annotations: { readOnlyHint: true },
-    execute: () =>
-      JSON.stringify({
-        items: cart.map((it) => ({
-          id: it.id,
-          name: it.name,
-          unit_price_eur: it.price,
-          quantity: it.quantity,
-          line_total_eur: it.price * it.quantity,
-        })),
-        total_eur: total,
-        count: cart.length,
-      }),
-  });
-
-  useWebMCPTool<{ item_id: string; quantity: number }>({
-    name: "update_cart_item_quantity",
-    description:
-      "Met à jour la quantité d'un article du panier identifié par son id. La quantité doit être >= 1. Pour retirer un article, utiliser remove_cart_item.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        item_id: { type: "string", description: "Identifiant de l'article" },
-        quantity: { type: "integer", minimum: 1, maximum: 99 },
-      },
-      required: ["item_id", "quantity"],
-    },
-    execute: async ({ item_id, quantity }) => {
-      const item = cart.find((it) => it.id === item_id);
-      if (!item) return `Article "${item_id}" introuvable dans le panier.`;
-      const target = Math.max(1, Math.min(99, Math.floor(quantity)));
-      const delta = target - item.quantity;
-      if (delta === 0) return `Quantité déjà à ${target}.`;
-      if (delta > 0) {
-        for (let i = 0; i < delta; i++) {
-          await incrementQuantity(item_id);
-        }
-      } else {
-        for (let i = 0; i < -delta; i++) {
-          await decrementQuantity(item_id);
-        }
-      }
-      return `Quantité de "${item.name}" mise à jour : ${target}.`;
-    },
-  });
-
-  useWebMCPTool<{ item_id: string }>({
-    name: "remove_cart_item",
-    description: "Retire un article du panier identifié par son id.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        item_id: { type: "string", description: "Identifiant de l'article" },
-      },
-      required: ["item_id"],
-    },
-    execute: async ({ item_id }) => {
-      const item = cart.find((it) => it.id === item_id);
-      if (!item) return `Article "${item_id}" introuvable dans le panier.`;
-      await removeFromCart(item_id);
-      return `"${item.name}" retiré du panier.`;
-    },
-  });
-
-  useWebMCPTool({
-    name: "clear_cart",
-    description: "Vide complètement le panier.",
-    inputSchema: { type: "object", properties: {} },
-    execute: () => {
-      clearCart();
-      return "Panier vidé.";
-    },
-  });
-
-  useWebMCPTool({
-    name: "checkout",
-    description:
-      "Lance le checkout Stripe avec tous les articles du panier et redirige l'utilisateur vers la page de paiement.",
-    inputSchema: { type: "object", properties: {} },
-    execute: async () => {
-      if (cart.length === 0) return "Le panier est vide, rien à payer.";
-      if (!user) return "L'utilisateur doit être connecté pour payer.";
-      trackBeginCheckout(
-        cart.map((item) => ({
-          item_id: item.productId ?? item.id,
-          item_name: item.name,
-          price: item.price,
-          quantity: item.quantity,
-          ...(item.options ? { item_variant: item.options } : {}),
-        }))
-      );
-      try {
-        const res = await fetch("/api/stripe/checkout", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({
-            email: user.email,
-            userId: user.id,
-            items: cart.map((item) => ({
-              id: item.productId ?? item.id,
-              name: item.options ? `${item.name} — ${item.options}` : item.name,
-              image: item.image,
-              price: item.price,
-              quantity: item.quantity,
-            })),
-          }),
-        });
-        const data = await res.json();
-        if (data.url) {
-          window.location.href = data.url;
-          return "Redirection vers la page de paiement Stripe.";
-        }
-        return `Erreur Stripe : ${data.error || "URL manquante"}`;
-      } catch (e) {
-        return `Erreur lors du paiement : ${e instanceof Error ? e.message : String(e)}`;
-      }
-    },
+    execute: () => JSON.stringify({ items: cart.map((i) => ({ id: i.id, name: i.name, options: i.options, unit_price_eur: i.price, quantity: i.quantity })), total_eur: total / 100 }),
   });
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold mb-6">Votre panier</h1>
-
-      {cart.length === 0 ? (
-        <p className="text-gray-500">Votre panier est vide.</p>
+    <div className="max-w-[95%] mx-auto px-6 lg:px-10 py-12 lg:py-16 min-h-[60vh]">
+      <h1 className="font-bebas-neue uppercase text-5xl lg:text-7xl leading-[0.9] text-gray-900">Votre panier</h1>
+      {!ready ? (
+        <div className="mt-10 h-40 rounded-2xl bg-[#f5f0ea] anim-shimmer" />
+      ) : cart.length === 0 ? (
+        <div className="mt-10">
+          <p className="text-gray-600 mb-6">Il est vide pour l&apos;instant.</p>
+          <CTAButton href="/configurateur">Composer mon baril</CTAButton>
+        </div>
       ) : (
-        <>
-          <ul className="space-y-4">
-            {cart.map((item) => (
-              <li key={item.id} className="flex items-center justify-between border-b pb-4">
-                <div className="flex items-center gap-4">
-                  <Image
-                    src={item.image}
-                    alt={item.name}
-                    width={80}
-                    height={80}
-                    className="rounded-lg"
-                  />
-                  <div>
-                    <p className="font-semibold">{item.name}</p>
-                    {item.options && (
-                      <p className="text-sm text-gray-500">{item.options}</p>
-                    )}
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginTop: "0.5rem" }}>
-                      <button onClick={() => decrementQuantity(item.id)} style={btnStyle}>−</button>
-                      <span>{item.quantity}</span>
-                      <button onClick={() => incrementQuantity(item.id)} style={btnStyle}>+</button>
+        <div className="mt-10 grid lg:grid-cols-[1fr_380px] gap-10 lg:gap-16 items-start">
+          <ul className="border-t border-gray-200">
+            {cart.map((i) => (
+              <li key={i.id} className="flex gap-5 py-6 border-b border-gray-200">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={i.image} alt="" width={128} height={128} className="w-24 h-24 sm:w-32 sm:h-32 rounded-xl object-cover bg-[#f5f0ea] shrink-0" />
+                <div className="flex-1 min-w-0 flex flex-col">
+                  <div className="flex justify-between gap-4">
+                    <p className="font-semibold text-gray-900">{i.name}</p>
+                    <p className="font-semibold text-gray-900 whitespace-nowrap">{formatEuros(Math.round(i.price * 100) * i.quantity)}</p>
+                  </div>
+                  {i.options && <p className="text-sm text-gray-500 mt-1">{i.options}</p>}
+                  <div className="mt-auto pt-4 flex items-center justify-between">
+                    <div className="inline-flex items-center border border-gray-200 rounded-lg">
+                      <button aria-label="Retirer un baril" disabled={i.quantity <= 1} onClick={() => decrementQuantity(i.id)} className="w-11 h-11 disabled:opacity-30">−</button>
+                      <span aria-live="polite" className="w-8 text-center">{i.quantity}</span>
+                      <button aria-label="Ajouter un baril" onClick={() => incrementQuantity(i.id)} className="w-11 h-11">+</button>
                     </div>
-                    <p className="text-sm text-gray-500 mt-1">
-                      {item.price.toFixed(2)} € / unité
-                    </p>
+                    <button onClick={() => removeFromCart(i.id)} className="text-sm text-gray-500 underline underline-offset-4 hover:text-gray-900 py-3">Supprimer</button>
                   </div>
                 </div>
-                <button
-                  className="text-red-500 hover:underline"
-                  onClick={() => removeFromCart(item.id)}
-                >
-                  Supprimer
-                </button>
               </li>
             ))}
           </ul>
-
-          <div className="mt-8 text-right">
-            <p className="text-xl font-bold">Total : {total.toFixed(2)} €</p>
-            <div className="mt-4 flex gap-4 justify-end">
-              <button
-                className="bg-red-100 text-red-600 px-4 py-2 rounded hover:bg-red-200"
-                onClick={clearCart}
-              >
-                Vider le panier
-              </button>
-              <CheckoutButton />
-            </div>
-          </div>
-        </>
+          <aside className="bg-[#f5f0ea] rounded-2xl p-7 lg:sticky lg:top-24">
+            <dl className="space-y-3 text-sm">
+              <div className="flex justify-between"><dt className="text-gray-600">Retrait à Longvic, sur rendez-vous</dt><dd>Gratuit</dd></div>
+              <div className="flex justify-between items-baseline pt-4 border-t border-black/10"><dt className="text-base text-gray-900">Total</dt><dd className="font-bebas-neue text-4xl text-gray-900">{formatEuros(total)}</dd></div>
+            </dl>
+            <p className="text-xs text-gray-500 mt-2 mb-6">TVA non applicable, art. 293 B du CGI.</p>
+            <CTAButton href="/commande" fullWidth>Commander</CTAButton>
+            <p className="text-xs text-gray-600 mt-5 leading-relaxed">Vente locale, autour de Dijon. Nous vérifions votre commune avant tout paiement. Cinq barils et plus : <Link href="/pro" className="underline underline-offset-2">tarif Entreprise</Link>.</p>
+          </aside>
+        </div>
       )}
     </div>
   );

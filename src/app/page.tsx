@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import HeaderBis from "@/components/sections/Header";
+import TroisFacons from "@/components/sections/TroisFacons";
 import ProductSpotlight from "@/components/sections/ProductSpotlight";
 import BarrelHotspots from "@/components/sections/BarrelHotspots";
 import Thermolaquage from "@/components/sections/Thermolaquage";
@@ -21,6 +22,7 @@ export default function HomePage() {
     <main className="overflow-x-hidden">
       <HeaderBis />
       <ProductSpotlight />
+      <TroisFacons />
       {/* La bande atelier annonce le thermolaquage, la section suivante
           explique pourquoi il change tout : énoncé, puis démonstration. */}
       <Reveal>

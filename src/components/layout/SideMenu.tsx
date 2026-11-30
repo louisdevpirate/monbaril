@@ -12,9 +12,18 @@ const SOCIAL_ICONS = {
 
 const LIENS = [
   { href: "/", label: "Accueil" },
+  { href: "/configurateur", label: "Configurateur" },
   { href: "/categories", label: "Collections" },
+  { href: "/custom", label: "Custom" },
+  { href: "/pro", label: "Entreprise" },
   { href: "/blog", label: "Blog" },
   { href: "/about", label: "À propos" },
+];
+
+/** Le service, en plus petit : on y va quand on a déjà une raison d'y aller. */
+const SERVICE = [
+  { href: "/suivi", label: "Suivre ma commande" },
+  { href: "/aide", label: "Aide" },
   { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },
 ];
@@ -125,7 +134,7 @@ export default function SideMenu({
             onMouseLeave={onMouseLeave}
             className="fixed top-0 right-0 z-40 h-full w-full sm:w-[420px] bg-white border-l border-gray-100 flex flex-col"
           >
-            <nav className="flex-1 overflow-y-auto flex flex-col justify-center px-8 sm:px-12 pt-24 pb-8">
+            <nav className="flex-1 overflow-y-auto flex flex-col px-8 sm:px-12 pt-20 pb-6">
               {LIENS.map((lien, i) => (
                 <motion.div
                   key={lien.href}
@@ -136,19 +145,32 @@ export default function SideMenu({
                   <Link
                     href={lien.href}
                     onClick={onClose}
-                    className="block text-right text-4xl sm:text-5xl font-bebas-neue tracking-tight text-gray-900 hover:text-orange-500 transition-colors py-2"
+                    className="block text-right text-4xl sm:text-5xl font-bebas-neue tracking-tight leading-none text-gray-900 hover:text-orange-500 transition-colors py-2"
                   >
                     {lien.label}
                   </Link>
                 </motion.div>
               ))}
+              <ul className="mt-5 pt-5 border-t border-gray-200 flex flex-wrap justify-end gap-x-6 gap-y-1">
+                {SERVICE.map((lien) => (
+                  <li key={lien.href}>
+                    <Link
+                      href={lien.href}
+                      onClick={onClose}
+                      className="inline-block py-2 text-sm text-gray-700 hover:text-orange-500 transition-colors"
+                    >
+                      {lien.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </nav>
 
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.35, duration: 0.3 }}
-              className="px-8 sm:px-12 pb-10 space-y-6"
+              className="px-8 sm:px-12 pb-8 space-y-5"
             >
               <div className="flex justify-end gap-4 text-sm text-gray-500 font-space-grotesk">
                 {connecte ? (
@@ -187,7 +209,7 @@ export default function SideMenu({
                 <Link
                   href="/pro"
                   onClick={onClose}
-                  className="group block bp-blue bp-grid p-6 text-right"
+                  className="group block bp-blue bp-grid p-5 text-right"
                 >
                   <span className="font-mono text-[10px] tracking-[0.25em] text-orange-500">
                     PROFESSIONNELS
@@ -196,17 +218,10 @@ export default function SideMenu({
                     Votre logo, vos couleurs
                   </span>
                   <span className="block text-xs text-blue-100/60 mt-2 font-space-grotesk">
-                    Dégressif dès 5 unités · Devis sous 48 h
+                    Dégressif dès 5 unités
                   </span>
                 </Link>
 
-                <Link
-                  href="/pro#devis"
-                  onClick={onClose}
-                  className="block w-full bg-orange-500 text-white text-center py-4 text-sm font-space-grotesk hover:bg-orange-600 transition-colors mt-3"
-                >
-                  Demander un devis
-                </Link>
               </div>
 
               <div className="flex items-center justify-end gap-3">

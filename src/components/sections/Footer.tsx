@@ -23,8 +23,8 @@ export default function Footer() {
               MonBaril<span className="text-orange-500">™</span>
             </Link>
             <p className="mt-4 text-sm text-gray-500 font-space-grotesk max-w-xs leading-relaxed">
-              Barils industriels transformés en mobilier d&apos;exception.<br />
-              Atelier artisanal, thermolaquage sur commande.
+              De vrais fûts d&apos;acier devenus objets de décoration.<br />
+              Thermolaqués à la commande, retirés à Longvic, près de Dijon.
             </p>
 
             <div className="mt-6 flex items-center gap-3">
@@ -75,26 +75,24 @@ export default function Footer() {
               Boutique
             </h3>
             <ul className="space-y-3 text-sm text-gray-500 font-space-grotesk">
-              <li>
-                <Link href="/categories" className="hover:text-gray-900 transition-colors">
-                  Toutes les catégories
-                </Link>
-              </li>
-              <li>
-                <Link href="/pro" className="hover:text-gray-900 transition-colors">
-                  Offre professionnels
-                </Link>
-              </li>
-              <li>
-                <Link href="/faq" className="hover:text-gray-900 transition-colors">
-                  FAQ
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="hover:text-gray-900 transition-colors">
-                  Contact
-                </Link>
-              </li>
+              {[
+                ["/configurateur", "Configurateur"],
+                ["/categories", "Collections"],
+                ["/categories/monochromes", "Monochrome"],
+                ["/custom", "Custom"],
+                ["/signature", "Signature"],
+                ["/pro", "Entreprise"],
+                ["/suivi", "Suivre ma commande"],
+                ["/aide", "Aide"],
+                ["/faq", "FAQ"],
+                ["/contact", "Contact"],
+              ].map(([href, label]) => (
+                <li key={href}>
+                  <Link href={href} className="hover:text-gray-900 transition-colors">
+                    {label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 

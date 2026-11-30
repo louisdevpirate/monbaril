@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { createClient } from "@supabase/supabase-js";
-import { supabaseConfig } from "@/lib/supabase/config";
+import { PRIX_UNITAIRE, formatEuros } from "@/lib/offre/tarif";
 import { RAL_CLASSIC } from "@/lib/ral";
 import {
   DropletIcon,
@@ -12,23 +11,19 @@ import {
 import Reveal from "@/components/ui/Reveal";
 
 /**
- * Mise en avant d'un seul produit — le catalogue n'en compte qu'un.
- * Une grille de best-sellers ou un mur de collections sonnerait creux ;
- * ici toute la page pousse vers le configurateur.
+ * Mise en avant du Monochrome, l'entrée du catalogue. Prix et faits viennent de
+ * src/lib/offre : la base ne pilote plus aucun montant affiché.
  */
-async function getSpotlight() {
-  const supabase = createClient(supabaseConfig.url, supabaseConfig.anonKey);
-  const { data } = await supabase
-    .from("products")
-    .select("id, title, slug, price, image, description")
-    .eq("is_active", true)
-    .order("is_featured", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  return data;
-}
+const PRODUIT = {
+  href: "/products/baril-monochrome",
+  composer: "/configurateur?offre=monochrome",
+  titre: "Baril Monochrome",
+  image: "/images/products/card.jpg",
+  description:
+    "Un fût d'acier de 200 litres, préparé puis thermolaqué au four dans une seule couleur : la vôtre. Pas de motif, pas de logo, juste la silhouette et la teinte.",
+};
 
-const ARGUMENTS = ["Brillant, mat ou grainé", "Fabriqué en France"];
+const ARGUMENTS = ["Brillant, mat ou grainé", "Fabriqué à la commande"];
 
 // Le nuancier complet, en dégradé. Sur la fiche produit c'est un curseur ;
 // ici il est seulement montré — d'où le lien vers le configurateur plutôt
@@ -38,18 +33,14 @@ const RAL_GRADIENT = `linear-gradient(to right, ${RAL_CLASSIC.map(
 ).join(",")})`;
 
 // Réassurance posée au moment du doute — sous le bouton, là où la main
-// hésite — plutôt qu'en frise de badges que personne ne lit. Les trois
-// points reprennent des engagements déjà écrits dans les CGV.
+// hésite — plutôt qu'en frise de badges que personne ne lit.
 const TRUST = [
   { Icon: LockIcon, label: "Paiement sécurisé" },
-  { Icon: ClockIcon, label: "14 jours pour changer d'avis" },
-  { Icon: LocationIcon, label: "Retrait gratuit à l'atelier" },
+  { Icon: ClockIcon, label: "Fabrication indicative 7 à 10 jours ouvrés" },
+  { Icon: LocationIcon, label: "Retrait gratuit à Longvic" },
 ];
 
-export default async function ProductSpotlight() {
-  const product = await getSpotlight();
-  if (!product) return null;
-
+export default function ProductSpotlight() {
   return (
     <section className="w-full bg-white py-20">
       <div className="max-w-[95%] mx-auto px-6 lg:px-10">
@@ -57,12 +48,12 @@ export default async function ProductSpotlight() {
           {/* Visuel */}
           <Reveal>
             <Link
-              href={`/products/${product.slug}`}
+              href={PRODUIT.href}
               className="group relative block aspect-square rounded-2xl overflow-hidden bg-[#f5f0ea]"
             >
               <Image
-                src={product.image}
-                alt={product.title}
+                src={PRODUIT.image}
+                alt={PRODUIT.titre}
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -77,11 +68,11 @@ export default async function ProductSpotlight() {
             </p>
 
             <h2 className="mt-4 text-5xl md:text-6xl lg:text-7xl font-bold font-bebas-neue uppercase tracking-tight text-gray-900 leading-[0.9]">
-              {product.title}
+              {PRODUIT.titre}
             </h2>
 
             <p className="mt-5 text-gray-500 text-base leading-relaxed font-space-grotesk max-w-md">
-              {product.description}
+              {PRODUIT.description}
             </p>
 
             <ul className="mt-7 flex flex-wrap gap-x-3 gap-y-2 font-space-grotesk">
@@ -98,7 +89,7 @@ export default async function ProductSpotlight() {
             {/* Le nuancier dit d'un coup d'œil que l'orange n'est qu'une
                 option parmi 213 — ce qu'une pastille de texte ne fait pas. */}
             <Link
-              href={`/products/${product.slug}`}
+              href={PRODUIT.composer}
               className="group mt-8 block max-w-sm"
             >
               <span className="flex items-baseline justify-between font-space-grotesk">
@@ -119,10 +110,10 @@ export default async function ProductSpotlight() {
 
             <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-4">
               <span className="text-3xl font-bold text-gray-900 font-bebas-neue tracking-wide whitespace-nowrap">
-                {(product.price / 100).toFixed(2).replace(".", ",")} €
+                {formatEuros(PRIX_UNITAIRE.monochrome)}
               </span>
               <Link
-                href={`/products/${product.slug}`}
+                href={PRODUIT.composer}
                 className="inline-flex items-center justify-center bg-orange-500 hover:bg-orange-600 text-white font-semibold font-space-grotesk py-4 px-8 rounded-xl transition-colors"
               >
                 Choisir ma couleur →

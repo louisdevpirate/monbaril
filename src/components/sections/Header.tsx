@@ -1,28 +1,11 @@
 import Image from 'next/image';
-import { createClient } from '@supabase/supabase-js';
 import CTAButton from '@/components/ui/CTAButton';
-import { supabaseConfig } from '@/lib/supabase/config';
+import { PRIX_UNITAIRE, formatEuros } from '@/lib/offre/tarif';
 
-/**
- * Le prix de l'étiquette vient de la même source que la fiche produit et la
- * section « La pièce » : écrit en dur ici, il aurait dérivé au premier
- * changement de tarif, sans que rien ne le signale.
- */
-async function getFeaturedPrice() {
-  const supabase = createClient(supabaseConfig.url, supabaseConfig.anonKey);
-  const { data } = await supabase
-    .from('products')
-    .select('price')
-    .eq('is_active', true)
-    .order('is_featured', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  return typeof data?.price === 'number' ? data.price : null;
-}
+/** Même source que le configurateur et le paiement : src/lib/offre/tarif. */
+const PRIX = formatEuros(PRIX_UNITAIRE.monochrome);
 
-export default async function HeaderBis() {
-  const priceCents = await getFeaturedPrice();
-
+export default function HeaderBis() {
   return (
     <section className="w-full bg-white">
       {/* Une seule grille pour les trois blocs : sur mobile ils s'empilent dans
@@ -37,7 +20,7 @@ export default async function HeaderBis() {
         {/* Accroche — cascade d'entrée : chaque élément se pose à 90ms d'écart */}
         <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-1">
           <p className="text-orange-500 text-[10px] lg:text-xs tracking-[0.25em] lg:tracking-[0.3em] font-space-grotesk font-medium anim-enter">
-            +&nbsp;&nbsp;L&apos;ATELIER FRANÇAIS DE L&apos;UPCYCLING
+            +&nbsp;&nbsp;FÛTS D&apos;ACIER, À DIJON
           </p>
 
           {/* Les retours à la ligne ne servent que le desktop, où ils dessinent
@@ -75,21 +58,15 @@ export default async function HeaderBis() {
 
           {/* Étiquette de prix — en texte, pas incrustée dans la photo : elle
               reste modifiable, lue par Google, et suit le recadrage. */}
-          {priceCents !== null && (
             <div
               className="absolute anim-enter"
               style={{ left: '24%', top: '58%', animationDelay: '450ms' }}
             >
               <span className="absolute w-4 h-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-md ring-2 ring-black/5" />
               <span className="absolute bottom-4 left-8 whitespace-nowrap rounded-xl bg-white px-4 py-2 shadow-xl text-sm md:text-base font-semibold text-gray-900 font-space-grotesk">
-                {(priceCents / 100).toLocaleString('fr-FR', {
-                  minimumFractionDigits: 0,
-                  maximumFractionDigits: 0,
-                })}
-                &nbsp;€
+                {PRIX}
               </span>
             </div>
-          )}
         </div>
 
         {/* Argument, CTA et chiffres — rythme vertical réglé au cas par cas
@@ -103,30 +80,30 @@ export default async function HeaderBis() {
             className="text-gray-500 text-base max-w-sm font-space-grotesk leading-relaxed anim-enter"
             style={{ animationDelay: '180ms' }}
           >
-            Fûts métalliques 200&nbsp;L upcyclés et thermolaqués en France. Des pièces de caractère — brutes, vivantes, uniques.
+            De vrais fûts métalliques de 200&nbsp;L, thermolaqués dans votre teinte, habillés de vos visuels si vous le voulez.
           </p>
 
           <div className="mt-8 anim-enter" style={{ animationDelay: '270ms' }}>
-            <CTAButton href="/products/baril-monochrome">
+            <CTAButton href="/configurateur">
               Composer mon baril
             </CTAButton>
           </div>
 
           {/* Chiffres de réassurance : largeurs dictées par le contenu, et non
               deux moitiés d'une grille — « 200 L » n'a pas à occuper autant de
-              place que « Fabriqué en France ». */}
+              place que « Retrait gratuit ». */}
           <div
             className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4 anim-enter"
             style={{ animationDelay: '360ms' }}
           >
             <div>
               <p className="text-2xl font-bold text-gray-900 font-bebas-neue tracking-wide">200&nbsp;L</p>
-              <p className="text-[10px] text-gray-400 tracking-[0.15em] uppercase font-space-grotesk">D&apos;acier upcyclé</p>
+              <p className="text-[10px] text-gray-400 tracking-[0.15em] uppercase font-space-grotesk">Un vrai fût d&apos;acier</p>
             </div>
             <span aria-hidden className="w-px h-9 bg-gray-200" />
             <div>
-              <p className="text-2xl font-bold text-gray-900 font-bebas-neue tracking-wide">100%</p>
-              <p className="text-[10px] text-gray-400 tracking-[0.15em] uppercase font-space-grotesk">Fabriqué en France</p>
+              <p className="text-2xl font-bold text-gray-900 font-bebas-neue tracking-wide">Longvic</p>
+              <p className="text-[10px] text-gray-400 tracking-[0.15em] uppercase font-space-grotesk">Retrait gratuit, Côte-d&apos;Or</p>
             </div>
           </div>
         </div>
