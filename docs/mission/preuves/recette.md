@@ -1,6 +1,6 @@
 # Recette automatique
 
-30/11/2026 21:01:57 — **90/90** scénarios réussis.
+30/11/2026 21:07:29 — **97/97** scénarios réussis.
 
 Site compilé (`next build`), PostgreSQL réel jetable, Stripe et Supabase simulés, e-mails interceptés. Aucun appel à la production.
 
@@ -70,7 +70,14 @@ Site compilé (`next build`), PostgreSQL réel jetable, Stripe et Supabase simul
 | Contre-expertise | Activité « __proto__ » refusée, gestion debout | réussi |
 | Contre-expertise | Réponse Stripe perdue : même session reprise | réussi |
 | Contre-expertise | Commande impayée jamais fabricable, même par la gestion | réussi |
-| Contre-expertise | Incident de paiement levé : facture et confirmation partent | réussi |
+| Contre-expertise | Incident levé : refusé si le montant encaissé est faux ; facture exigée partout | réussi |
+| Contre-expertise | Incident levé à bon droit : facture, confirmation, dossier | réussi |
+| Contre-expertise | Rembourser un double paiement laisse la vente intacte | réussi |
+| Contre-expertise | Rétractation en fabrication : arrêt, atelier prévenu | réussi |
+| Contre-expertise | Entreprise : jamais fabriquée sans bon à tirer approuvé | réussi |
+| Contre-expertise | Entreprise : 30 jours pour régler, puis reconversion possible | réussi |
+| Contre-expertise | Purge d'une commande Entreprise impayée d'un an | réussi |
+| Contre-expertise | Six requêtes simultanées, même clé : une commande, aucune erreur | réussi |
 | Contre-expertise | Factures : suite sans trou, figées, avoir au remboursement | réussi |
 | Contre-expertise | Remboursement arrivé avant la confirmation : rien n'est fabriqué | réussi |
 | Contre-expertise | Remboursement total en fabrication : arrêt et alerte | réussi |

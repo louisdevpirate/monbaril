@@ -35,7 +35,7 @@ export function ActionCommande({ id, numero, possibles, bat, remboursable, couts
   const [message, setMessage] = useState("");
   const [conf, setConf] = useState("");
   // Une saisie = un remboursement : un double clic rejoue la même demande.
-  const [cle] = useState(() => crypto.randomUUID());
+  const [cle, setCle] = useState(() => crypto.randomUUID());
   const [montant, setMontant] = useState(String(remboursable / 100));
   const [k, setK] = useState(() => Object.fromEntries(["fut", "thermolaquage", "graphisme", "autres"].map((x) => [x, couts?.[x] ? String(couts[x] / 100) : ""])));
   return (
@@ -56,7 +56,7 @@ export function ActionCommande({ id, numero, possibles, bat, remboursable, couts
             <div className="border-t border-gray-200 pt-2 space-y-2">
               <input aria-label="Montant" inputMode="decimal" value={montant} onChange={(e) => setMontant(e.target.value)} className={c} />
               <input aria-label="Confirmation" placeholder={`Recopiez ${numero}`} value={conf} onChange={(e) => setConf(e.target.value)} className={c} />
-              <button disabled={envoi || conf !== numero} className={`${b} !bg-red-700`} onClick={() => agir({ type: "rembourser", id, montant: Math.round(Number(montant.replace(",", ".")) * 100), confirmation: conf, cle })}>Rembourser</button>
+              <button disabled={envoi || conf !== numero} className={`${b} !bg-red-700`} onClick={async () => { if (await agir({ type: "rembourser", id, montant: Math.round(Number(montant.replace(",", ".")) * 100), confirmation: conf, cle })) { setCle(crypto.randomUUID()); setConf(""); } }}>Rembourser</button>
             </div>
           )}
         </div>

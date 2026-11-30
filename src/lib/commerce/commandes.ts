@@ -38,6 +38,7 @@ export interface Commande {
   stripe_session_url: string | null;
   stripe_paiement_id: string | null;
   tentatives_paiement: number;
+  montant_encaisse: number | null;
   montant_rembourse: number;
   facture_numero: string | null;
   retractation_le: Date | null;
@@ -278,6 +279,13 @@ export async function transiter(
   if (ETATS_PAYES.includes(vers) && !c.paye_le && !champs.paye_le) {
     throw new ErreurMetier(409, "Cette commande n'est pas payée.", { code: "impayee" });
   }
+  if (ETATS_PAYES.includes(vers) && vers !== "payee" && !c.facture_numero) {
+    throw new ErreurMetier(409, "Passez d'abord la commande à « Payée » : la facture et la confirmation en dépendent.", { code: "facture" });
+  }
+  const FABRICATION: Etat[] = ["prete_fabrication", "en_fabrication", "controle_qualite", "prete_remise", "remise"];
+  if (c.type === "entreprise" && FABRICATION.includes(vers) && !c.bat_approuve_le && !champs.bat_approuve_le) {
+    throw new ErreurMetier(409, "Une commande Entreprise attend l'accord du client sur son bon à tirer.", { code: "bat" });
+  }
   const cols = Object.keys(champs) as (keyof typeof champs)[];
   const r = await tx.query<Commande>(
     `update commerce.commandes set etat=$2, maj_le=now()${cols.map((k, i) => `, ${k}=$${i + 3}`).join("")}${
@@ -339,7 +347,7 @@ export async function creerCommande(brut: unknown): Promise<{ commande: Commande
   if (!elig.eligible) throw new ErreurMetier(422, elig.motif, { code: "hors_zone" });
 
   const empreinte = sha256(JSON.stringify({ l: d.lignes, c: d.client, r: d.remise }));
-  const commande = await transaction(async (tx) => {
+  const creer = () => transaction(async (tx) => {
     const ex = await tx.query<Commande>(`select * from commerce.commandes where cle_idempotence=$1 for update`, [d.cleIdempotence]);
     if (ex.rows[0]) {
       if (ex.rows[0].empreinte_demande !== empreinte) {
@@ -399,6 +407,11 @@ export async function creerCommande(brut: unknown): Promise<{ commande: Commande
     return c;
   });
 
+  // Deux requêtes simultanées avec la même clé : la perdante relit la gagnante.
+  const commande = await creer().catch((e) => {
+    if ((e as { code?: string }).code === "23505") return creer();
+    throw e;
+  });
   const url = await ouvrirPaiement(commande.id);
   return { commande, url };
 }
@@ -442,7 +455,11 @@ export async function convertirDevis(d: z.infer<typeof conversionSchema>, par: s
       )
     ).rows[0];
     if (!v) throw new ErreurMetier(404, "Devis introuvable.");
-    if (v.commande_id) throw new ErreurMetier(409, "Ce devis a déjà donné une commande.");
+    if (v.commande_id) {
+      const ancienne = (await tx.query<Commande>(`select * from commerce.commandes where id=$1`, [v.commande_id])).rows[0];
+      // Une commande expirée sans paiement n'enterre pas une vente.
+      if (!ancienne || ancienne.etat !== "annulee" || ancienne.paye_le) throw new ErreurMetier(409, "Ce devis a déjà donné une commande.");
+    }
     if (["refuse", "opposition", "clos"].includes(v.etat)) throw new ErreurMetier(409, "Ce devis est clos.");
     const chiffrage = chiffrerEntreprise(v.quantite);
     if (chiffrage.type === "devis") throw new ErreurMetier(409, "À partir de 50 barils, le prix est fixé par le fondateur : facturez cette commande hors ligne.");
@@ -456,8 +473,8 @@ export async function convertirDevis(d: z.infer<typeof conversionSchema>, par: s
       await tx.query<Commande>(
         `insert into commerce.commandes (numero, cle_idempotence, empreinte_demande, type, email, nom, telephone, entreprise, mode_remise,
            code_postal, commune, adresse, total_articles, frais, total, consentements)
-         values ($1,$2,$3,'entreprise',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) returning *`,
-        [await numeroter(tx, "MB", "seq_commande"), v.id, sha256(v.id), v.email, v.nom, v.telephone, v.entreprise, d.mode, d.codePostal, d.commune, d.adresse,
+         values ($1,gen_random_uuid(),$2,'entreprise',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) returning *`,
+        [await numeroter(tx, "MB", "seq_commande"), sha256(v.id), v.email, v.nom, v.telephone, v.entreprise, d.mode, d.codePostal, d.commune, d.adresse,
          articles, elig.frais, articles + elig.frais, JSON.stringify({ devis: v.numero, versionCgv: VERSION_CGV })]
       )
     ).rows[0];
@@ -566,7 +583,7 @@ export async function ouvrirPaiement(commandeId: string): Promise<string> {
       ],
       success_url: `${baseUrl()}/success?session_id={CHECKOUT_SESSION_ID}`,
       // Sans jeton : cette adresse est connue de Stripe.
-      cancel_url: `${baseUrl()}/commande`,
+      cancel_url: `${baseUrl()}${c.type === "entreprise" ? "/suivi" : "/commande"}`,
       expires_at: Math.floor(c.paiement_expire!.getTime() / 1000),
     },
     { idempotencyKey: `mb-${c.id}-${c.tentatives_paiement}` }
@@ -629,7 +646,9 @@ export async function confirmerPaiement(tx: Tx, session: Stripe.Checkout.Session
             : c.etat !== "attente_paiement"
               ? `commande déjà « ${ETAT_LABEL[c.etat]} »`
               : null;
-  await tx.query(`update commerce.commandes set stripe_paiement_id=$2 where id=$1`, [c.id, pi]);
+  await tx.query(`update commerce.commandes set stripe_paiement_id=$2, montant_encaisse=$3 where id=$1`, [c.id, pi, session.amount_total]);
+  c.stripe_paiement_id = pi;
+  c.montant_encaisse = session.amount_total;
   if (anomalie) {
     await signaler(tx, {
       cle: `paiement:${session.id}`,
@@ -647,7 +666,7 @@ export async function confirmerPaiement(tx: Tx, session: Stripe.Checkout.Session
     return "incident";
   }
 
-  const maj = await transiter(tx, { ...c, stripe_paiement_id: pi }, "payee", "stripe", { paiement: pi }, { paye_le: new Date() });
+  const maj = await transiter(tx, c, "payee", "stripe", { paiement: pi }, { paye_le: new Date() });
   await finaliserPaiement(tx, maj);
   return "confirme";
 }
@@ -658,10 +677,14 @@ export async function confirmerPaiement(tx: Tx, session: Stripe.Checkout.Session
  */
 export async function finaliserPaiement(tx: Tx, c: Commande) {
   if (!c.paye_le) throw new ErreurMetier(409, "Cette commande n'est pas payée.");
+  if (c.montant_encaisse !== c.total || c.montant_rembourse >= c.total) {
+    throw new ErreurMetier(409, `Encaissé ${formatEuros(c.montant_encaisse ?? 0)}, remboursé ${formatEuros(c.montant_rembourse)}, attendu ${formatEuros(c.total)} : remboursez ou régularisez avant de valider.`, { code: "montant" });
+  }
   if (!c.facture_numero) {
     const numero = await emettre(tx, c, "facture", c.total);
     await tx.query(`update commerce.commandes set facture_numero=$2 where id=$1`, [c.id, numero]);
     c = { ...c, facture_numero: numero };
+    if (c.montant_rembourse > 0) await emettre(tx, c, "avoir", c.montant_rembourse);
   }
   await apresPaiement(tx, c);
 }
@@ -778,6 +801,12 @@ export async function remboursementRecu(tx: Tx, paiementId: string, total: numbe
     await signaler(tx, { cle: `remboursement:${paiementId}:${total}`, gravite: "critique", titre: "Remboursement sans commande correspondante", details: { paiement: paiementId, montant: total } });
     return;
   }
+  if (c.stripe_paiement_id && c.stripe_paiement_id !== paiementId) {
+    // Le remboursement d'un paiement en double ne touche pas la vraie vente.
+    await consigner(tx, c.id, "remboursement_doublon", "stripe", { paiement: paiementId, total });
+    await signaler(tx, { cle: `doublon-rembourse:${paiementId}:${total}`, gravite: "info", titre: `${c.numero} : paiement en double remboursé`, details: { montant: total }, commandeId: c.id });
+    return;
+  }
   if (total <= c.montant_rembourse) return;
   const delta = total - c.montant_rembourse;
   await tx.query(`update commerce.commandes set montant_rembourse=$2, maj_le=now() where id=$1`, [c.id, total]);
@@ -788,7 +817,7 @@ export async function remboursementRecu(tx: Tx, paiementId: string, total: numbe
     await transiter(tx, c, "annulee", "stripe", {});
     return;
   }
-  if (complet && !["annulee", "remise", "cloturee"].includes(c.etat)) {
+  if (complet && c.paye_le && !["annulee", "remise", "cloturee"].includes(c.etat)) {
     // Argent rendu, pièce en cours : quelqu'un doit décider de son sort.
     await signaler(tx, { cle: `rembourse:${c.id}:${total}`, gravite: "critique", titre: `${c.numero} remboursée en cours de fabrication`, details: { etat: ETAT_LABEL[c.etat] }, commandeId: c.id });
     if (c.paye_le && transitionPermise(c.etat, "incident", "stripe")) await transiter(tx, c, "incident", "stripe", { motif: "remboursement total" });
@@ -830,6 +859,16 @@ export async function seRetracter(commandeId: string, motif: string) {
     });
     await signaler(tx, { cle: `retractation:${c.id}`, gravite: "critique", titre: `${c.numero} : rétractation du client`, details: { etat: ETAT_LABEL[c.etat], recue: quand }, commandeId: c.id });
     if (transitionPermise(c.etat, "incident", "systeme")) await transiter(tx, c, "incident", "systeme", { motif: "rétractation" });
+    await mettreEnFile(tx, {
+      cle: `${c.id}:retractation-atelier`,
+      destinataire: emailAtelier(),
+      sujet: `[Fabrication] ${c.numero} — ARRÊTER, rétractation du client`,
+      titre: "Suspendez cette commande",
+      paragraphes: ["Le client s'est rétracté. Ne poursuivez pas la fabrication : la gestion vous indiquera la suite."],
+      liste,
+      lien: { libelle: "Ouvrir le dossier", url: lienAtelier(c.id) },
+      commandeId: c.id,
+    });
     return { deja: false };
   });
 }

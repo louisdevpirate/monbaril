@@ -42,22 +42,22 @@ function ip(req: Request): string {
 }
 
 /** Compteur à fenêtre fixe, partagé entre instances. L'IP n'est stockée que hachée. */
-export const limiter = (req: Request, nom: string, max: number, fenetreSec: number) => compter(nom, ip(req), max, fenetreSec);
+export const limiter = (req: Request, nom: string, max: number, fenetreSec: number, poids = 1) => compter(nom, ip(req), max, fenetreSec, poids);
 
 /** Plafond par destinataire : nos formulaires ne servent pas à inonder un tiers. */
-export const limiterDestinataire = (email: unknown) =>
-  typeof email === "string" ? compter("dest", email.trim().toLowerCase(), 8, 3600) : Promise.resolve();
+export const limiterDestinataire = (email: unknown, max = 8) =>
+  typeof email === "string" ? compter("dest", email.trim().toLowerCase(), max, 3600) : Promise.resolve();
 
-async function compter(nom: string, qui: string, max: number, fenetreSec: number) {
+async function compter(nom: string, qui: string, max: number, fenetreSec: number, poids = 1) {
   const cle = `${nom}:${sha256(qui + (process.env.JWT_SECRET ?? "")).slice(0, 24)}`;
   const r = await un<{ compte: number }>(
     `insert into commerce.limites (cle, compte, expire_le)
-     values ($1, 1, now() + make_interval(secs => $2))
+     values ($1, $3::int, now() + make_interval(secs => $2))
      on conflict (cle) do update set
-       compte = case when commerce.limites.expire_le < now() then 1 else commerce.limites.compte + 1 end,
+       compte = case when commerce.limites.expire_le < now() then $3::int else commerce.limites.compte + $3::int end,
        expire_le = case when commerce.limites.expire_le < now() then excluded.expire_le else commerce.limites.expire_le end
      returning compte`,
-    [cle, fenetreSec]
+    [cle, fenetreSec, poids]
   );
   if (r && r.compte > max) throw new ErreurMetier(429, "Trop de demandes. Patientez quelques minutes.");
 }

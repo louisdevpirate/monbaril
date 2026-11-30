@@ -51,6 +51,8 @@ export const POST = route(async (req: Request) => {
       // L'argent sort : saisie du numéro exigée, et le webhook fait foi ensuite.
       const c = await transaction(async (tx) => {
         const c = await verrouiller(tx, d.id);
+        const deja = await tx.query(`select 1 from commerce.evenements where commande_id=$1 and type='remboursement_demande' and details->>'cle'=$2`, [d.id, d.cle]);
+        if (deja.rowCount) throw new ErreurMetier(409, "Ce remboursement a déjà été demandé.");
         const r = await tx.query<{ n: string }>(`select coalesce(sum((details->>'montant')::int),0) n from commerce.evenements where commande_id=$1 and type='remboursement_demande' and details->>'cle' <> $2`, [d.id, d.cle]);
         return { ...c, engage: Math.max(c.montant_rembourse, Number(r.rows[0].n)) };
       });

@@ -87,6 +87,7 @@ create table if not exists commerce.commandes (
   stripe_paiement_id text,
   tentatives_paiement int not null default 0,
   paiement_expire timestamptz,
+  montant_encaisse int,
   montant_rembourse int not null default 0,
   facture_numero text unique,
   retractation_le timestamptz,

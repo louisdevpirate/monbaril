@@ -202,7 +202,7 @@ export default function PrivacyPage() {
               <ul className="list-disc list-inside text-gray-700 space-y-2">
                 <li><strong>Commandes et factures :</strong> 10 ans (obligation comptable)</li>
                 <li><strong>Fichiers importés non commandés :</strong> supprimés après 30 jours</li>
-                <li><strong>Configurations non commandées :</strong> supprimées après 60 jours</li>
+                <li><strong>Configurations non commandées :</strong> supprimées après 30 jours</li>
                 <li><strong>Fichiers d&apos;une commande :</strong> le temps de la fabrication et des garanties légales</li>
                 <li><strong>Devis et demandes d&apos;aide :</strong> 3 ans après le dernier échange</li>
                 <li><strong>Liste d&apos;attente :</strong> jusqu&apos;à l&apos;ouverture annoncée ou votre demande de retrait</li>

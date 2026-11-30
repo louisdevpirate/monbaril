@@ -67,18 +67,18 @@ const T: Partial<Record<Etat, Partial<Record<Etat, Acteur[]>>>> = {
   },
   en_fabrication: {
     controle_qualite: ["atelier", "gestion"],
-    incident: ["atelier", "gestion", "stripe"],
+    incident: ["atelier", "gestion", "stripe", "systeme"],
   },
   controle_qualite: {
     prete_remise: ["atelier", "gestion"],
     en_fabrication: ["atelier", "gestion"],
-    incident: ["atelier", "gestion", "stripe"],
+    incident: ["atelier", "gestion", "stripe", "systeme"],
   },
   prete_remise: {
     remise: ["atelier", "gestion"],
-    incident: ["atelier", "gestion", "stripe"],
+    incident: ["atelier", "gestion", "stripe", "systeme"],
   },
-  remise: { cloturee: ["systeme", "gestion"], incident: ["gestion", "stripe"] },
+  remise: { cloturee: ["systeme", "gestion"], incident: ["gestion", "stripe", "systeme"] },
   cloturee: { incident: ["gestion", "stripe"] },
   incident: {
     payee: ["gestion"],

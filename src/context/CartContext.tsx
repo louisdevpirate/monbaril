@@ -25,7 +25,7 @@ export interface CartItem {
 interface CartContextType {
   cart: CartItem[];
   addToCart: (item: Omit<CartItem, "quantity"> & { quantity?: number }) => Promise<boolean>;
-  removeFromCart: (id: string) => Promise<void>;
+  removeFromCart: (id: string, silencieux?: boolean) => Promise<void>;
   clearCart: () => Promise<void>;
   incrementQuantity: (id: string) => Promise<boolean>;
   decrementQuantity: (id: string) => Promise<boolean>;
@@ -105,10 +105,10 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
   );
 
   const removeFromCart = useCallback(
-    async (id: string) => {
+    async (id: string, silencieux = false) => {
       const i = ref.current.find((x) => x.id === id);
       poser(ref.current.filter((x) => x.id !== id));
-      if (i) trackRemoveFromCart(item(i, i.quantity));
+      if (i && !silencieux) trackRemoveFromCart(item(i, i.quantity));
     },
     [poser]
   );

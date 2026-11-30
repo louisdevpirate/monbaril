@@ -66,7 +66,7 @@ function Contenu() {
   // ancienne confirmation n'en vide pas un nouveau.
   useEffect(() => {
     if (!ready) return;
-    for (const i of cart) if (payees.includes(i.configurationId)) void removeFromCart(i.id);
+    for (const i of cart) if (payees.includes(i.configurationId)) void removeFromCart(i.id, true);
   }, [ready, payees, cart, removeFromCart]);
 
   if (erreur) {

@@ -1,7 +1,7 @@
 import "server-only";
 import sharp, { type Metadata, type OutputInfo } from "sharp";
 import { ErreurMetier } from "./http";
-import { un } from "./db";
+import { q, un } from "./db";
 import { jeton, sha256 } from "./jetons";
 
 /** Signature réelle du fichier : sharp décoderait aussi un SVG, coûteux et actif. */
@@ -34,7 +34,12 @@ export async function enregistrerFichier(contenu: Buffer) {
   }
   const occupe = await un<{ n: string }>(`select coalesce(sum(taille),0) n from commerce.fichiers where not utilise`);
   if (Number(occupe?.n ?? 0) > QUOTA_ATTENTE) {
-    throw new ErreurMetier(503, "L'import est momentanément saturé. Réessayez dans une heure, ou écrivez-nous.");
+    // Saturation : les brouillons de plus d'un jour cèdent la place. Un client
+    // concerné réimportera son image, plutôt que de bloquer tout le monde.
+    await q(`delete from commerce.fichiers where not utilise and cree_le < now() - interval '1 day'`);
+    const reste = await un<{ n: string }>(`select coalesce(sum(taille),0) n from commerce.fichiers where not utilise`);
+    if (Number(reste?.n ?? 0) > QUOTA_ATTENTE)
+    throw new ErreurMetier(503, "L'import est momentanément saturé. Réessayez demain, ou écrivez-nous.");
   }
 
   let meta: Metadata;
