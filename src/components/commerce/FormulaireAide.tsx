@@ -16,7 +16,7 @@ export default function FormulaireAide({ commande }: { commande: string }) {
   if (r) {
     return (
       <section className="bg-[#f5f0ea] rounded-2xl p-7 lg:p-10" aria-live="polite">
-        <p className="text-sm text-gray-500">{r.numero}</p>
+        <p className="text-sm text-gray-600">{r.numero}</p>
         <h2 className="font-bebas-neue text-4xl mt-1">{r.etat === "escalade" ? "C'est transmis" : "Notre réponse"}</h2>
         <p className="mt-4 text-gray-800 leading-relaxed whitespace-pre-line">{r.reponse}</p>
         <p className="mt-6 text-sm text-gray-600">Une copie part à {f.email}, avec un lien pour nous répondre ou clore la demande.</p>

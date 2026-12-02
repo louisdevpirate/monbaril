@@ -81,18 +81,18 @@ function Contenu() {
   if (!r) return <div className="h-64 rounded-2xl bg-[#f5f0ea] anim-shimmer" aria-label="Chargement" />;
   return (
     <>
-      <p className="text-orange-500 text-xs tracking-[0.3em] font-medium">+&nbsp;&nbsp;{r.numero}</p>
-      <h1 className="mt-4 font-bebas-neue uppercase text-6xl lg:text-8xl leading-[0.9]">{r.payee ? "Merci. C'est lancé." : "Paiement en cours"}</h1>
+      <p className="text-orange-700 text-xs tracking-[0.3em] font-medium">+&nbsp;&nbsp;{r.numero}</p>
+      <h1 className="mt-4 font-bebas-neue uppercase text-6xl lg:text-8xl leading-[0.9]">{r.payee ? "Merci. C'est confirmé." : "Paiement en cours"}</h1>
       <p className="mt-6 text-lg text-gray-600 max-w-xl leading-relaxed">
         {r.payee
-          ? `Votre paiement de ${formatEuros(r.total)} est confirmé. La confirmation et votre lien de suivi partent à ${r.email} ; la facture vous attend sur la page de suivi.`
+          ? `Votre paiement de ${formatEuros(r.total)} est confirmé. La confirmation et votre lien de suivi partent à ${r.email} ; la facture vous attend sur la page de suivi. Fabrication à la commande, délai indicatif de 7 à 10 jours ouvrés : nous vous écrirons pour convenir du retrait à Longvic.`
           : "Votre banque n'a pas encore confirmé. Cette page se met à jour toute seule ; vous recevrez aussi un e-mail."}
       </p>
       <ul className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {r.lignes.map((l) => (
           <li key={l.configurationId} className="bg-[#f5f0ea] rounded-2xl overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/api/configurations/${l.configurationId}/apercu`} alt={l.libelle} className="w-full aspect-square object-cover" />
+            <img src={`/api/configurations/${l.configurationId}/apercu`} alt={l.libelle} className="w-full aspect-square object-contain" />
             <p className="p-5 text-sm"><strong className="font-semibold">Baril {OFFRE_LABEL[l.offre]} × {l.quantite}</strong><br />{l.libelle}</p>
           </li>
         ))}

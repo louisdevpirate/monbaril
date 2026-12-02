@@ -9,7 +9,7 @@ export function Champ({ label, erreur, aide, ...p }: { label: string; erreur?: s
     <div>
       <label htmlFor={id} className="block text-sm font-medium text-gray-800 mb-1.5">{label}</label>
       <input id={id} {...p} aria-invalid={!!erreur} aria-describedby={erreur || aide ? `${id}-aide` : undefined} className={`${champ} ${erreur ? "!border-red-600" : ""}`} />
-      {(erreur || aide) && <p id={`${id}-aide`} className={`text-xs mt-1.5 ${erreur ? "text-red-700" : "text-gray-500"}`}>{erreur ?? aide}</p>}
+      {(erreur || aide) && <p id={`${id}-aide`} className={`text-xs mt-1.5 ${erreur ? "text-red-700" : "text-gray-600"}`}>{erreur ?? aide}</p>}
     </div>
   );
 }

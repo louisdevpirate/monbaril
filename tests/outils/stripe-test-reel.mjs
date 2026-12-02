@@ -54,7 +54,7 @@ const bouton = async () => {
 };
 await (await bouton()).click();
 await p.waitForURL(/\/success/, { timeout: 60000 }).catch(async (e) => { await p.screenshot({ path: "/tmp/mb-stripe.png" }); throw e; });
-await p.getByText("Merci. C'est lancé.").waitFor({ timeout: 30000 });
+await p.getByText("Merci. C'est confirmé.").waitFor({ timeout: 30000 });
 await p.screenshot({ path: path.join(RACINE, "docs/mission/preuves/stripe-test-succes.jpg"), type: "jpeg", quality: 70 });
 const db = new pg.Client({ connectionString: DATABASE_URL });
 await db.connect();

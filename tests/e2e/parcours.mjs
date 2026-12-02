@@ -74,7 +74,7 @@ for (const [nom, ctxo, custom] of [["ordinateur", { viewport: { width: 1440, hei
   assert.equal(c.total, custom ? 39900 : 32900);
   await fetch(`http://127.0.0.1:${PORTS.stripe}/_test/session?id=${c.stripe_session_id}&payment_status=paid&status=complete&payment_intent=pi_${nom}`);
   await p.goto(`${W}/success?session_id=${c.stripe_session_id}`);
-  await p.getByText("Merci. C'est lancé.").waitFor();
+  await p.getByText("Merci. C'est confirmé.").waitFor();
   await p.waitForTimeout(1200);
   await photo("7-succes");
   assert.equal(JSON.parse(await p.evaluate(() => localStorage.getItem("monbaril:panier:v2") ?? "[]")).length, 0);

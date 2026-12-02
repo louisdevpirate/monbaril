@@ -14,7 +14,7 @@ export default async function AidePage({ searchParams }: { searchParams: Promise
     <>
       <div className="max-w-[95%] mx-auto px-6 lg:px-10 py-12 lg:py-16 grid lg:grid-cols-[1fr_1.2fr] gap-12 lg:gap-20 items-start">
         <div>
-          <p className="text-orange-500 text-xs tracking-[0.3em] font-medium">+&nbsp;&nbsp;SERVICE CLIENT</p>
+          <p className="text-orange-700 text-xs tracking-[0.3em] font-medium">+&nbsp;&nbsp;SERVICE CLIENT</p>
           <h1 className="mt-4 font-bebas-neue uppercase text-5xl lg:text-7xl leading-[0.9]">On s&apos;en occupe.</h1>
           <p className="mt-6 text-gray-600 leading-relaxed max-w-md">Les questions courantes reçoivent une réponse tout de suite. Le reste arrive à une personne, avec votre dossier complet.</p>
           <ul className="mt-8 space-y-3 text-sm">

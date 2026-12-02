@@ -108,6 +108,7 @@ export default function CommandePage() {
         <div className="space-y-12">
           <fieldset className="space-y-5">
             <legend className="font-bebas-neue text-3xl mb-4">1. Où êtes-vous ?</legend>
+            <p className="text-gray-700 leading-relaxed">Votre baril se retire gratuitement à Longvic, près de Dijon, sur rendez-vous.</p>
             <div className="grid sm:grid-cols-[180px_1fr] gap-5">
               <Champ label="Code postal" name="codePostal" inputMode="numeric" autoComplete="postal-code" maxLength={5} required value={f.codePostal} onChange={maj} />
               <Champ label="Commune" name="commune" autoComplete="address-level2" list="communes" required value={f.commune} onChange={maj} />
@@ -131,7 +132,7 @@ export default function CommandePage() {
                   <p className="text-sm font-medium text-gray-900">C&apos;est noté, merci.</p>
                 ) : (
                   <div className="flex flex-col sm:flex-row gap-3">
-                    <input type="email" aria-label="Votre e-mail" placeholder="Votre e-mail" name="email" value={f.email} onChange={maj} className="h-12 px-4 rounded-lg border border-gray-300 bg-white flex-1" />
+                    <input type="email" aria-label="Votre e-mail" placeholder="Votre e-mail" name="email" value={f.email} onChange={maj} className="h-12 px-4 rounded-lg border border-gray-300 bg-white shrink-0 sm:shrink sm:flex-1" />
                     <button
                       type="button"
                       disabled={attente === "envoi"}
@@ -160,14 +161,14 @@ export default function CommandePage() {
             <Champ label="Nom et prénom" name="nom" autoComplete="name" required minLength={2} value={f.nom} onChange={maj} />
             <div className="grid sm:grid-cols-2 gap-5">
               <Champ label="E-mail" name="email" type="email" autoComplete="email" required value={f.email} onChange={maj} aide="Votre lien de suivi y sera envoyé." />
-              <Champ label="Téléphone" name="telephone" type="tel" autoComplete="tel" required value={f.telephone} onChange={maj} aide="Pour convenir du rendez-vous." />
+              <Champ label="Téléphone" name="telephone" type="tel" autoComplete="tel" required pattern="[+0-9 ().\-]{8,30}" title="Au moins 8 chiffres" value={f.telephone} onChange={maj} aide="Pour convenir du rendez-vous." />
             </div>
           </fieldset>
 
           <fieldset className="space-y-3">
             <legend className="font-bebas-neue text-3xl mb-4">3. Votre accord</legend>
             <Case name="configuration" checked={c.configuration} onChange={(v) => setC({ ...c, configuration: v })}>
-              J&apos;ai vérifié ma configuration ci-contre (teinte RAL, finition, visuels). La teinte réelle peut différer de l&apos;écran : la référence RAL fait foi.
+              J&apos;ai vérifié ma configuration dans le récapitulatif (teinte RAL, finition, visuels). La teinte réelle peut différer de l&apos;écran : la référence RAL fait foi.
             </Case>
             {custom && (
               <Case name="personnalise" checked={c.personnalise} onChange={(v) => setC({ ...c, personnalise: v })}>
@@ -186,7 +187,7 @@ export default function CommandePage() {
             {cart.map((i) => (
               <li key={i.id} className="flex gap-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={i.image} alt={`Aperçu : ${i.options ?? i.name}`} width={96} height={96} className="w-24 h-24 rounded-xl object-cover bg-white shrink-0" />
+                <img src={i.image} alt={`Aperçu : ${i.options ?? i.name}`} width={96} height={96} className="w-24 h-24 rounded-xl object-contain bg-white shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-gray-900">{i.name}{i.quantity > 1 && ` × ${i.quantity}`}</p>
                   <p className="text-sm text-gray-600">{i.options}</p>
@@ -199,7 +200,7 @@ export default function CommandePage() {
             <span>Total à payer</span>
             <span className="font-bebas-neue text-4xl">{formatEuros(total + (elig?.eligible ? elig.frais : 0))}</span>
           </div>
-          <p className="text-xs text-gray-500 mt-1 mb-6">TVA non applicable, art. 293 B du CGI. Fabrication à la commande, délai indicatif de 7 à 10 jours ouvrés.</p>
+          <p className="text-xs text-gray-600 mt-1 mb-6">TVA non applicable, art. 293 B du CGI. Fabrication à la commande, délai indicatif de 7 à 10 jours ouvrés.</p>
           <div ref={alerte} className="space-y-4">
             {erreur && <Alerte>{erreur}</Alerte>}
             <CTAButton type="submit" fullWidth showArrow={false} disabled={envoi || (!!elig && !elig.eligible)}>

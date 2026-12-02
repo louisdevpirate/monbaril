@@ -362,7 +362,7 @@ export async function creerCommande(brut: unknown): Promise<{ commande: Commande
     ).rows;
     const total_unites = d.lignes.reduce((s, l) => s + l.quantite, 0);
     if (total_unites > QUANTITE_MAX_BOUTIQUE) {
-      throw new ErreurMetier(422, "À partir de 5 barils, demandez un devis Entreprise : le tarif est dégressif.", { code: "volume" });
+      throw new ErreurMetier(422, "À partir de 5 barils, la commande passe par une demande : offre Entreprise avec vos visuels, ou écrivez-nous pour un lot de Monochromes.", { code: "volume" });
     }
 
     let totalArticles = 0;

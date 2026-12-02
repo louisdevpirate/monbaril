@@ -20,13 +20,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const m = await lireMessages(id);
   return (
     <div className="max-w-3xl mx-auto px-6 py-12 lg:py-16 min-h-[60vh]">
-      <p className="text-orange-500 text-xs tracking-[0.3em] font-medium">+&nbsp;&nbsp;{t.numero}</p>
+      <p className="text-orange-700 text-xs tracking-[0.3em] font-medium">+&nbsp;&nbsp;{t.numero}</p>
       <h1 className="mt-3 font-bebas-neue uppercase text-5xl leading-[0.9]">{CATEGORIES[t.categorie]}</h1>
       <p className="mt-3 text-gray-600">{ETAT[t.etat]}</p>
       <ol className="mt-10 space-y-6">
         {m.map((x) => (
           <li key={x.id} className={`rounded-2xl p-6 ${x.auteur === "client" ? "border border-gray-200" : "bg-[#f5f0ea]"}`}>
-            <p className="text-xs text-gray-500 mb-2">{QUI[x.auteur]} — {new Date(x.le).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Paris" })}</p>
+            <p className="text-xs text-gray-600 mb-2">{QUI[x.auteur]} — {new Date(x.le).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Paris" })}</p>
             <p className="whitespace-pre-line text-gray-800 leading-relaxed break-words">{x.contenu}</p>
           </li>
         ))}

@@ -52,7 +52,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
   return (
     <div className="max-w-[95%] mx-auto px-6 lg:px-10 py-12 lg:py-16">
-      <p className="text-orange-500 text-xs tracking-[0.3em] font-medium">+&nbsp;&nbsp;{c.numero}</p>
+      <p className="text-orange-700 text-xs tracking-[0.3em] font-medium">+&nbsp;&nbsp;{c.numero}</p>
       <h1 className="mt-3 font-bebas-neue uppercase text-5xl lg:text-7xl leading-[0.9]">{ETAT_LABEL[c.etat]}</h1>
       <p className="mt-4 text-lg text-gray-600 max-w-2xl">{MOT[c.etat]}</p>
 
@@ -63,8 +63,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             const quand = evts.find((x) => x.etat_vers === e)?.le;
             return (
               <li key={e} className={`border-t-2 pt-3 ${fait ? "border-orange-500" : "border-gray-200"}`}>
-                <p className={`text-sm ${fait ? "text-gray-900 font-medium" : "text-gray-400"}`}>{LIBELLE[e] ?? ETAT_LABEL[e]}</p>
-                {fait && quand && <p className="text-xs text-gray-500">{new Date(quand).toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "Europe/Paris" })}</p>}
+                <p className={`text-sm ${fait ? "text-gray-900 font-medium" : "text-gray-600"}`}>{LIBELLE[e] ?? ETAT_LABEL[e]}</p>
+                {fait && quand && <p className="text-xs text-gray-600">{new Date(quand).toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "Europe/Paris" })}</p>}
               </li>
             );
           })}
@@ -79,7 +79,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           {lignes.map((l) => (
             <article key={l.id} className="grid sm:grid-cols-[220px_1fr] gap-6 border-t border-gray-200 pt-8">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/api/configurations/${l.configuration_id}/apercu`} alt={l.libelle} className="w-full aspect-square rounded-2xl object-cover bg-[#f5f0ea]" />
+              <img src={`/api/configurations/${l.configuration_id}/apercu`} alt={l.libelle} className="w-full aspect-square rounded-2xl object-contain bg-[#f5f0ea]" />
               <div>
                 <h2 className="font-bebas-neue text-3xl">Baril {OFFRE_LABEL[l.offre]} × {l.quantite}</h2>
                 <p className="text-gray-700 mt-1">{l.libelle}</p>
@@ -96,13 +96,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           ))}
         </div>
         <aside className="bg-[#f5f0ea] rounded-2xl p-7 text-sm space-y-5">
-          <div><p className="text-gray-500">Total</p><p className="font-bebas-neue text-3xl">{formatEuros(c.total)}</p>{c.montant_rembourse > 0 && <p>Remboursé : {formatEuros(c.montant_rembourse)}</p>}</div>
-          <div><p className="text-gray-500">Remise</p><p className="leading-relaxed">{c.mode_remise === "retrait" ? `${REMISE.retrait.lieu}. ${REMISE.retrait.consigne}` : `${c.adresse}, ${c.code_postal} ${c.commune}`}</p></div>
+          <div><p className="text-gray-600">Total</p><p className="font-bebas-neue text-3xl">{formatEuros(c.total)}</p>{c.montant_rembourse > 0 && <p>Remboursé : {formatEuros(c.montant_rembourse)}</p>}</div>
+          <div><p className="text-gray-600">Remise</p><p className="leading-relaxed">{c.mode_remise === "retrait" ? `${REMISE.retrait.lieu}. ${REMISE.retrait.consigne}` : `${c.adresse}, ${c.code_postal} ${c.commune}`}</p></div>
           {factures.map((f) => <p key={f.numero}><a className="underline underline-offset-4" href={`/api/commandes/${id}/facture?j=${j}&n=${f.numero}`} target="_blank" rel="noreferrer">{f.type === "avoir" ? "Avoir" : "Facture"} {f.numero}</a></p>)}
           <p><a className="underline underline-offset-4" href={`/aide?commande=${c.numero}`}>Une question, un souci ?</a></p>
           {c.retractation_le && <p>Rétractation enregistrée le {c.retractation_le.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}.</p>}
           {retractable && <Retractation id={id} j={j!} />}
-          <p className="text-xs text-gray-500">Ce lien est personnel : ne le partagez pas.</p>
+          <p className="text-xs text-gray-600">Ce lien est personnel : ne le partagez pas.</p>
         </aside>
       </div>
     </div>

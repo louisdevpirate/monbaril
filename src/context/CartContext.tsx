@@ -50,7 +50,7 @@ const valide = (x: unknown): x is CartItem => {
   return !!i && typeof i.id === "string" && typeof i.configurationId === "string" && Object.hasOwn(PRIX_UNITAIRE, i.offre) && Number.isInteger(i.quantity) && i.quantity > 0;
 };
 
-const MESSAGE_MAX = `Jusqu'à ${QUANTITE_MAX_BOUTIQUE} barils par commande. Au-delà, le tarif Entreprise est dégressif.`;
+const MESSAGE_MAX = `Jusqu'à ${QUANTITE_MAX_BOUTIQUE} barils par commande. Dès 5 barils avec vos visuels, voyez l'offre Entreprise.`;
 
 export const CartProvider = ({ children }: { children: React.ReactNode }) => {
   const [cart, setCart] = useState<CartItem[]>([]);
