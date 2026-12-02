@@ -196,23 +196,24 @@ export interface Cadrage {
 const DEG = Math.PI / 180;
 
 export function cadrage(vue: VueId): Cadrage {
-  const entier = { polaire: 79 * DEG, cible: 0.4, largeur: 0.74, hauteur: 1.26 };
+  const entier = { polaire: 79 * DEG, cible: 0.45, largeur: 0.68, hauteur: 1.03 };
   switch (vue) {
     case "accueil":
       return { ...entier, azimut: 24 * DEG, polaire: 75 * DEG };
+    // Face et dos : à hauteur d'œil, comme une photo d'élévation
     case "face":
-      return { ...entier, azimut: 0 };
+      return { ...entier, azimut: 0, polaire: 87 * DEG };
     case "dos":
-      return { ...entier, azimut: Math.PI };
+      return { ...entier, azimut: Math.PI, polaire: 87 * DEG };
     case "dessus":
-      return { azimut: 0, polaire: 34 * DEG, cible: 0.5, largeur: 0.86, hauteur: 1.3 };
+      return { azimut: 0, polaire: 34 * DEG, cible: 0.55, largeur: 0.86, hauteur: 1.16 };
     default:
       return {
         azimut: 0,
         polaire: 86 * DEG,
         cible: centreZone(vue) / 1000,
         largeur: 0.7,
-        hauteur: (hauteurZone(vue) + 170) / 1000,
+        hauteur: (hauteurZone(vue) + 150) / 1000,
       };
   }
 }

@@ -47,8 +47,8 @@ export interface PoigneeScene {
   aller(vue: VueId): void;
   zoomer(facteur: number): void;
   tourner(radians: number): void;
-  /** Image JPEG du baril, une vignette par vue demandée. */
-  capturer(vues: VueId[]): string | null;
+  /** Images JPEG : face et dos côte à côte pour la relecture, face seule et carrée pour le panier. */
+  capturer(vues: VueId[]): { relecture: string; panier: string } | null;
 }
 
 export interface PropsScene {
@@ -219,6 +219,12 @@ function Plateau({
     vers: [number, number, number, number];
   } | null>(null);
 
+  // Marges réservées au cartel (haut) et à la barre des vues (bas), en pixels CSS
+  const etroit = size.width < 576;
+  const marge = { haut: etroit ? 46 : 0, bas: etroit ? 70 : 104 };
+  const hautile = Math.max(120, size.height - marge.haut - marge.bas);
+  const aspectUtile = size.width / hautile;
+
   const props = useRef({ visuels, zoneActive, onDeplacer, onChoisirZone, moletteLibre, mouvementReduit, onEchec, onPret });
   props.current = { visuels, zoneActive, onDeplacer, onChoisirZone, moletteLibre, mouvementReduit, onEchec, onPret };
 
@@ -325,9 +331,9 @@ function Plateau({
       vue.current = v;
       libre.current = false;
       const c = cadrage(v);
-      viser([c.azimut, c.polaire, distanceCadrage(c, FOV, size.width / size.height), c.cible], duree);
+      viser([c.azimut, c.polaire, distanceCadrage(c, FOV, aspectUtile), c.cible], duree);
     },
-    [size, viser]
+    [aspectUtile, viser]
   );
 
   useEffect(() => {
@@ -365,16 +371,20 @@ function Plateau({
     cam.fov = FOV;
     cam.near = 0.2;
     cam.far = 14;
+    // Le baril se cadre dans la partie libre de la scène, sous le cartel et
+    // au-dessus des vues : la pellicule est décalée, pas le baril.
+    cam.aspect = aspectUtile;
+    cam.setViewOffset(size.width, hautile, 0, -marge.haut, size.width, size.height);
     cam.updateProjectionMatrix();
     const c = cadrage(vue.current);
-    const dist = distanceCadrage(c, FOV, size.width / size.height);
+    const dist = distanceCadrage(c, FOV, aspectUtile);
     if (!libre.current) {
       trajet.current = null;
       placer(c.azimut, c.polaire, dist, c.cible);
       controles.current?.update();
     }
     invalidate();
-  }, [cam, size, placer, invalidate]);
+  }, [cam, size, hautile, aspectUtile, marge.haut, placer, invalidate]);
 
   // Entrée : un quart de tour qui se pose, une seule fois
   const presente = useRef(false);
@@ -382,7 +392,7 @@ function Plateau({
     if (!baril || presente.current) return;
     presente.current = true;
     const c = cadrage(vue.current);
-    const dist = distanceCadrage(c, FOV, size.width / size.height);
+    const dist = distanceCadrage(c, FOV, aspectUtile);
     if (!mouvementReduit) {
       placer(c.azimut - 0.75, c.polaire, dist * 1.05, c.cible);
       controles.current?.update();
@@ -541,64 +551,67 @@ function Plateau({
       },
       capturer(vues) {
         if (!baril) return null;
-        const avant = { p: cam.position.clone(), q: cam.quaternion.clone() };
+        const avant = { p: cam.position.clone(), q: cam.quaternion.clone(), aspect: cam.aspect };
         const contour = scene.getObjectByName("contour");
         if (contour) contour.visible = false;
         for (const m of Object.values(materiaux)) m.color.copy(teinte.current.cible);
-        const L = 520;
-        const H = 800;
-        const feuille = document.createElement("canvas");
-        feuille.width = L * vues.length;
-        feuille.height = H;
-        const x = feuille.getContext("2d")!;
-        x.fillStyle = FOND;
-        x.fillRect(0, 0, feuille.width, H);
-        x.imageSmoothingQuality = "high";
-        const aspect = size.width / size.height;
-        const voulu = L / H;
-        vues.forEach((v, i) => {
-          // Vignette serrée : pas de barre de vues à contourner
-          const c = { ...cadrage(v), cible: 0.44, largeur: 0.66, hauteur: 1.02 };
-          const d = distanceCadrage(c, FOV, Math.min(aspect, voulu));
-          const s = Math.sin(c.polaire);
-          cam.position.set(Math.sin(c.azimut) * s * d, c.cible + Math.cos(c.polaire) * d, Math.cos(c.azimut) * s * d);
-          cam.lookAt(0, c.cible, 0);
-          cam.updateMatrixWorld();
-          orienterLumieres(scene, sonde, c.azimut);
-          if (socle.current) socle.current.rotation.y = c.azimut;
-          gl.render(scene, cam);
-          const W0 = gl.domElement.width;
-          const H0 = gl.domElement.height;
-          const sw = Math.min(W0, H0 * voulu);
-          const sh = Math.min(H0, W0 / voulu);
-          x.drawImage(gl.domElement, (W0 - sw) / 2, (H0 - sh) / 2, sw, sh, i * L, 0, L, H);
-          // L'ombre se fond dans le papier : pas de coupe nette au bord
-          const fondre = (x0: number, y0: number, x1: number, y1: number, dx: number, dy: number, w: number, h: number) => {
-            const g = x.createLinearGradient(x0, y0, x1, y1);
-            g.addColorStop(0, FOND);
-            g.addColorStop(1, `${FOND}00`);
-            x.fillStyle = g;
-            x.fillRect(dx, dy, w, h);
-          };
-          const o = i * L;
-          fondre(o, 0, o + 64, 0, o, 0, 64, H);
-          fondre(o + L, 0, o + L - 64, 0, o + L - 64, 0, 64, H);
-          fondre(0, H, 0, H - 24, o, H - 24, L, 24);
-        });
+        // Plein cadre, sans marges d'interface ; l'ombre est resserrée pour
+        // tenir entière dans chaque vignette.
+        cam.clearViewOffset();
+        cam.aspect = size.width / size.height;
+        cam.updateProjectionMatrix();
+        socle.current?.scale.setScalar(0.6);
+
+        const planche = (liste: VueId[], L: number, H: number, cible: number, hauteur: number) => {
+          const feuille = document.createElement("canvas");
+          feuille.width = L * liste.length;
+          feuille.height = H;
+          const x = feuille.getContext("2d")!;
+          x.fillStyle = FOND;
+          x.fillRect(0, 0, feuille.width, H);
+          x.imageSmoothingQuality = "high";
+          const voulu = L / H;
+          liste.forEach((v, i) => {
+            const c = { ...cadrage(v), cible, hauteur, largeur: hauteur * voulu };
+            const d = distanceCadrage(c, FOV, Math.min(cam.aspect, voulu));
+            const s = Math.sin(c.polaire);
+            cam.position.set(Math.sin(c.azimut) * s * d, c.cible + Math.cos(c.polaire) * d, Math.cos(c.azimut) * s * d);
+            cam.lookAt(0, c.cible, 0);
+            cam.updateMatrixWorld();
+            orienterLumieres(scene, sonde, c.azimut);
+            if (socle.current) socle.current.rotation.y = c.azimut;
+            gl.render(scene, cam);
+            const W0 = gl.domElement.width;
+            const H0 = gl.domElement.height;
+            const sw = Math.min(W0, H0 * voulu);
+            const sh = Math.min(H0, W0 / voulu);
+            x.drawImage(gl.domElement, (W0 - sw) / 2, (H0 - sh) / 2, sw, sh, i * L, 0, L, H);
+          });
+          for (let q = 0.86; q > 0.3; q -= 0.12) {
+            const url = feuille.toDataURL("image/jpeg", q);
+            if (url.length <= 400 * 1024) return url;
+          }
+          return null;
+        };
+
+        const relecture = planche(vues, 520, 760, 0.452, 1.02);
+        // Panier et commande : la face seule, le fût sur ~85 % de la hauteur.
+        const panier = planche(["face"], 640, 640, 0.455, 1.07);
+
+        socle.current?.scale.setScalar(1);
+        cam.aspect = avant.aspect;
+        cam.setViewOffset(size.width, hautile, 0, -marge.haut, size.width, size.height);
+        cam.updateProjectionMatrix();
         cam.position.copy(avant.p);
         cam.quaternion.copy(avant.q);
         cam.updateMatrixWorld();
         if (contour) contour.visible = true;
         gl.render(scene, cam);
         invalidate();
-        for (let q = 0.86; q > 0.3; q -= 0.12) {
-          const url = feuille.toDataURL("image/jpeg", q);
-          if (url.length <= 400 * 1024) return url;
-        }
-        return null;
+        return relecture && panier ? { relecture, panier } : null;
       },
     }),
-    [aller, baril, cam, gl, invalidate, lire, materiaux, scene, size, sonde, viser]
+    [aller, baril, cam, gl, hautile, invalidate, lire, marge.haut, materiaux, scene, size, sonde, viser]
   );
 
   const visibles = useMemo(
@@ -641,7 +654,7 @@ export default function Scene3D(props: PropsScene) {
       dpr={[1, 2]}
       frameloop="demand"
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-      camera={{ fov: FOV, near: 0.2, far: 14, position: [0.9, 0.95, 2.6] }}
+      camera={{ fov: FOV, near: 0.2, far: 14, position: [0.9, 0.95, 2.6], manual: true }}
       onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
       style={{ position: "absolute", inset: 0 }}
       aria-hidden

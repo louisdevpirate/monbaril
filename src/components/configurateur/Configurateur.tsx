@@ -28,16 +28,17 @@ export default function Configurateur() {
   return (
     <>
       {/* Scène et barre collantes : l'élément qui reçoit le focus ne doit pas se cacher dessous */}
-      <style>{`html{scroll-padding:5rem 0 7rem}@media(max-width:1023px){html{scroll-padding-top:calc(46svh + 5rem)}}`}</style>
+      <style>{`@media(min-height:500px){html{scroll-padding:5rem 0 7rem}}@media(min-height:500px) and (max-width:1023px){html{scroll-padding-top:calc(46svh + 5rem)}}`}</style>
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_30rem] bg-white">
-        <div className="sticky top-16 z-20 lg:z-0 h-[46svh] lg:h-[calc(100svh-4.0625rem)]">
+        {/* Fenêtre basse (paysage, zoom 400 %) : rien de collant, tout défile */}
+        <div className="relative [@media(min-height:500px)]:sticky top-16 z-20 lg:z-0 h-[max(46svh,15rem)] lg:h-[max(calc(100svh-4.0625rem),30rem)]">
           <Cadre ref={cadre} c={c} className="w-full h-full" />
         </div>
 
         <div className="relative z-10 bg-white">
           <div className="px-5 lg:px-9 pt-7 lg:pt-9 pb-10">
             <header className="mb-8">
-              <p className="text-orange-600 text-xs tracking-[0.25em] font-space-grotesk font-medium">
+              <p className="text-orange-700 text-xs tracking-[0.25em] font-space-grotesk font-medium">
                 +&nbsp;&nbsp;LE CONFIGURATEUR
               </p>
               <h1 className="mt-3 font-bebas-neue uppercase text-5xl lg:text-6xl leading-[0.92] text-gray-900">
@@ -69,7 +70,7 @@ export default function Configurateur() {
           <BarreAction
             c={c}
             onVerifier={verifier}
-            className="sticky bottom-0 z-30 px-5 lg:px-9 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
+            className="relative [@media(min-height:500px)]:sticky bottom-0 z-30 px-5 lg:px-9 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
           />
         </div>
       </div>

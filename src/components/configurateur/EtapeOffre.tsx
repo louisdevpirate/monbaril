@@ -50,7 +50,7 @@ export default function EtapeOffre({ c, numero }: { c: Configurateur; numero: nu
                     {ouverte ? PROMESSE[o] : "Première collection en préparation"}
                   </span>
                 </span>
-                <span className={`font-bebas-neue text-2xl leading-none whitespace-nowrap ${ouverte ? "" : "text-gray-500"}`}>
+                <span className={`font-bebas-neue text-2xl leading-none whitespace-nowrap ${ouverte ? "" : "text-gray-600"}`}>
                   {formatEuros(PRIX_UNITAIRE[o])}
                 </span>
               </label>

@@ -18,7 +18,7 @@ export function Etape({
     <section aria-labelledby={id} className="py-8 first:pt-0 border-b border-gray-200 last:border-0 font-space-grotesk">
       <div className="flex items-baseline justify-between gap-4 mb-5">
         <h2 id={id} className="font-bebas-neue uppercase text-[1.75rem] leading-none text-gray-900">
-          <span aria-hidden className="text-orange-500 mr-2.5">
+          <span aria-hidden className="text-orange-600 mr-2.5">
             {String(numero).padStart(2, "0")}
           </span>
           {titre}
@@ -66,6 +66,10 @@ export function Curseur({
     </label>
   );
 }
+
+/** Identifiants partagés entre la case des droits et le message qui la réclame. */
+export const CASE_DROITS = "case-droits";
+export const ERREUR_COMMANDE = "erreur-commande";
 
 export const FOCUS =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900";

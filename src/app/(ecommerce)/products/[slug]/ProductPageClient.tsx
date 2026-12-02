@@ -14,7 +14,6 @@ import ProTeaser from "@/components/sections/ProTeaser";
 import ProductCard from "@/components/products/ProductCard";
 import Link from "next/link";
 import { useWebMCPTool } from "@/hooks/useWebMCPTool";
-import AnimatedPrice from "@/components/ui/AnimatedPrice";
 import Reveal from "@/components/ui/Reveal";
 import Cadre, { type Capture, type PoigneeCadre } from "@/components/configurateur/Cadre";
 import EtapeCouleur from "@/components/configurateur/EtapeCouleur";
@@ -25,7 +24,7 @@ import { bornerQuantite } from "@/components/configurateur/etat";
 import { chercher, teintesDisponibles } from "@/components/configurateur/couleurs";
 import { useConfigurateur, type Configurateur } from "@/components/configurateur/useConfigurateur";
 import { FINITION_INFO, finitionsActives, type FinitionId } from "@/lib/offre/produit";
-import { MENTION_TVA, PRIX_UNITAIRE, QUANTITE_MAX_BOUTIQUE, formatEuros } from "@/lib/offre/tarif";
+import { MENTION_TVA, PRIX_UNITAIRE, chiffrerBoutique, QUANTITE_MAX_BOUTIQUE, formatEuros } from "@/lib/offre/tarif";
 import {
   ItemList,
   trackViewItem,
@@ -214,21 +213,21 @@ export default function ProductPageClient({
               <li>
                 <Link
                   href="/"
-                  className="text-gray-400 hover:text-orange-500 transition-colors"
+                  className="text-gray-600 hover:text-orange-700 transition-colors"
                 >
                   Accueil
                 </Link>
               </li>
-              <li className="text-gray-300">/</li>
+              <li aria-hidden className="text-gray-400">/</li>
               <li>
                 <Link
                   href="/categories"
-                  className="text-gray-400 hover:text-orange-500 transition-colors"
+                  className="text-gray-600 hover:text-orange-700 transition-colors"
                 >
-                  Catégories
+                  Collections
                 </Link>
               </li>
-              <li className="text-gray-300">/</li>
+              <li aria-hidden className="text-gray-400">/</li>
               <li className="text-gray-900 font-medium">{product.title}</li>
             </ol>
           </nav>
@@ -294,16 +293,16 @@ export default function ProductPageClient({
               <h1 className="text-4xl md:text-5xl font-bold font-bebas-neue uppercase tracking-tight text-gray-900 leading-[0.95]">
                 {product.title}
               </h1>
-              <p className="mt-3 text-gray-500 text-base leading-relaxed font-space-grotesk max-w-md">
+              <p className="mt-3 text-gray-600 text-base leading-relaxed font-space-grotesk max-w-md">
                 {product.description}
               </p>
             </div>
 
             {/* Stats */}
             <div className="flex items-center gap-4 font-space-grotesk">
-              <span className="text-sm text-gray-500">Fût acier 200&nbsp;L</span>
-              <span className="text-gray-300">•</span>
-              <span className="text-sm text-gray-500">Thermolaqué à la commande</span>
+              <span className="text-sm text-gray-600">Fût acier 200&nbsp;L</span>
+              <span aria-hidden className="text-gray-400">•</span>
+              <span className="text-sm text-gray-600">Thermolaqué à la commande</span>
             </div>
 
             {configurable ? (
@@ -375,7 +374,7 @@ export default function ProductPageClient({
                 disabled={isSharing}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors text-sm ${
                   isSharing
-                    ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                    ? "bg-gray-100 text-gray-600 cursor-not-allowed"
                     : "bg-gray-50 text-gray-600 hover:bg-gray-100"
                 }`}
               >
@@ -389,13 +388,6 @@ export default function ProductPageClient({
         {/* Détails du produit */}
         <Reveal className="mt-16 max-w-none font-space-grotesk">
           <h3 className="text-lg font-semibold mb-4 text-gray-900">
-            Description du produit
-          </h3>
-          <p className="text-gray-600 leading-relaxed">
-            {product.description}
-          </p>
-
-          <h3 className="text-lg font-semibold mb-4 mt-8 text-gray-900">
             Caractéristiques
           </h3>
           <ul className="list-disc list-inside text-gray-600 space-y-2">
@@ -504,7 +496,7 @@ function AchatMonochrome({
       "Enregistre la configuration courante (teinte, finition, quantité) et l'ajoute au panier. Le paiement se fait ensuite depuis le panier.",
     inputSchema: { type: "object", properties: {} },
     execute: async () => {
-      const cree = await ajouter(cadre.current?.capturer().image ?? null);
+      const cree = await ajouter(cadre.current?.capturer().panier ?? null);
       return `Ajouté au panier : ${c.etat.quantite} × Baril Monochrome (${cree.libelle}).`;
     },
   });
@@ -512,11 +504,11 @@ function AchatMonochrome({
   return (
     <>
       <div className="flex items-baseline gap-3">
-        <AnimatedPrice
-          value={(c.prixUnitaire / 100) * c.etat.quantite}
-          className="text-4xl text-gray-900 font-bebas-neue tracking-wide"
-        />
-        <span className="text-sm text-gray-500 font-space-grotesk font-normal">
+        {/* « 329 € » d'un bloc, comme partout sur le site */}
+        <span className="text-4xl text-gray-900 font-bebas-neue tracking-wide whitespace-nowrap tabular-nums" aria-live="polite">
+          {formatEuros(chiffrerBoutique("monochrome", c.etat.quantite))}
+        </span>
+        <span className="text-sm text-gray-600 font-space-grotesk font-normal">
           {c.etat.quantite > 1 ? `${formatEuros(c.prixUnitaire)} l'unité. ` : ""}
           {MENTION_TVA}
         </span>
@@ -543,7 +535,7 @@ function AchatMonochrome({
           Envie d&apos;y poser un logo ou une image ?{" "}
           <Link
             href={`/configurateur?offre=custom&ral=${c.ral.code.slice(4)}&finition=${c.etat.finition}`}
-            className="text-gray-900 font-medium underline decoration-orange-500 decoration-2 underline-offset-4 hover:text-orange-600"
+            className="text-gray-900 font-medium underline decoration-orange-500 decoration-2 underline-offset-4 hover:text-orange-700"
           >
             Passer en Custom, {formatEuros(PRIX_UNITAIRE.custom)}
           </Link>

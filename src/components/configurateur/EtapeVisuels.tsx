@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { ZONES, ZONE_IDS, hauteurZone, type ZoneId } from "@/lib/offre/produit";
-import { Curseur, Etape, FOCUS } from "./interface";
+import { CASE_DROITS, Curseur, ERREUR_COMMANDE, Etape, FOCUS } from "./interface";
 import type { Configurateur } from "./useConfigurateur";
 import { TYPES_ACCEPTES, bornesTaille, course, dimensions, mm, qualite } from "./visuels";
 
@@ -46,7 +46,7 @@ export default function EtapeVisuels({ c, numero }: { c: Configurateur; numero: 
         accept={TYPES_ACCEPTES.join(",")}
         className="sr-only"
         tabIndex={-1}
-        aria-hidden
+        aria-label={`Image pour la ${ZONES[zone].label.toLowerCase()} (PNG, JPEG ou WebP, 4 Mo maximum)`}
         onChange={(e) => {
           const f = e.target.files?.[0];
           e.target.value = "";
@@ -116,7 +116,7 @@ export default function EtapeVisuels({ c, numero }: { c: Configurateur; numero: 
             const f = e.dataTransfer.files[0];
             if (f) void c.importer(zone, f);
           }}
-          className={`w-full rounded-xl border-2 border-dashed border-gray-300 hover:border-orange-500 px-4 py-7 text-center disabled:opacity-50 ${FOCUS}`}
+          className={`w-full rounded-xl border-2 border-dashed border-gray-300 hover:border-orange-600 px-4 py-7 text-center disabled:opacity-50 ${FOCUS}`}
         >
           <span className="block text-sm font-semibold text-gray-900">
             Importer une image pour la {ZONES[zone].label.toLowerCase()}
@@ -131,6 +131,9 @@ export default function EtapeVisuels({ c, numero }: { c: Configurateur; numero: 
         <label className={`mt-6 flex gap-3 cursor-pointer text-sm leading-relaxed text-gray-800`}>
           <input
             type="checkbox"
+            id={CASE_DROITS}
+            aria-describedby={c.verdict.erreurs.some((e) => e.code === "droits") ? ERREUR_COMMANDE : undefined}
+            aria-invalid={c.verdict.erreurs.some((e) => e.code === "droits") || undefined}
             checked={c.etat.droits}
             onChange={(e) => c.declarerDroits(e.target.checked)}
             className={`mt-0.5 w-5 h-5 shrink-0 accent-gray-900 ${FOCUS}`}

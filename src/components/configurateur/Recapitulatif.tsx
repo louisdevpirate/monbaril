@@ -54,6 +54,8 @@ export default function Recapitulatif({
   const aPlat = useVisuels(c);
   const ajouter = useAjoutPanier(c);
   const [phase, setPhase] = useState<"relecture" | "envoi" | "ajoute">("relecture");
+  const appelant = useRef<HTMLElement | null>(null);
+  const panier = useRef<HTMLAnchorElement>(null);
   const [erreurs, setErreurs] = useState<string[]>([]);
 
   useEffect(() => {
@@ -62,6 +64,7 @@ export default function Recapitulatif({
     if (ouvert && !d.open) {
       setPhase("relecture");
       setErreurs([]);
+      appelant.current = document.activeElement as HTMLElement | null;
       d.showModal();
       // Le focus initial tombe sur « Fermer » : on veut d'abord montrer l'aperçu
       contenu.current?.scrollTo(0, 0);
@@ -76,8 +79,10 @@ export default function Recapitulatif({
     setPhase("envoi");
     setErreurs([]);
     try {
-      await ajouter(apercu?.image ?? null);
+      await ajouter(apercu?.panier ?? apercu?.image ?? null);
       setPhase("ajoute");
+      // Le bouton « Ajouter » disparaît : le focus va à la suite logique
+      requestAnimationFrame(() => panier.current?.focus());
     } catch (e) {
       setPhase("relecture");
       setErreurs(
@@ -94,7 +99,11 @@ export default function Recapitulatif({
     <dialog
       ref={dialogue}
       aria-labelledby="titre-recap"
-      onClose={onFermer}
+      onClose={() => {
+        onFermer();
+        // Retour au bouton qui a ouvert la relecture
+        appelant.current?.focus({ preventScroll: true });
+      }}
       onClick={(e) => e.target === e.currentTarget && phase !== "envoi" && dialogue.current?.close()}
       className="m-auto w-[min(64rem,100vw)] max-w-none max-h-[100svh] lg:max-h-[92svh] h-[100svh] sm:h-auto overflow-hidden sm:rounded-2xl bg-white p-0 font-space-grotesk font-normal text-gray-900 backdrop:bg-black/55"
     >
@@ -118,7 +127,7 @@ export default function Recapitulatif({
         <div className="p-6 lg:p-9 flex flex-col">
           {phase === "ajoute" ? (
             <div className="my-auto py-6 anim-enter" role="status">
-              <p className="text-orange-600 text-xs tracking-[0.2em] font-medium">+&nbsp;&nbsp;C&apos;EST NOTÉ</p>
+              <p className="text-orange-700 text-xs tracking-[0.2em] font-medium">+&nbsp;&nbsp;C&apos;EST NOTÉ</p>
               <h2 id="titre-recap" className="mt-3 font-bebas-neue uppercase text-5xl leading-[0.92]">
                 Dans votre panier
               </h2>
@@ -127,7 +136,7 @@ export default function Recapitulatif({
                 {FINITION_INFO[finition].label.toLowerCase()}.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/cart" className={`rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold px-7 py-4 ${FOCUS}`}>
+                <Link ref={panier} href="/cart" className={`rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold px-7 py-4 ${FOCUS}`}>
                   Voir mon panier
                 </Link>
                 <button type="button" onClick={() => dialogue.current?.close()} className={`rounded-xl border border-gray-300 hover:border-gray-900 font-semibold px-7 py-4 ${FOCUS}`}>

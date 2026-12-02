@@ -98,7 +98,10 @@ export function useVisuels(c: Configurateur): VisuelScene[] {
 }
 
 export interface Capture {
+  /** Relecture : face et dos s'il y a des visuels. */
   image: string | null;
+  /** Panier et commande : la face seule, au carré. */
+  panier: string | null;
   plan: boolean;
 }
 
@@ -186,10 +189,10 @@ export default function Cadre({
       aller: choisirVue,
       capturer() {
         const vues: VueId[] = visuels.length ? ["face", "dos"] : ["accueil"];
-        const image = etape === "prete" ? scene.current?.capturer(vues) : null;
-        return image
-          ? { image, plan: false }
-          : { image: capturer2d(toile2d.current), plan: visuels.length > 0 };
+        const rendu = etape === "prete" ? scene.current?.capturer(vues) : null;
+        if (rendu) return { image: rendu.relecture, panier: rendu.panier, plan: false };
+        const photo = capturer2d(toile2d.current);
+        return { image: photo, panier: photo, plan: visuels.length > 0 };
       },
     }),
     [choisirVue, visuels, etape]
@@ -214,7 +217,7 @@ export default function Cadre({
   };
 
   const outil =
-    "grid place-items-center w-11 h-11 rounded-full bg-white/85 backdrop-blur text-gray-800 hover:bg-white hover:text-orange-600 shadow-[0_1px_2px_rgba(0,0,0,.08)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900";
+    "grid place-items-center w-10 h-10 @xl:w-11 @xl:h-11 rounded-full bg-white/85 backdrop-blur text-gray-800 hover:bg-white hover:text-orange-700 shadow-[0_1px_2px_rgba(0,0,0,.08)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900";
 
   return (
     <div className={`@container relative isolate overflow-hidden bg-[#f5f0ea] font-space-grotesk ${className}`}>
@@ -309,7 +312,7 @@ export default function Cadre({
                 setEtape("chargement");
                 setEssai((n) => n + 1);
               }}
-              className="shrink-0 min-h-11 px-3 font-medium underline underline-offset-4 hover:text-orange-600"
+              className="shrink-0 min-h-11 px-3 font-medium underline underline-offset-4 hover:text-orange-700"
             >
               Réessayer la 3D
             </button>
@@ -318,18 +321,20 @@ export default function Cadre({
       )}
 
       {/* Cartel : ce qu'on regarde, comme au pied d'une œuvre */}
-      <div className="pointer-events-none absolute left-4 top-4 @3xl:left-10 @3xl:top-8">
-        <p className="text-[11px] tracking-[0.18em] uppercase text-gray-600 font-medium">
+      {/* Étroit : une seule ligne, dans la marge que la caméra laisse libre en haut */}
+      <div className="pointer-events-none absolute left-4 right-16 top-3.5 @xl:right-auto @3xl:left-10 @3xl:top-8">
+        <p className="text-[11px] tracking-[0.16em] uppercase text-gray-700 font-medium truncate @xl:whitespace-normal">
           {c.ral.code} · {FINITION_INFO[c.etat.finition].label}
+          <span className="@xl:hidden normal-case tracking-normal text-gray-900"> · {c.ral.name}</span>
         </p>
-        <p className="font-bebas-neue uppercase text-2xl @3xl:text-5xl leading-[0.95] text-gray-900 mt-1 max-w-[6.5rem] @3xl:max-w-none">
+        <p className="hidden @xl:block font-bebas-neue uppercase text-3xl @3xl:text-5xl leading-[0.95] text-gray-900 mt-1 max-w-[9rem] @3xl:max-w-none">
           {c.ral.name}
         </p>
       </div>
 
       {etape === "prete" && (
         <>
-          <div className="absolute right-3 top-3 @3xl:right-8 @3xl:top-8 flex flex-col gap-2">
+          <div className="absolute right-3 top-3 @3xl:right-8 @3xl:top-8 flex flex-col gap-1.5 @xl:gap-2">
             <button type="button" className={outil} aria-label="Agrandir" onClick={() => scene.current?.zoomer(0.82)}>
               <Trait d="M12 6v12M6 12h12" />
             </button>
@@ -341,7 +346,7 @@ export default function Cadre({
             </button>
           </div>
 
-          <div className="absolute inset-x-0 bottom-2 lg:bottom-6 flex flex-col items-center gap-2">
+          <div className="absolute inset-x-0 bottom-2 @3xl:bottom-6 flex flex-col items-center gap-2">
             <p
               aria-hidden
               className={`pointer-events-none hidden @xl:block text-xs text-gray-600 transition-opacity duration-300 ${
@@ -355,7 +360,7 @@ export default function Cadre({
             <div
               role="group"
               aria-label="Points de vue"
-              className="max-w-full overflow-x-auto [scrollbar-width:none] flex gap-0.5 rounded-full bg-white/85 backdrop-blur p-1 shadow-[0_1px_2px_rgba(0,0,0,.08)] mx-3"
+              className="max-w-[calc(100%-1.5rem)] overflow-x-auto [scrollbar-width:none] flex gap-0 @md:gap-0.5 rounded-full bg-white/85 backdrop-blur p-1 shadow-[0_1px_2px_rgba(0,0,0,.08)]"
             >
               {VUES.map((v) => (
                 <button
@@ -364,7 +369,7 @@ export default function Cadre({
                   aria-label={v.aria}
                   aria-pressed={vue === v.id}
                   onClick={() => choisirVue(v.id)}
-                  className={`h-9 lg:h-10 px-3 lg:px-4 rounded-full text-[13px] font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-gray-900 ${
+                  className={`h-9 @3xl:h-10 px-2.5 @md:px-3 @3xl:px-4 rounded-full text-[13px] font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-gray-900 ${
                     vue === v.id ? "bg-gray-900 text-white" : "text-gray-700 hover:text-gray-900 hover:bg-black/5"
                   }`}
                 >

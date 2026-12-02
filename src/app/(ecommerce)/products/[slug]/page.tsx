@@ -136,7 +136,7 @@ export default async function ProductPage({
         url,
         image,
         sku: product.id,
-        category: "Mobilier et décoration > Fûts métalliques thermolaqués",
+        category: "Décoration > Fûts métalliques thermolaqués",
         brand: {
           "@type": "Brand",
           name: "MonBaril",
@@ -154,8 +154,8 @@ export default async function ProductPage({
           url,
           priceCurrency: "EUR",
           price: (prixDe(product) / 100).toFixed(2),
-          availability: "https://schema.org/InStock",
-          itemCondition: "https://schema.org/NewCondition",
+          // Fabriqué à la commande ; l'état « neuf » n'est pas affirmé pour un fût reconditionné.
+          availability: "https://schema.org/MadeToOrder",
           seller: { "@id": `${SITE_URL}/#organization` },
           // Mêmes 14 jours que la FAQ et les CGV : le balisage doit dire ce que
           // la page dit, pas une politique plus généreuse.

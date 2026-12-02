@@ -40,7 +40,7 @@ export function creerEnvironnement(gl: THREE.WebGLRenderer): THREE.WebGLRenderTa
   plateau.add(new THREE.Mesh(gMur, mMur));
   aJeter.push(gMur, mMur);
 
-  panneau(1.5, 14, [4.9, 0.5, 2.1], 6.4); //           boîte à lumière principale, droite
+  panneau(1.5, 14, [4.9, 0.5, 2.1], 4.4); //           boîte à lumière principale, droite
   panneau(0.45, 14, [3.5, 0.5, 4.2], 0.9); //          son retour, plus doux
   panneau(0.5, 14, [-4.8, 0.5, 2.2], 5, "#fff6ea"); // bandeau gauche
   panneau(0.9, 9, [-4.2, 1.6, -2.6], 2.6); //          liseré arrière gauche
@@ -59,7 +59,7 @@ export function creerEnvironnement(gl: THREE.WebGLRenderer): THREE.WebGLRenderTa
 // ─── Diffus : une sonde qui suit la caméra ──────────────────────────────────
 
 /** Éclairement voulu : socle + direction (repère caméra, 1 = teinte exacte). */
-const DIFFUS = { socle: 0.425, face: 0.07, droite: -0.065, haut: 0.1 };
+const DIFFUS = { socle: 0.46, face: 0.07, droite: -0.11, haut: 0.1 };
 const Y0 = Math.PI / 0.886227;
 const Y1 = Math.PI / (2 * 0.511664);
 

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ZONES } from "@/lib/offre/produit";
 import { OFFRE_LABEL, chiffrerBoutique, formatEuros } from "@/lib/offre/tarif";
-import { FOCUS } from "./interface";
+import { CASE_DROITS, ERREUR_COMMANDE, FOCUS } from "./interface";
 import type { Configurateur } from "./useConfigurateur";
 
 /** Prix et passage au récapitulatif ; dit ce qui manque au lieu de griser en silence. */
@@ -28,13 +28,17 @@ export default function BarreAction({
     }
     setMontrer(true);
     if (bloquante.zone) c.setZoneActive(bloquante.zone);
-    document.getElementById("etape-visuels")?.scrollIntoView({ block: "center" });
+    // Droits : on mène à la case elle-même ; sinon à l'étape des visuels
+    const cible =
+      bloquante.code === "droits" ? document.getElementById(CASE_DROITS) : document.getElementById("etape-visuels");
+    cible?.scrollIntoView({ block: "center" });
+    if (cible instanceof HTMLInputElement) cible.focus({ preventScroll: true });
   };
 
   return (
     <div className={`bg-white border-t border-gray-200 font-space-grotesk ${className}`}>
       {montrer && bloquante && (
-        <p role="alert" className="mb-3 text-sm text-red-800">
+        <p id={ERREUR_COMMANDE} role="alert" className="mb-3 text-sm text-red-800">
           {bloquante.zone && <strong className="font-semibold">{ZONES[bloquante.zone].label} : </strong>}
           {bloquante.message}
         </p>

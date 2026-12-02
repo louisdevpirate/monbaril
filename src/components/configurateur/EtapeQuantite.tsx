@@ -27,9 +27,9 @@ export default function EtapeQuantite({ c, numero }: { c: Configurateur; numero:
           +
         </button>
         <p className="ml-2 text-[13px] leading-snug text-gray-600">
-          {n >= QUANTITE_MAX_BOUTIQUE ? "Besoin de plus ? " : "À partir de 5, "}
-          <Link href="/pro" className={`text-gray-900 font-medium underline decoration-orange-500 decoration-2 underline-offset-4 hover:text-orange-600 ${FOCUS}`}>
-            voir l&apos;offre Entreprise
+          Dès 5 barils avec vos visuels :{" "}
+          <Link href="/pro" className={`text-gray-900 font-medium underline decoration-orange-500 decoration-2 underline-offset-4 hover:text-orange-700 ${FOCUS}`}>
+            offre Entreprise
           </Link>
         </p>
       </div>

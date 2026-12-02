@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { preload } from "react-dom";
 import Configurateur from "@/components/configurateur/Configurateur";
 import Footer from "@/components/sections/Footer";
 import { FINITION_INFO, FUT, ZONES, ZONE_IDS, finitionsActives, hauteurZone } from "@/lib/offre/produit";
@@ -29,7 +28,6 @@ export const metadata: Metadata = {
 };
 
 export default function PageConfigurateur() {
-  preload("/models/baril.glb", { as: "fetch", crossOrigin: "anonymous" });
   const signature = modelesEnVente().length > 0;
 
   return (
@@ -69,7 +67,7 @@ export default function PageConfigurateur() {
               {signature
                 ? `${OFFRE_LABEL.signature} à ${formatEuros(PRIX_UNITAIRE.signature)}.`
                 : "La première collection Signature est en préparation."}{" "}
-              À partir de cinq barils, voyez{" "}
+              Dès 5 barils avec vos visuels, voyez{" "}
               <Link href="/pro" className="text-gray-900 font-medium underline decoration-orange-500 decoration-2 underline-offset-4">
                 l&apos;offre Entreprise
               </Link>
