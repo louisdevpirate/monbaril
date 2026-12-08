@@ -9,6 +9,7 @@ import { bonjour, emailGestion, mettreEnFile } from "./emails";
 import { baseUrl, lienSuivi, lienTicket } from "./jetons";
 import { ETAT_LABEL, modifiable } from "./etats";
 import { CATEGORIES, type Categorie } from "./categories";
+import { LIENS_MAX, compterLiens, desamorcer, estRobot, identiteSuspecte } from "./antispam";
 
 /**
  * SAV déterministe. Chaque catégorie a une résolution : soit une réponse tirée
@@ -136,12 +137,13 @@ export function resoudre(categorie: Categorie, message: string, c: Commande | nu
 
 const schema = z.object({
   cleIdempotence: z.string().uuid().optional(),
-  nom: z.string().trim().min(2, "Nom requis").max(100),
+  nom: z.string().trim().min(2, "Nom requis").max(100).refine((s) => !identiteSuspecte(s), "Le nom ne peut contenir ni lien ni adresse"),
   email: z.string().trim().toLowerCase().email("E-mail invalide").max(254),
   categorie: z.enum(Object.keys(CATEGORIES) as [Categorie, ...Categorie[]]),
   commande: z.string().trim().max(40).optional().nullable(),
   message: z.string().trim().min(5, "Décrivez votre demande").max(4000),
   site: z.string().max(200).optional().nullable(),
+  ouvertLe: z.number().optional().nullable(),
 });
 
 const trouverCommande = async (tx: Tx, numero: string | null | undefined, email: string) =>
@@ -155,7 +157,10 @@ async function escalader(tx: Tx, t: Ticket, c: Commande | null, message: string)
     destinataire: emailGestion(),
     sujet: `[SAV] ${t.numero} — ${t.motif_escalade ?? CATEGORIES[t.categorie]}`,
     titre: `${t.numero} attend une décision`,
-    paragraphes: [message.slice(0, 1500)],
+    paragraphes: [
+      ...(compterLiens(message) ? ["À vérifier : le message contient un lien, neutralisé ci-dessous."] : []),
+      desamorcer(message.slice(0, 1500)),
+    ],
     liste: [
       ["Motif", t.motif_escalade ?? "—"],
       ["Client", `${t.nom} — ${t.email}`],
@@ -173,7 +178,8 @@ export async function ouvrirTicket(brut: unknown) {
   const a = schema.safeParse(brut);
   if (!a.success) throw new ErreurMetier(422, a.error.issues[0].message);
   const d = a.data;
-  if (d.site) return { numero: "SAV-0000", reponse: "Merci.", etat: "resolu" as const, url: null };
+  // Pot de miel, envoi éclair ou message publicitaire : un robot croit avoir réussi.
+  if (estRobot(d.site, d.ouvertLe) || compterLiens(d.message) > LIENS_MAX) return { numero: "SAV-0000", reponse: "Merci.", etat: "resolu" as const, url: null };
   return transaction(async (tx) => {
     if (d.cleIdempotence) {
       const ex = (await tx.query<Ticket>(`select * from commerce.tickets where cle_idempotence=$1`, [d.cleIdempotence])).rows[0];

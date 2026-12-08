@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import CTAButton from "@/components/ui/CTAButton";
 import { Alerte, Champ, appeler, champ } from "./champs";
 import { CATEGORIES } from "@/lib/commerce/categories";
@@ -9,6 +9,11 @@ export default function FormulaireAide({ commande }: { commande: string }) {
   const [f, setF] = useState({ nom: "", email: "", categorie: commande ? "suivi" : "", commande, message: "", site: "" });
   const [cle] = useState(() => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : undefined));
   const [envoi, setEnvoi] = useState(false);
+  // Un humain ne remplit pas ce formulaire en 3 s : le serveur écarte les envois plus rapides.
+  const ouvertLe = useRef(0);
+  useEffect(() => {
+    ouvertLe.current = Date.now();
+  }, []);
   const [erreur, setErreur] = useState<string | null>(null);
   const [r, setR] = useState<{ numero: string; reponse: string; etat: string } | null>(null);
   const maj = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [e.target.name]: e.target.value });
@@ -31,7 +36,7 @@ export default function FormulaireAide({ commande }: { commande: string }) {
         setEnvoi(true);
         setErreur(null);
         try {
-          setR(await appeler("/api/aide", { ...f, cleIdempotence: cle }));
+          setR(await appeler("/api/aide", { ...f, cleIdempotence: cle, ouvertLe: ouvertLe.current }));
         } catch (x) {
           setErreur((x as Error).message);
         } finally {
@@ -55,7 +60,7 @@ export default function FormulaireAide({ commande }: { commande: string }) {
         <label htmlFor="message" className="block text-sm font-medium text-gray-800 mb-1.5">Votre message</label>
         <textarea id="message" name="message" required minLength={5} rows={6} value={f.message} onChange={maj} className={`${champ} !h-auto py-3`} />
       </div>
-      <input type="text" name="site" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.site} onChange={maj} className="absolute -left-[9999px] w-px h-px" />
+      <input type="text" name="site" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.site} onChange={maj} style={{ position: "absolute", left: "-10000px", width: 1, height: 1 }} />
       {erreur && <Alerte>{erreur}</Alerte>}
       <CTAButton type="submit" disabled={envoi}>{envoi ? "Envoi…" : "Envoyer"}</CTAButton>
       <p className="text-xs text-gray-600">Vos informations servent uniquement à traiter cette demande.</p>

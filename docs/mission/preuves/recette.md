@@ -1,6 +1,6 @@
 # Recette automatique
 
-02/12/2026 11:01:40 — **97/97** scénarios réussis.
+08/12/2026 20:25:48 — **99/99** scénarios réussis.
 
 Site compilé (`next build`), PostgreSQL réel jetable, Stripe et Supabase simulés, e-mails interceptés. Aucun appel à la production.
 
@@ -90,7 +90,9 @@ Site compilé (`next build`), PostgreSQL réel jetable, Stripe et Supabase simul
 | Contre-expertise | Effacement RGPD des échanges, commandes payées conservées | réussi |
 | Contre-expertise | Incident jamais masqué par des paniers abandonnés | réussi |
 | Contre-expertise | Rétractation en ligne : accusée, une fois ; Custom exclu | réussi |
-| Contre-expertise | Lien d'hameçonnage dans le nom neutralisé, caractère nul accepté | réussi |
+| Contre-expertise | Lien d'hameçonnage dans le nom refusé, rien ne part ; caractère nul accepté | réussi |
+| Anti-spam | Robots écartés sans le savoir : pot de miel, envoi éclair, publicité | réussi |
+| Anti-spam | Lien d'une demande pro désamorcé et signalé à la gestion | réussi |
 | Contre-expertise | Un même destinataire ne peut pas être inondé | réussi |
 | Contre-expertise | Message libre de la gestion au client (retard confirmé) | réussi |
 | Contre-expertise | Image cliente servie sans aucun droit | réussi |

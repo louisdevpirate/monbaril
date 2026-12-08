@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import CTAButton from "@/components/ui/CTAButton";
@@ -51,6 +51,12 @@ export default function ContactPage() {
     message: ""
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Garde-fous anti-robots : heure d'ouverture du formulaire et pot de miel.
+  const ouvertLe = useRef(0);
+  const [piege, setPiege] = useState("");
+  useEffect(() => {
+    ouvertLe.current = Date.now();
+  }, []);
 
   const toggleFAQ = (id: number) => {
     setOpenFAQ(openFAQ === id ? null : id);
@@ -72,15 +78,19 @@ export default function ContactPage() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, site: piege, ouvertLe: ouvertLe.current }),
       });
 
-      if (!res.ok) throw new Error();
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(typeof data?.erreur === "string" ? data.erreur : "");
+      }
 
       toast.success("Message envoyé ! Nous vous répondons sous 24 h ouvrées.");
       setFormData({ name: "", email: "", subject: "", message: "" });
-    } catch {
-      toast.error("Une erreur est survenue. Réessayez ou écrivez-nous directement à contact@monbaril.fr");
+    } catch (err) {
+      const detail = err instanceof Error && err.message ? `${err.message} ` : "Une erreur est survenue. ";
+      toast.error(`${detail}Réessayez ou écrivez-nous directement à contact@monbaril.fr`);
     } finally {
       setIsSubmitting(false);
     }
@@ -241,6 +251,7 @@ export default function ContactPage() {
                     type="text"
                     id="name"
                     name="name"
+                    maxLength={100}
                     required
                     value={formData.name}
                     onChange={handleInputChange}
@@ -258,6 +269,7 @@ export default function ContactPage() {
                     type="email"
                     id="email"
                     name="email"
+                    maxLength={254}
                     required
                     value={formData.email}
                     onChange={handleInputChange}
@@ -300,12 +312,27 @@ export default function ContactPage() {
                 <textarea
                   id="message"
                   name="message"
+                  maxLength={4000}
                   required
                   rows={6}
                   value={formData.message}
                   onChange={handleInputChange}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-colors resize-none"
                   placeholder="Décrivez votre demande en détail..."
+                />
+              </div>
+
+              {/* Pot de miel : invisible et hors tabulation pour un humain. */}
+              <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+                <label htmlFor="site">Ne pas remplir</label>
+                <input
+                  type="text"
+                  id="site"
+                  name="site"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={piege}
+                  onChange={(e) => setPiege(e.target.value)}
                 />
               </div>
 

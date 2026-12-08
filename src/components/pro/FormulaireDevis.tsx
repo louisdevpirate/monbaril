@@ -71,7 +71,7 @@ const champ =
   "focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition-colors";
 const etiquette = "block text-sm font-medium text-[#0a1a3c]/85 mb-1.5";
 
-async function envoyer(donnees: Champs & { quantity: number }): Promise<Reponse> {
+async function envoyer(donnees: Champs & { quantity: number; ouvertLe?: number }): Promise<Reponse> {
   const res = await fetch("/api/pro", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -80,8 +80,8 @@ async function envoyer(donnees: Champs & { quantity: number }): Promise<Reponse>
   const corps = await res.json().catch(() => null);
   if (!res.ok || !corps?.reference) {
     throw new Error(
-      typeof corps?.error === "string"
-        ? corps.error
+      typeof corps?.erreur === "string"
+        ? corps.erreur
         : "Votre demande n'est pas partie. Réessayez dans un instant, ou écrivez à contact@monbaril.fr."
     );
   }
@@ -100,6 +100,11 @@ export default function FormulaireDevis({
   const [erreur, setErreur] = useState<string | null>(null);
   const [recu, setRecu] = useState<(Reponse & { quantite: number; email: string }) | null>(null);
   const confirmation = useRef<HTMLDivElement>(null);
+  // Un humain ne remplit pas ce formulaire en 3 s : le serveur écarte les envois plus rapides.
+  const ouvertLe = useRef(0);
+  useEffect(() => {
+    ouvertLe.current = Date.now();
+  }, []);
 
   useEffect(() => {
     if (recu) confirmation.current?.focus();
@@ -121,7 +126,7 @@ export default function FormulaireDevis({
     setEnCours(true);
     setErreur(null);
     try {
-      const r = await envoyer({ ...champs, quantity: quantite });
+      const r = await envoyer({ ...champs, quantity: quantite, ouvertLe: ouvertLe.current });
       setRecu({ ...r, quantite, email: champs.email });
       setChamps(VIDE);
     } catch (err) {
@@ -272,7 +277,7 @@ export default function FormulaireDevis({
           </div>
         </Bloc>
 
-        <div aria-hidden className="absolute -left-[9999px] h-0 overflow-hidden">
+        <div aria-hidden style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
           <label htmlFor="site">Site</label>
           <input id="site" name="site" tabIndex={-1} autoComplete="off" value={champs.site} onChange={saisir} />
         </div>

@@ -6,6 +6,7 @@ import { ErreurMetier } from "./http";
 import { numeroDevis } from "./commandes";
 import { bonjour, emailGestion, mettreEnFile } from "./emails";
 import { baseUrl, lienDevis } from "./jetons";
+import { LIENS_MAX, compterLiens, desamorcer, estRobot, identiteSuspecte } from "./antispam";
 
 export const SECTEURS: Record<string, string> = {
   concession: "Concession auto / moto",
@@ -23,8 +24,9 @@ const t = (max: number) =>
   z.string().trim().max(max).transform((s) => s.replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, " ")).optional().nullable();
 
 export const devisSchema = z.object({
-  company: z.string().trim().min(2, "Société requise").max(120),
-  name: z.string().trim().min(2, "Nom requis").max(100),
+  // Nom et société repartent dans l'accusé de réception : ni lien ni balise.
+  company: z.string().trim().min(2, "Société requise").max(120).refine((s) => !identiteSuspecte(s), "La société ne peut contenir ni lien ni adresse"),
+  name: z.string().trim().min(2, "Nom requis").max(100).refine((s) => !identiteSuspecte(s), "Le nom ne peut contenir ni lien ni adresse"),
   email: z.string().trim().toLowerCase().email("E-mail invalide").max(254),
   phone: t(30),
   sector: z.string().refine((s) => Object.hasOwn(SECTEURS, s), "Activité requise"),
@@ -37,6 +39,7 @@ export const devisSchema = z.object({
   contraintes: t(1000),
   message: t(3000),
   site: z.string().max(200).optional().nullable(),
+  ouvertLe: z.number().optional().nullable(),
 });
 
 export interface Devis {
@@ -69,8 +72,9 @@ export async function creerDevis(brut: unknown) {
   const a = devisSchema.safeParse(brut);
   if (!a.success) throw new ErreurMetier(422, a.error.issues[0].message, { champs: a.error.issues.map((i) => i.path.join(".")) });
   const d = a.data;
-  // Pot de miel : un robot croit avoir réussi.
-  if (d.site) return { reference: "DEV-0000", chiffrage: { type: "devis" } as Chiffrage, manquants: [] as string[] };
+  // Pot de miel, envoi éclair ou message publicitaire : un robot croit avoir réussi.
+  const liens = compterLiens(d.message) + compterLiens(d.contraintes) + compterLiens(d.usage);
+  if (estRobot(d.site, d.ouvertLe) || liens > LIENS_MAX) return { reference: "DEV-0000", chiffrage: { type: "devis" } as Chiffrage, manquants: [] as string[] };
 
   const chiffrage = chiffrerEntreprise(d.quantity);
   const manquants: string[] = [];
@@ -117,17 +121,19 @@ export async function creerDevis(brut: unknown) {
     await mettreEnFile(tx, {
       cle: `devis:${v.id}:gestion`,
       destinataire: emailGestion(),
-      sujet: `[PRO] ${d.quantity} barils — ${d.company}`,
+      sujet: `${liens ? "[À VÉRIFIER] " : ""}[PRO] ${d.quantity} barils — ${d.company}`,
       titre: `Demande ${numero}`,
       paragraphes: [
         chiffrage.type === "devis" ? "50 unités et plus : chiffrage à valider par vous." : "La proposition standard est déjà partie. Rien à faire, sauf réponse du client.",
-        ...(d.message ? [d.message] : []),
+        ...(liens ? ["À vérifier : la demande contient un lien, neutralisé ci-dessous. Ne l'ouvrez pas sans être sûr de l'expéditeur."] : []),
+        ...(d.message ? [desamorcer(d.message)] : []),
       ],
       liste: [
         ["Société", d.company], ["Contact", `${d.name} — ${d.email}${d.phone ? ` — ${d.phone}` : ""}`],
         ["Activité", SECTEURS[d.sector]], ["Quantité", String(d.quantity)], ...prix,
         ["Teinte", d.ral ?? "—"], ["Logo", d.logo ? "oui" : "non"], ["Échéance", d.deadline ?? "—"], ["Commune", d.commune ?? "—"],
-        ...(d.contraintes ? ([["Contraintes", d.contraintes]] as [string, string][]) : []),
+        ...(d.usage ? ([["Usage", desamorcer(d.usage)]] as [string, string][]) : []),
+        ...(d.contraintes ? ([["Contraintes", desamorcer(d.contraintes)]] as [string, string][]) : []),
       ],
       lien: { libelle: "Ouvrir la gestion", url: `${baseUrl()}/admin/ventes` },
       repondreA: d.email,
