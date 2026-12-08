@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
@@ -214,6 +214,12 @@ export default function ProPage() {
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [openFAQ, setOpenFAQ] = useState<number | null>(null);
+  // Garde-fous anti-robots : heure d'ouverture du formulaire et pot de miel.
+  const ouvertLe = useRef(0);
+  const [piege, setPiege] = useState("");
+  useEffect(() => {
+    ouvertLe.current = Date.now();
+  }, []);
 
   const handleInputChange = (
     e: React.ChangeEvent<
@@ -232,9 +238,12 @@ export default function ProPage() {
     const res = await fetch("/api/pro", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ ...payload, site: piege, ouvertLe: ouvertLe.current }),
     });
-    if (!res.ok) throw new Error();
+    if (!res.ok) {
+      const data = await res.json().catch(() => null);
+      throw new Error(typeof data?.error === "string" ? data.error : "");
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -244,9 +253,10 @@ export default function ProPage() {
       await sendQuote(formData);
       toast.success("Demande reçue ! Votre devis part sous 48 h ouvrées.");
       setFormData(EMPTY_FORM);
-    } catch {
+    } catch (err) {
+      const detail = err instanceof Error && err.message ? `${err.message} ` : "";
       toast.error(
-        "Une erreur est survenue. Réessayez ou écrivez-nous à contact@monbaril.fr"
+        `${detail || "Une erreur est survenue. "}Réessayez ou écrivez-nous à contact@monbaril.fr`
       );
     } finally {
       setIsSubmitting(false);
@@ -593,6 +603,7 @@ export default function ProPage() {
                       type="text"
                       id="company"
                       name="company"
+                      maxLength={120}
                       required
                       value={formData.company}
                       onChange={handleInputChange}
@@ -607,6 +618,7 @@ export default function ProPage() {
                       type="text"
                       id="name"
                       name="name"
+                      maxLength={100}
                       required
                       value={formData.name}
                       onChange={handleInputChange}
@@ -624,6 +636,7 @@ export default function ProPage() {
                       type="email"
                       id="email"
                       name="email"
+                      maxLength={254}
                       required
                       value={formData.email}
                       onChange={handleInputChange}
@@ -638,6 +651,7 @@ export default function ProPage() {
                       type="tel"
                       id="phone"
                       name="phone"
+                      maxLength={30}
                       value={formData.phone}
                       onChange={handleInputChange}
                       className={champ}
@@ -702,6 +716,7 @@ export default function ProPage() {
                       type="text"
                       id="ral"
                       name="ral"
+                      maxLength={60}
                       placeholder="RAL 3020, ou votre code Pantone"
                       value={formData.ral}
                       onChange={handleInputChange}
@@ -716,6 +731,7 @@ export default function ProPage() {
                       type="text"
                       id="deadline"
                       name="deadline"
+                      maxLength={120}
                       placeholder="Salon en mars, ouverture en juin…"
                       value={formData.deadline}
                       onChange={handleInputChange}
@@ -744,11 +760,26 @@ export default function ProPage() {
                   <textarea
                     id="message"
                     name="message"
+                    maxLength={3000}
                     rows={5}
                     value={formData.message}
                     onChange={handleInputChange}
                     placeholder="Usage prévu, contraintes, questions…"
                     className={`${champ} resize-none`}
+                  />
+                </div>
+
+                {/* Pot de miel : invisible et hors tabulation pour un humain. */}
+                <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+                  <label htmlFor="site">Ne pas remplir</label>
+                  <input
+                    type="text"
+                    id="site"
+                    name="site"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={piege}
+                    onChange={(e) => setPiege(e.target.value)}
                   />
                 </div>
 
