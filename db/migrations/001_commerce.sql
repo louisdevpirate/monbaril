@@ -226,6 +226,9 @@ create table if not exists commerce.devis (
   cree_le timestamptz not null default now(),
   maj_le timestamptz not null default now()
 );
+-- Une demande commence par une quantité et une adresse : société, nom et
+-- activité arrivent à la seconde étape du formulaire, ou jamais.
+alter table commerce.devis alter column entreprise drop not null, alter column nom drop not null, alter column secteur drop not null;
 
 -- ── Prospection ─────────────────────────────────────────────────────────────
 create table if not exists commerce.prospects (

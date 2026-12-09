@@ -1,6 +1,6 @@
 # Recette automatique
 
-08/12/2026 20:25:48 — **99/99** scénarios réussis.
+08/12/2026 20:43:40 — **100/100** scénarios réussis.
 
 Site compilé (`next build`), PostgreSQL réel jetable, Stripe et Supabase simulés, e-mails interceptés. Aucun appel à la production.
 
@@ -52,6 +52,7 @@ Site compilé (`next build`), PostgreSQL réel jetable, Stripe et Supabase simul
 | SAV | HTML du client neutralisé dans l'e-mail | réussi |
 | Entreprise | Paliers 4, 5, 9, 10, 19, 20, 49, 50 | réussi |
 | Entreprise | Proposition PDF, informations manquantes, relance unique | réussi |
+| Entreprise | Deux étapes : contact seul, proposition aussitôt, puis précisions | réussi |
 | Entreprise | Pot de miel et champs absents | réussi |
 | Sécurité | Pages et API à jeton fermées sans jeton | réussi |
 | Sécurité | Gestion refusée aux anonymes et aux clients | réussi |

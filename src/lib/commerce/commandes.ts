@@ -474,7 +474,7 @@ export async function convertirDevis(d: z.infer<typeof conversionSchema>, par: s
         `insert into commerce.commandes (numero, cle_idempotence, empreinte_demande, type, email, nom, telephone, entreprise, mode_remise,
            code_postal, commune, adresse, total_articles, frais, total, consentements)
          values ($1,gen_random_uuid(),$2,'entreprise',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) returning *`,
-        [await numeroter(tx, "MB", "seq_commande"), sha256(v.id), v.email, v.nom, v.telephone, v.entreprise, d.mode, d.codePostal, d.commune, d.adresse,
+        [await numeroter(tx, "MB", "seq_commande"), sha256(v.id), v.email, v.nom ?? v.entreprise ?? v.email.split("@")[0], v.telephone, v.entreprise, d.mode, d.codePostal, d.commune, d.adresse,
          articles, elig.frais, articles + elig.frais, JSON.stringify({ devis: v.numero, versionCgv: VERSION_CGV })]
       )
     ).rows[0];
@@ -495,11 +495,11 @@ export async function convertirDevis(d: z.infer<typeof conversionSchema>, par: s
       sujet: `${c.numero} — votre commande Entreprise à régler`,
       titre: "Votre commande est prête à être réglée",
       paragraphes: [
-        saluer(v.nom),
+        saluer(v.nom ?? ""),
         `Suite à la proposition ${v.numero}, voici votre commande. Vérifiez-la, puis réglez-la en ligne depuis sa page.`,
         `Régler vaut acceptation de nos conditions de vente (version du ${VERSION_CGV.split("-").reverse().join("/")}, ${baseUrl()}/terms). Un bon à tirer vous sera soumis avant toute fabrication.`,
       ],
-      liste: [["Société", v.entreprise], ["Lot", `${v.quantite} × ${cfg.libelle}`], ["Prix unitaire", formatEuros(unitaire)], ["Total", `${formatEuros(c.total)} — TVA non applicable, art. 293 B du CGI`]],
+      liste: [["Société", v.entreprise ?? "—"], ["Lot", `${v.quantite} × ${cfg.libelle}`], ["Prix unitaire", formatEuros(unitaire)], ["Total", `${formatEuros(c.total)} — TVA non applicable, art. 293 B du CGI`]],
       lien: { libelle: "Voir et régler", url: lienSuivi(c.id) },
       commandeId: c.id,
     });

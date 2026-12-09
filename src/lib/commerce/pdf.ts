@@ -192,7 +192,7 @@ export async function propositionPdf(v: Devis): Promise<Buffer> {
   const d = new jsPDF({ unit: "mm", format: "a4", compress: true });
   entete(d, "Proposition", v.numero);
   let y = paires(d, 40, [
-    ["Pour", `${v.entreprise} - ${v.nom}`],
+    ["Pour", [v.entreprise, v.nom].filter(Boolean).join(" - ") || v.email],
     ["Date", new Date(v.cree_le).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })],
     ["Projet", `${v.quantite} barils${v.usage_prevu ? ` - ${v.usage_prevu}` : ""}`],
     ["Teinte", v.ral ?? "À définir ensemble"],
